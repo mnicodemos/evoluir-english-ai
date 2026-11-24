@@ -132,6 +132,29 @@ export function aiAlerts(calls: AiCall[], now: Date): OpsAlert[] {
   return alerts.sort((a, b) => (a.level === b.level ? 0 : a.level === "error" ? -1 : 1));
 }
 
+export type AlertState = "active" | "dismissed";
+export type JobStatus = { label: string; state: "active" | "dismissed" | "recovered" };
+
+/** Splits alerts into active and dismissed; a dismissal only matches its own occurrence key. */
+export function splitDismissed<T extends { id: string }>(alerts: T[], dismissedKeys: Set<string>) {
+  return {
+    active: alerts.filter((alert) => !dismissedKeys.has(alert.id)),
+    dismissed: alerts.filter((alert) => dismissedKeys.has(alert.id)),
+  };
+}
+
+/** Per scheduled job: an open incident (active or dismissed), or recovered when its last run is healthy. */
+export function pushJobStatus(runs: PushRun[], now: Date, dismissedKeys: Set<string>): JobStatus[] {
+  return PUSH_JOBS.map((job) => {
+    const mine = pushAlerts(runs, now).filter((alert) =>
+      job.kinds.some((kind) => alert.id?.includes(`:${kind}`)),
+    );
+    if (mine.length === 0) return { label: job.label, state: "recovered" as const };
+    const open = mine.some((alert) => !dismissedKeys.has(alert.id!));
+    return { label: job.label, state: open ? ("active" as const) : ("dismissed" as const) };
+  });
+}
+
 export function opsAlerts(input: { pushRuns: PushRun[]; aiCalls: AiCall[]; now?: Date }) {
   const now = input.now ?? new Date();
   return [...pushAlerts(input.pushRuns, now), ...aiAlerts(input.aiCalls, now)];
