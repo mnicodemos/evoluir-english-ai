@@ -14,32 +14,6 @@ export type Database = {
   }
   public: {
     Tables: {
-      admin_alert_dismissals: {
-        Row: {
-          alert_key: string
-          dismissed_at: string
-          dismissed_by: string
-        }
-        Insert: {
-          alert_key: string
-          dismissed_at?: string
-          dismissed_by: string
-        }
-        Update: {
-          alert_key?: string
-          dismissed_at?: string
-          dismissed_by?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "admin_alert_dismissals_dismissed_by_fkey"
-            columns: ["dismissed_by"]
-            isOneToOne: false
-            referencedRelation: "users"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       activities: {
         Row: {
           activity_type: string
@@ -87,6 +61,191 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      admin_alert_dismissals: {
+        Row: {
+          alert_key: string
+          dismissed_at: string
+          dismissed_by: string
+        }
+        Insert: {
+          alert_key: string
+          dismissed_at?: string
+          dismissed_by: string
+        }
+        Update: {
+          alert_key?: string
+          dismissed_at?: string
+          dismissed_by?: string
+        }
+        Relationships: []
+      }
+      admin_email_connections: {
+        Row: {
+          connected_by: string
+          created_at: string
+          delta_link: string | null
+          id: string
+          mailbox_email: string
+          provider: string
+          refresh_token_encrypted: string
+          revoked_at: string | null
+          scopes: string[]
+          token_expires_at: string | null
+          updated_at: string
+        }
+        Insert: {
+          connected_by: string
+          created_at?: string
+          delta_link?: string | null
+          id?: string
+          mailbox_email: string
+          provider: string
+          refresh_token_encrypted: string
+          revoked_at?: string | null
+          scopes?: string[]
+          token_expires_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          connected_by?: string
+          created_at?: string
+          delta_link?: string | null
+          id?: string
+          mailbox_email?: string
+          provider?: string
+          refresh_token_encrypted?: string
+          revoked_at?: string | null
+          scopes?: string[]
+          token_expires_at?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      admin_email_messages: {
+        Row: {
+          body_text: string
+          created_at: string
+          from_address: string
+          id: string
+          internet_message_id: string | null
+          is_read: boolean
+          mailbox: string
+          provider_conversation_id: string | null
+          provider_message_id: string
+          received_at: string
+          subject: string
+          to_addresses: string[]
+        }
+        Insert: {
+          body_text?: string
+          created_at?: string
+          from_address: string
+          id?: string
+          internet_message_id?: string | null
+          is_read?: boolean
+          mailbox: string
+          provider_conversation_id?: string | null
+          provider_message_id: string
+          received_at: string
+          subject?: string
+          to_addresses?: string[]
+        }
+        Update: {
+          body_text?: string
+          created_at?: string
+          from_address?: string
+          id?: string
+          internet_message_id?: string | null
+          is_read?: boolean
+          mailbox?: string
+          provider_conversation_id?: string | null
+          provider_message_id?: string
+          received_at?: string
+          subject?: string
+          to_addresses?: string[]
+        }
+        Relationships: []
+      }
+      admin_email_oauth_states: {
+        Row: {
+          created_at: string
+          expires_at: string
+          nonce: string
+          user_id: string
+          verifier_encrypted: string
+        }
+        Insert: {
+          created_at?: string
+          expires_at: string
+          nonce: string
+          user_id: string
+          verifier_encrypted: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          nonce?: string
+          user_id?: string
+          verifier_encrypted?: string
+        }
+        Relationships: []
+      }
+      admin_email_replies: {
+        Row: {
+          body_text: string
+          created_at: string
+          from_email: string
+          id: string
+          last_error: string | null
+          parent_message_id: string
+          recipient_email: string
+          request_id: string
+          resend_email_id: string | null
+          sent_at: string | null
+          sent_by: string
+          status: string
+          subject: string
+        }
+        Insert: {
+          body_text: string
+          created_at?: string
+          from_email: string
+          id?: string
+          last_error?: string | null
+          parent_message_id: string
+          recipient_email: string
+          request_id: string
+          resend_email_id?: string | null
+          sent_at?: string | null
+          sent_by: string
+          status?: string
+          subject: string
+        }
+        Update: {
+          body_text?: string
+          created_at?: string
+          from_email?: string
+          id?: string
+          last_error?: string | null
+          parent_message_id?: string
+          recipient_email?: string
+          request_id?: string
+          resend_email_id?: string | null
+          sent_at?: string | null
+          sent_by?: string
+          status?: string
+          subject?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admin_email_replies_parent_message_id_fkey"
+            columns: ["parent_message_id"]
+            isOneToOne: false
+            referencedRelation: "admin_email_messages"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       admin_recovery_points: {
         Row: {
@@ -646,60 +805,6 @@ export type Database = {
           idempotency_key?: string
           last_error?: string | null
           recipient_email?: string
-          sent_at?: string | null
-          status?: string
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
-      reactivation_email_deliveries: {
-        Row: {
-          clicked_at: string | null
-          created_at: string
-          delivered_at: string | null
-          id: string
-          inactivity_cycle_key: string
-          last_error: string | null
-          milestone_days: number
-          opened_at: string | null
-          provider_message_id: string | null
-          recipient_email: string
-          scheduled_at: string | null
-          sent_at: string | null
-          status: string
-          updated_at: string
-          user_id: string
-        }
-        Insert: {
-          clicked_at?: string | null
-          created_at?: string
-          delivered_at?: string | null
-          id?: string
-          inactivity_cycle_key: string
-          last_error?: string | null
-          milestone_days: number
-          opened_at?: string | null
-          provider_message_id?: string | null
-          recipient_email: string
-          scheduled_at?: string | null
-          sent_at?: string | null
-          status?: string
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          clicked_at?: string | null
-          created_at?: string
-          delivered_at?: string | null
-          id?: string
-          inactivity_cycle_key?: string
-          last_error?: string | null
-          milestone_days?: number
-          opened_at?: string | null
-          provider_message_id?: string | null
-          recipient_email?: string
-          scheduled_at?: string | null
           sent_at?: string | null
           status?: string
           updated_at?: string
@@ -2274,6 +2379,60 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      reactivation_email_deliveries: {
+        Row: {
+          clicked_at: string | null
+          created_at: string
+          delivered_at: string | null
+          id: string
+          inactivity_cycle_key: string
+          last_error: string | null
+          milestone_days: number
+          opened_at: string | null
+          provider_message_id: string | null
+          recipient_email: string
+          scheduled_at: string | null
+          sent_at: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          clicked_at?: string | null
+          created_at?: string
+          delivered_at?: string | null
+          id?: string
+          inactivity_cycle_key: string
+          last_error?: string | null
+          milestone_days: number
+          opened_at?: string | null
+          provider_message_id?: string | null
+          recipient_email: string
+          scheduled_at?: string | null
+          sent_at?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          clicked_at?: string | null
+          created_at?: string
+          delivered_at?: string | null
+          id?: string
+          inactivity_cycle_key?: string
+          last_error?: string | null
+          milestone_days?: number
+          opened_at?: string | null
+          provider_message_id?: string | null
+          recipient_email?: string
+          scheduled_at?: string | null
+          sent_at?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       real_life_challenge_progress: {
         Row: {
