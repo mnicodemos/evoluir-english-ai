@@ -34,6 +34,7 @@ import { Route as AuthenticatedPlusRouteImport } from './routes/_authenticated/p
 import { Route as AuthenticatedPremiumRouteImport } from './routes/_authenticated/premium'
 import { Route as AuthenticatedProgressRouteImport } from './routes/_authenticated/progress'
 import { Route as AuthenticatedReadingRouteImport } from './routes/_authenticated/reading'
+import { Route as AuthenticatedReferralRouteImport } from './routes/_authenticated/referral'
 import { Route as AuthenticatedShortsRouteImport } from './routes/_authenticated/shorts'
 import { Route as AuthenticatedStudyPlanRouteImport } from './routes/_authenticated/study-plan'
 import { Route as AuthenticatedTeacherRouteImport } from './routes/_authenticated/teacher'
@@ -187,6 +188,11 @@ const AuthenticatedProgressRoute = AuthenticatedProgressRouteImport.update({
 const AuthenticatedReadingRoute = AuthenticatedReadingRouteImport.update({
   id: '/reading',
   path: '/reading',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedReferralRoute = AuthenticatedReferralRouteImport.update({
+  id: '/referral',
+  path: '/referral',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedShortsRoute = AuthenticatedShortsRouteImport.update({
@@ -374,6 +380,7 @@ export interface FileRoutesByFullPath {
   '/premium': typeof AuthenticatedPremiumRoute
   '/progress': typeof AuthenticatedProgressRoute
   '/reading': typeof AuthenticatedReadingRoute
+  '/referral': typeof AuthenticatedReferralRoute
   '/shorts': typeof AuthenticatedShortsRoute
   '/study-plan': typeof AuthenticatedStudyPlanRoute
   '/teacher': typeof AuthenticatedTeacherRoute
@@ -429,6 +436,7 @@ export interface FileRoutesByTo {
   '/premium': typeof AuthenticatedPremiumRoute
   '/progress': typeof AuthenticatedProgressRoute
   '/reading': typeof AuthenticatedReadingRoute
+  '/referral': typeof AuthenticatedReferralRoute
   '/shorts': typeof AuthenticatedShortsRoute
   '/study-plan': typeof AuthenticatedStudyPlanRoute
   '/teacher': typeof AuthenticatedTeacherRoute
@@ -486,6 +494,7 @@ export interface FileRoutesById {
   '/_authenticated/premium': typeof AuthenticatedPremiumRoute
   '/_authenticated/progress': typeof AuthenticatedProgressRoute
   '/_authenticated/reading': typeof AuthenticatedReadingRoute
+  '/_authenticated/referral': typeof AuthenticatedReferralRoute
   '/_authenticated/shorts': typeof AuthenticatedShortsRoute
   '/_authenticated/study-plan': typeof AuthenticatedStudyPlanRoute
   '/_authenticated/teacher': typeof AuthenticatedTeacherRoute
@@ -543,6 +552,7 @@ export interface FileRouteTypes {
     | '/premium'
     | '/progress'
     | '/reading'
+    | '/referral'
     | '/shorts'
     | '/study-plan'
     | '/teacher'
@@ -598,6 +608,7 @@ export interface FileRouteTypes {
     | '/premium'
     | '/progress'
     | '/reading'
+    | '/referral'
     | '/shorts'
     | '/study-plan'
     | '/teacher'
@@ -654,6 +665,7 @@ export interface FileRouteTypes {
     | '/_authenticated/premium'
     | '/_authenticated/progress'
     | '/_authenticated/reading'
+    | '/_authenticated/referral'
     | '/_authenticated/shorts'
     | '/_authenticated/study-plan'
     | '/_authenticated/teacher'
@@ -885,6 +897,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedReadingRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/referral': {
+      id: '/_authenticated/referral'
+      path: '/referral'
+      fullPath: '/referral'
+      preLoaderRoute: typeof AuthenticatedReferralRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/shorts': {
       id: '/_authenticated/shorts'
       path: '/shorts'
@@ -1109,6 +1128,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedPremiumRoute: typeof AuthenticatedPremiumRoute
   AuthenticatedProgressRoute: typeof AuthenticatedProgressRoute
   AuthenticatedReadingRoute: typeof AuthenticatedReadingRoute
+  AuthenticatedReferralRoute: typeof AuthenticatedReferralRoute
   AuthenticatedShortsRoute: typeof AuthenticatedShortsRoute
   AuthenticatedStudyPlanRoute: typeof AuthenticatedStudyPlanRoute
   AuthenticatedTeacherRoute: typeof AuthenticatedTeacherRoute
@@ -1146,6 +1166,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPremiumRoute: AuthenticatedPremiumRoute,
   AuthenticatedProgressRoute: AuthenticatedProgressRoute,
   AuthenticatedReadingRoute: AuthenticatedReadingRoute,
+  AuthenticatedReferralRoute: AuthenticatedReferralRoute,
   AuthenticatedShortsRoute: AuthenticatedShortsRoute,
   AuthenticatedStudyPlanRoute: AuthenticatedStudyPlanRoute,
   AuthenticatedTeacherRoute: AuthenticatedTeacherRoute,

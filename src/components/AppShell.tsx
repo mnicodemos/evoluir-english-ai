@@ -8,6 +8,7 @@ import {
   CalendarCheck,
   Compass,
   Crown,
+  Gift,
   GraduationCap,
   Headphones,
   House,
@@ -142,6 +143,7 @@ const browserPageTitles: Array<[string, string]> = [
   ["/guide", "App guide"],
   ["/help", "Help & Support"],
   ["/premium", "My Subscription"],
+  ["/referral", "Refer and earn"],
   ["/business", "Business English"],
   ["/league", "Weekly league"],
   ["/progress", "My Progress"],
@@ -338,6 +340,17 @@ export function MobileNavigationMenu({
             >
               <Crown className="size-5 shrink-0 text-amber-400" />
               <span className="min-w-0 truncate text-left">{translate("My Subscription")}</span>
+            </Link>
+          </SheetClose>
+          <SheetClose asChild>
+            <Link
+              to="/referral"
+              className="flex h-11 w-full min-w-0 items-center gap-2 rounded-lg px-2 text-sm transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground"
+              activeProps={{ className: "text-brand-green" }}
+              inactiveProps={{ className: "text-sidebar-foreground/70" }}
+            >
+              <Gift className="size-5 shrink-0 text-pink-400" />
+              <span className="min-w-0 truncate text-left">{translate("Refer and earn")}</span>
             </Link>
           </SheetClose>
           <SheetClose asChild>
@@ -692,6 +705,15 @@ function AppShellContent({
                 >
                   <Crown className="size-5 shrink-0 text-amber-400" />
                   <span className="min-w-0 truncate text-left">{translate("My Subscription")}</span>
+                </Link>
+                <Link
+                  to="/referral"
+                  className="flex h-11 w-full min-w-0 items-center gap-2 rounded-lg px-2 text-sm transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground"
+                  activeProps={{ className: "text-brand-green" }}
+                  inactiveProps={{ className: "text-sidebar-foreground/70" }}
+                >
+                  <Gift className="size-5 shrink-0 text-pink-400" />
+                  <span className="min-w-0 truncate text-left">{translate("Refer and earn")}</span>
                 </Link>
                 <Button
                   variant="ghost"

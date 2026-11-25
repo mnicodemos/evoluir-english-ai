@@ -2461,6 +2461,84 @@ export type Database = {
         }
         Relationships: []
       }
+      referral_codes: {
+        Row: {
+          code: string
+          created_at: string
+          user_id: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      referrals: {
+        Row: {
+          balance_txn_id: string | null
+          clicked_at: string | null
+          code: string
+          converted_at: string | null
+          created_at: string
+          id: string
+          note: string | null
+          referred_id: string
+          referrer_id: string
+          reversal_txn_id: string | null
+          reward_amount_cents: number | null
+          reward_plan: string | null
+          source_charge_id: string | null
+          source_invoice_id: string | null
+          status: string
+          updated_at: string
+          used_at: string | null
+        }
+        Insert: {
+          balance_txn_id?: string | null
+          clicked_at?: string | null
+          code: string
+          converted_at?: string | null
+          created_at?: string
+          id?: string
+          note?: string | null
+          referred_id: string
+          referrer_id: string
+          reversal_txn_id?: string | null
+          reward_amount_cents?: number | null
+          reward_plan?: string | null
+          source_charge_id?: string | null
+          source_invoice_id?: string | null
+          status?: string
+          updated_at?: string
+          used_at?: string | null
+        }
+        Update: {
+          balance_txn_id?: string | null
+          clicked_at?: string | null
+          code?: string
+          converted_at?: string | null
+          created_at?: string
+          id?: string
+          note?: string | null
+          referred_id?: string
+          referrer_id?: string
+          reversal_txn_id?: string | null
+          reward_amount_cents?: number | null
+          reward_plan?: string | null
+          source_charge_id?: string | null
+          source_invoice_id?: string | null
+          status?: string
+          updated_at?: string
+          used_at?: string | null
+        }
+        Relationships: []
+      }
       server_errors: {
         Row: {
           area: string
