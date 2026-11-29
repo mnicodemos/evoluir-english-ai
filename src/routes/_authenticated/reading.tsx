@@ -741,6 +741,7 @@ function ReadingPage() {
     stopSpeaking();
     setPlaying(false);
     setShowPt(false);
+    setShowOriginal(false);
     finish.reset();
     setPastDay(entry);
   }
