@@ -183,6 +183,7 @@ export function dailyReadingMessages(
   theme: ReadingTheme,
   day: string,
   choice: ReadingChoice | null = null,
+  avoidRecent: readonly string[] = [],
 ) {
   const spec = READING_SPECS[level];
   const system = [
@@ -193,6 +194,9 @@ export function dailyReadingMessages(
       : `Theme: ${THEME_BRIEF[theme]}`,
     `Length: between ${spec.minWords} and ${spec.maxWords} words, in 2 to 5 short paragraphs separated by a blank line.`,
     "Write a completely original text. Never copy or adapt a published book, article or song.",
+    avoidRecent.length
+      ? `Do not reuse or closely paraphrase these titles and recent topics: ${avoidRecent.join("; ")}. Choose a genuinely different situation, characters and central idea.`
+      : "",
     `Then write ${spec.questions} multiple-choice comprehension questions in English about ${spec.questionFocus} Each has 4 options and exactly one correct answer; the explanation is one short sentence in Brazilian Portuguese.`,
     "Also give 6 to 10 key words or short expressions from the text with their Brazilian Portuguese meaning in this context, and a natural Brazilian Portuguese translation of the whole text, with the same paragraphs.",
     'Reply with JSON only: {"title": string, "text": string, "text_pt": string, "glossary": [{"word": string, "pt": string}], "questions": [{"question": string, "options": [string, string, string, string], "answer": number (0-3), "explanation_pt": string, "evidence": string (the exact sentence of the text that answers it, copied word for word)}]}',
@@ -235,12 +239,23 @@ const readingSchema = z.object({
 
 export type DailyReadingQuestion = z.infer<typeof questionSchema>;
 
+export type DailyReadingSource = {
+  kind: "public_domain";
+  bookId: string;
+  title: string;
+  author: string;
+  authorDied: number;
+  sourceUrl: string;
+  gutenbergId: number;
+};
 export type DailyReadingContent = {
   title: string;
   text: string;
   textPt: string;
   glossary: { word: string; pt: string }[];
   questions: DailyReadingQuestion[];
+  originalText?: string;
+  source?: DailyReadingSource;
 };
 
 export function wordCount(text: string) {
@@ -649,9 +664,16 @@ export function lookupTerm(word: string): string {
  * (Motivation, or the category and style of the rotation).
  */
 export function readingKindLabel(
-  reading: { theme: ReadingTheme; day: string; choice?: ReadingChoice | null; fallback?: boolean },
+  reading: {
+    theme: ReadingTheme;
+    day: string;
+    choice?: ReadingChoice | null;
+    fallback?: boolean;
+    source?: DailyReadingSource;
+  },
   t: (label: string) => string = (label) => label,
 ): string {
+  if (reading.source) return t("Classic literature");
   // The fixed text shown when the AI fails says what it is, not the day's subject.
   if (reading.fallback)
     return t(reading.theme === "motivational" ? "Motivation" : "Everyday story");
@@ -676,9 +698,13 @@ export function readingReference(
     day: string;
     choice?: ReadingChoice | null;
     fallback?: boolean;
+    source?: DailyReadingSource;
   },
   t: (label: string) => string = (label) => label,
 ): string {
+  if (reading.source) {
+    return `${reading.source.title} · ${reading.source.author} · Project Gutenberg #${reading.source.gutenbergId} · ${reading.level.toUpperCase()} · ${reading.day}`;
+  }
   const kind = readingKindLabel(reading, t);
   return `${t("Original text by EVO")} · Evoluir+ English AI · ${reading.level.toUpperCase()} · ${kind} · ${reading.day}`;
 }
@@ -692,6 +718,7 @@ export function readingShareText(
     theme: ReadingTheme;
     day: string;
     choice?: ReadingChoice | null;
+    source?: DailyReadingSource;
   },
   t: (label: string) => string = (label) => label,
 ): string {
