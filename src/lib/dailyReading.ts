@@ -182,9 +182,7 @@ export function dailyReadingMessages(
   level: ReadingLevel,
   theme: ReadingTheme,
   day: string,
-  choice: ReadingChoice | null = null,
-) {
-  const spec = READING_SPECS[level];
+  choice: ReadingChoice | null = null,\n  avoidRecent: readonly string[] = [],\n) {\n  const spec = READING_SPECS[level];
   const system = [
     "You write original reading texts for Brazilian students learning English.",
     `Level: CEFR ${level.toUpperCase()}. ${spec.language}`,
@@ -241,12 +239,23 @@ const readingSchema = z.object({
 
 export type DailyReadingQuestion = z.infer<typeof questionSchema>;
 
+export type DailyReadingSource = {
+  kind: "public_domain";
+  bookId: string;
+  title: string;
+  author: string;
+  authorDied: number;
+  sourceUrl: string;
+  gutenbergId: number;
+};
 export type DailyReadingContent = {
   title: string;
   text: string;
   textPt: string;
   glossary: { word: string; pt: string }[];
   questions: DailyReadingQuestion[];
+  originalText?: string;
+  source?: DailyReadingSource;
 };
 
 export function wordCount(text: string) {
@@ -682,9 +691,13 @@ export function readingReference(
     day: string;
     choice?: ReadingChoice | null;
     fallback?: boolean;
+    source?: DailyReadingSource;
   },
   t: (label: string) => string = (label) => label,
 ): string {
+  if (reading.source) {
+    return `${reading.source.title} · ${reading.source.author} · Project Gutenberg #${reading.source.gutenbergId} · ${reading.level.toUpperCase()} · ${reading.day}`;
+  }
   const kind = readingKindLabel(reading, t);
   return `${t("Original text by EVO")} · Evoluir+ English AI · ${reading.level.toUpperCase()} · ${kind} · ${reading.day}`;
 }
@@ -697,11 +710,7 @@ export function readingShareText(
     level: string;
     theme: ReadingTheme;
     day: string;
-    choice?: ReadingChoice | null;
-  },
-  t: (label: string) => string = (label) => label,
-): string {
-  return [
+    choice?: ReadingChoice | null;\n    source?: DailyReadingSource;\n  },\n  t: (label: string) => string = (label) => label,\n): string {\n  return [
     reading.title,
     "",
     readingParagraphs(reading.text).join("\n\n"),
