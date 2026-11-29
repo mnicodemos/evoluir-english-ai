@@ -8,8 +8,7 @@ export const YEARLY_REWARD_CENTS = 7990;
 export const REFERRAL_STORAGE_KEY = "evoluir-ref";
 
 export type ReferralStatus =
-  "signed_up" | "reward_available" | "reward_used" | "cancelled" | "reversal_review"
-  | "suspicious";
+  "signed_up" | "reward_available" | "reward_used" | "cancelled" | "reversal_review" | "suspicious";
 
 export function normalizeCode(raw: string | null | undefined): string | null {
   if (!raw) return null;
@@ -71,7 +70,10 @@ export function rewardFor(
   upcomingMonthlyDueCents: number | null,
 ): number | null {
   if (plan === "yearly") return YEARLY_REWARD_CENTS;
-  if (plan === "monthly") return upcomingMonthlyDueCents && upcomingMonthlyDueCents > 0 ? upcomingMonthlyDueCents : null;
+  if (plan === "monthly")
+    return upcomingMonthlyDueCents && upcomingMonthlyDueCents > 0
+      ? upcomingMonthlyDueCents
+      : null;
   return null;
 }
 
