@@ -64,10 +64,8 @@ export function publicDomainBookForDay(day: string): PublicDomainBook | null {
   // Three of every four default readings remain original EVO texts.
   if (!Number.isInteger(dayNumber) || dayNumber % 4 !== 0) return null;
   const month = Number(day.slice(5, 7));
-  return (
-    PUBLIC_DOMAIN_BOOKS[(month + Math.floor(dayNumber / 4) - 1) % PUBLIC_DOMAIN_BOOKS.length] ??
-    null
-  );
+  const index = (month + Math.floor(dayNumber / 4) - 1) % PUBLIC_DOMAIN_BOOKS.length;
+  return PUBLIC_DOMAIN_BOOKS[index] ?? null;
 }
 
 export async function fetchPublicDomainExcerpt(
@@ -79,11 +77,15 @@ export async function fetchPublicDomainExcerpt(
     signal: AbortSignal.timeout(12_000),
   });
   if (!response.ok) throw new Error("Project Gutenberg returned HTTP " + response.status);
+
   const raw = (await response.text()).replace(/^\uFEFF/, "");
   const start = raw.search(/\*\*\* START OF THE PROJECT GUTENBERG EBOOK[^\n]*\*\*\*/i);
   const end = raw.search(/\*\*\* END OF THE PROJECT GUTENBERG EBOOK/i);
   if (start < 0 || end <= start) throw new Error("Project Gutenberg text markers were not found");
-  const body = raw.slice(start, end).replace(/^.*?\*\*\*\s*/s, "");
+
+  const body = raw
+    .slice(start, end)
+    .replace(/^\*\*\* START OF THE PROJECT GUTENBERG EBOOK[^\n]*\*\*\*\s*/i, "");
   const paragraphs = body
     .split(/\n\s*\n/)
     .map((part) => part.replace(/\s+/g, " ").trim())
@@ -94,8 +96,10 @@ export async function fetchPublicDomainExcerpt(
         !/^chapter\s+[ivxlcdm0-9]+$/i.test(part),
     );
   if (paragraphs.length < 2) throw new Error("No usable literary passage was found");
+
   const seed = Number(day.slice(-2)) + Number(day.slice(5, 7)) * 7;
-  const first = seed % Math.max(1, paragraphs.length - 2);
+  const maxStart = Math.max(1, paragraphs.length - 15);
+  const first = seed % maxStart;
   const selected: string[] = [];
   let count = 0;
   for (let i = first; i < paragraphs.length && count < 330; i++) {
@@ -141,6 +145,7 @@ export function literaryReadingMessages(
   ]
     .filter(Boolean)
     .join("\n");
+
   return [
     { role: "system" as const, content: system },
     {

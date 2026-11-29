@@ -18,7 +18,9 @@ export function normalizeReadingText(value: string): string {
 function shingles(value: string, size = 3): Set<string> {
   const words = normalizeReadingText(value).split(" ").filter(Boolean);
   const result = new Set<string>();
-  for (let i = 0; i <= words.length - size; i++) result.add(words.slice(i, i + size).join(" "));
+  for (let i = 0; i <= words.length - size; i++) {
+    result.add(words.slice(i, i + size).join(" "));
+  }
   return result;
 }
 
@@ -27,8 +29,11 @@ export function readingSimilarity(left: string, right: string): number {
   const a = shingles(left);
   const b = shingles(right);
   if (!a.size || !b.size) return 0;
+
   let intersection = 0;
-  for (const item of a) if (b.has(item)) intersection++;
+  for (const item of a) {
+    if (b.has(item)) intersection++;
+  }
   return intersection / (a.size + b.size - intersection);
 }
 

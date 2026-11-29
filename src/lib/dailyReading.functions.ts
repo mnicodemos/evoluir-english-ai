@@ -112,7 +112,6 @@ type LooseQuery = PromiseLike<{ data: unknown; error: { message: string } | null
 type LooseTable = {
   select: (columns: string) => LooseQuery;
   upsert: (rows: object, options: object) => LooseQuery;
-  insert: (rows: object) => PromiseLike<{ error: { message: string } | null }>;
 };
 
 async function readings(choice: ReadingChoice | null = null): Promise<LooseTable> {
@@ -421,8 +420,9 @@ async function todaysReading(
           if (
             isMonthlyReadingDuplicate(originalTitle, excerpt, history) ||
             isMonthlyReadingDuplicate(candidate.title, candidate.text, history)
-          )
+          ) {
             continue;
+          }
           const sourceReserved = await reserveMonthlyReading(
             day,
             level,
@@ -431,7 +431,9 @@ async function todaysReading(
             "book-source:" + book.id,
             history,
           );
-          if (!sourceReserved) continue;
+          if (!sourceReserved) {
+            continue;
+          }
           // The original and its CEFR adaptation are intentionally paired;
           // compare the adaptation against every other monthly entry, but not
           // against the source passage it was derived from.
@@ -470,7 +472,14 @@ async function todaysReading(
             userId,
             operation: "lesson_generation",
             cacheKey: choice
-              ? `daily-reading:${day}:${level}:${choice.category}:${choice.style}:attempt-${attempt}`
+              ? [
+                  "daily-reading",
+                  day,
+                  level,
+                  choice.category,
+                  choice.style,
+                  "attempt-" + attempt,
+                ].join(":")
               : `daily-reading:${day}:${level}:attempt-${attempt}`,
           },
         );
@@ -491,8 +500,9 @@ async function todaysReading(
         }
       }
     }
-    if (!content)
+    if (!content) {
       console.error("Daily reading: no unique CEFR-valid text was produced after three attempts");
+    }
   } catch (error) {
     console.error(
       "Daily reading could not be written: " + (error instanceof Error ? error.message : "unknown"),
@@ -545,7 +555,13 @@ async function readingOperationKey(userId: string, day: string) {
     ),
   );
   const hex = [...bytes.slice(0, 16)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
-  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20, 32)}`;
+  return [
+    hex.slice(0, 8),
+    hex.slice(8, 12),
+    hex.slice(12, 16),
+    hex.slice(16, 20),
+    hex.slice(20, 32),
+  ].join("-");
 }
 
 /**
