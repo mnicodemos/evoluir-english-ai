@@ -279,3 +279,40 @@ describe("reading choice", () => {
     expect(reference).toContain("Travel · Story");
   });
 });
+
+describe("monthly Reading rotation", () => {
+  it("normalizes case, punctuation and whitespace before comparing", async () => {
+    const { normalizeReadingText } = await import("./readingRotation");
+    expect(normalizeReadingText("  The QUICK, brown fox! ")).toBe("the quick brown fox");
+  });
+
+  it("detects exact and same-title duplicates within the month", async () => {
+    const { isMonthlyReadingDuplicate } = await import("./readingRotation");
+    const original =
+      "A young traveler arrived at the quiet station and waited for the evening train. She watched the people crossing the platform while the rain fell softly outside.";
+    const history = [{ title: "The Evening Train", normalized_text: original.toLowerCase() }];
+    expect(isMonthlyReadingDuplicate("Another title", original, history)).toBe(true);
+    expect(
+      isMonthlyReadingDuplicate(
+        "The Evening Train",
+        "A completely different passage about cooking dinner at home.",
+        history,
+      ),
+    ).toBe(true);
+  });
+
+  it("uses the first day of the calendar month as the rotation bucket", async () => {
+    const { readingMonthStart } = await import("./readingRotation");
+    expect(readingMonthStart("2026-11-29")).toBe("2026-11-01");
+    expect(readingMonthStart("2026-12-01")).toBe("2026-12-01");
+  });
+});
+
+describe("public-domain Reading catalogue", () => {
+  it("uses literary sources on a predictable hybrid cadence", async () => {
+    const { publicDomainBookForDay, PUBLIC_DOMAIN_BOOKS } = await import("./readingLibrary");
+    expect(PUBLIC_DOMAIN_BOOKS).toHaveLength(4);
+    expect(publicDomainBookForDay("2026-11-04")).not.toBeNull();
+    expect(publicDomainBookForDay("2026-11-05")).toBeNull();
+  });
+});
