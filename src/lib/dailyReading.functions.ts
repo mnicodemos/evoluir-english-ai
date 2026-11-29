@@ -151,9 +151,7 @@ async function reserveMonthlyReading(
 ): Promise<boolean> {
   if (isMonthlyReadingDuplicate(title, text, history)) return false;
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const table = (
-    supabaseAdmin.from as unknown as (name: string) => ReadingHistoryTable
-  )("reading_content_history");
+  const table = (supabaseAdmin.from as unknown as (name: string) => ReadingHistoryTable)("reading_content_history");
   const normalized = normalizeReadingText(text);
   const { error } = await table.insert({
     month_start: readingMonthStart(day),
