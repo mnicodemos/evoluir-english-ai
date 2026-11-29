@@ -136,7 +136,8 @@ async function monthlyReadingHistory(day: string): Promise<ReadingHistoryEntry[]
   const table = (
     supabaseAdmin.from as unknown as (name: string) => ReadingHistoryTable
   )("reading_content_history");
-  const { data, error } = await table.select("title, normalized_text, source_key")
+  const { data, error } = await table
+    .select("title, normalized_text, source_key")
     .eq("month_start", readingMonthStart(day));
   if (error) throw new Error("Reading history could not be loaded: " + error.message);
   return (data ?? []) as ReadingHistoryEntry[];
@@ -384,7 +385,10 @@ async function todaysReading(
   try {
     const { callGateway } = await import("./ai-gateway.server");
     const history = await monthlyReadingHistory(day);
-    const avoidRecent = history.slice(-24).map((entry) => entry.title).filter(Boolean);
+    const avoidRecent = history
+      .slice(-24)
+      .map((entry) => entry.title)
+      .filter(Boolean);
     const book = choice ? null : publicDomainBookForDay(day);
 
     if (book) {
@@ -404,8 +408,8 @@ async function todaysReading(
             literaryReadingMessages(level, book, excerpt, day, avoidRecent),
             true,
             {
-            userId,
-            operation: "lesson_generation",
+              userId,
+              operation: "lesson_generation",
               cacheKey: `daily-reading:literature:${day}:${level}:${book.id}:attempt-${attempt}`,
             },
           );
@@ -416,11 +420,20 @@ async function todaysReading(
           if (
             isMonthlyReadingDuplicate(originalTitle, excerpt, history) ||
             isMonthlyReadingDuplicate(candidate.title, candidate.text, history)
-          ) continue;
+          ) {
+            continue;
+          }
           const sourceReserved = await reserveMonthlyReading(
-            day, level, originalTitle, excerpt, "book-source:" + book.id, history,
+            day,
+            level,
+            originalTitle,
+            excerpt,
+            "book-source:" + book.id,
+            history,
           );
-          if (!sourceReserved) continue;
+          if (!sourceReserved) {
+            continue;
+          }
           // The original and its CEFR adaptation are intentionally paired;
           // compare the adaptation against every other monthly entry, but not
           // against the source passage it was derived from.
