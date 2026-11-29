@@ -1,7 +1,7 @@
 // Portuguese translations for the app interface (course area).
 // Lesson content, practice sentences and any AI generated text stay in English.
 import { appGuidePt } from "./appGuidePt";
-"Original literary excerpt": "Trecho literário original",
+
 const baseUiPt: Record<string, string> = {
   "Help center": "Central de Ajuda",
   "Help & Support": "Ajuda e suporte",
@@ -2893,3 +2893,8 @@ export const uiPt: Record<string, string> = {
   "Listen to the sentence and repeat it out loud. One session has 9 sentences. Each completed sentence is saved, and the activity is consolidated every 3, so you can stop and come back later.":
     "Ouça a frase e repita em voz alta. Cada sessão tem 9 frases. Cada frase concluída é salva, e a atividade é consolidada a cada 3, para que você possa parar e continuar depois.",
 };
+"Original literary excerpt": "Trecho literário original",
+"Hide original excerpt": "Ocultar trecho original",
+"Show original excerpt": "Mostrar trecho original",
+"Project Gutenberg": "Projeto Gutenberg",
+"Original literary excerpt": "Trecho literário original",
