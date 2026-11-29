@@ -133,7 +133,9 @@ type ReadingHistoryTable = {
 
 async function monthlyReadingHistory(day: string): Promise<ReadingHistoryEntry[]> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const table = (supabaseAdmin.from as unknown as (name: string) => ReadingHistoryTable)("reading_content_history");
+  const table = (supabaseAdmin.from as unknown as (name: string) => ReadingHistoryTable)(
+    "reading_content_history",
+  );
   const { data, error } = await table
     .select("title, normalized_text, source_key")
     .eq("month_start", readingMonthStart(day));
@@ -500,7 +502,10 @@ async function todaysReading(
       console.error("Daily reading: no unique CEFR-valid text was produced after three attempts");
     }
   } catch (error) {
-    console.error("Daily reading could not be written: " + (error instanceof Error ? error.message : "unknown"));
+    console.error(
+      "Daily reading could not be written: " +
+        (error instanceof Error ? error.message : "unknown"),
+    );
   }
   if (!content) {
     // Another student may have reserved and stored the winning text concurrently.
