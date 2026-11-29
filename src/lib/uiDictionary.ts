@@ -1,7 +1,7 @@
 // Portuguese translations for the app interface (course area).
 // Lesson content, practice sentences and any AI generated text stay in English.
 import { appGuidePt } from "./appGuidePt";
-
+"Original literary excerpt": "Trecho literário original",
 const baseUiPt: Record<string, string> = {
   "Help center": "Central de Ajuda",
   "Help & Support": "Ajuda e suporte",
