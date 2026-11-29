@@ -122,7 +122,13 @@ export function literaryReadingMessages(
   const system = [
     "You are an expert English-language teacher preparing a faithful CEFR-graded reading adaptation of a public-domain literary excerpt.",
     "Learner level: CEFR " + level.toUpperCase() + ". " + spec.language,
-    "Adapt the supplied excerpt from \"" + book.title + "\" by " + book.author + " to " + level.toUpperCase() + ".",
+    'Adapt the supplied excerpt from "' +
+      book.title +
+      '" by ' +
+      book.author +
+      " to " +
+      level.toUpperCase() +
+      ".",
     "Preserve the original events, characters, relationships and meaning. Do not invent plot events or modernize the setting. This is an adaptation, not a replacement for the source.",
     "Adapted text length: " +
       spec.minWords +
