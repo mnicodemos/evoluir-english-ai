@@ -127,8 +127,7 @@ async function monthlyReadingHistory(day: string, level: ReadingLevel): Promise<
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const table = (supabaseAdmin.from as unknown as (name: string) => ReadingHistoryTable)("reading_content_history");
   const { data, error } = await table.select("title, normalized_text, source_key")
-    .eq("month_start", readingMonthStart(day))
-    .eq("level", level);
+    .eq("month_start", readingMonthStart(day));
   if (error) throw new Error("Reading history could not be loaded: " + error.message);
   return (data ?? []) as ReadingHistoryEntry[];
 }
@@ -397,7 +396,13 @@ async function todaysReading(
           const adapted = parseDailyReading(raw, level);
           if (!adapted) continue;
           const candidate = { ...adapted, originalText: excerpt, source };
-          if (await reserveMonthlyReading(day, level, candidate.title, candidate.text, "book:" + book.id, history)) {
+          const originalTitle = book.title + " · original excerpt · " + day;
+          if (isMonthlyReadingDuplicate(originalTitle, excerpt, history)) continue;
+          const sourceReserved = await reserveMonthlyReading(
+            day, level, originalTitle, excerpt, "book-source:" + book.id, history,
+          );
+          if (!sourceReserved) continue;
+          if (await reserveMonthlyReading(day, level, candidate.title, candidate.text, "book-adaptation:" + book.id, history)) {
             content = candidate;
             break;
           }
