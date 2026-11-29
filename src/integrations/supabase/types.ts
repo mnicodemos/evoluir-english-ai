@@ -2434,6 +2434,33 @@ export type Database = {
         }
         Relationships: []
       }
+      reading_content_history: {
+        Row: {
+          created_at: string
+          level: string
+          month_start: string
+          normalized_text: string
+          source_key: string
+          title: string
+        }
+        Insert: {
+          created_at?: string
+          level: string
+          month_start: string
+          normalized_text: string
+          source_key?: string
+          title: string
+        }
+        Update: {
+          created_at?: string
+          level?: string
+          month_start?: string
+          normalized_text?: string
+          source_key?: string
+          title?: string
+        }
+        Relationships: []
+      }
       real_life_challenge_progress: {
         Row: {
           completed: boolean
