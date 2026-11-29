@@ -27,8 +27,17 @@ import {
   type ReadingLevel,
   type ReadingTheme,
 } from "./dailyReading";
-import { isMonthlyReadingDuplicate, normalizeReadingText, readingMonthStart, type ReadingHistoryEntry } from "./readingRotation";
-import { fetchPublicDomainExcerpt, literaryReadingMessages, publicDomainBookForDay } from "./readingLibrary";
+import {
+  isMonthlyReadingDuplicate,
+  normalizeReadingText,
+  readingMonthStart,
+  type ReadingHistoryEntry,
+} from "./readingRotation";
+import {
+  fetchPublicDomainExcerpt,
+  literaryReadingMessages,
+  publicDomainBookForDay,
+} from "./readingLibrary";
 import { studyToday } from "./today";
 
 export type DailyReading = {
@@ -125,8 +134,11 @@ type ReadingHistoryTable = {
 
 async function monthlyReadingHistory(day: string): Promise<ReadingHistoryEntry[]> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const table = (supabaseAdmin.from as unknown as (name: string) => ReadingHistoryTable)("reading_content_history");
-  const { data, error } = await table.select("title, normalized_text, source_key")
+  const table = (supabaseAdmin.from as unknown as (name: string) => ReadingHistoryTable)(
+    "reading_content_history",
+  );
+  const { data, error } = await table
+    .select("title, normalized_text, source_key")
     .eq("month_start", readingMonthStart(day));
   if (error) throw new Error("Reading history could not be loaded: " + error.message);
   return (data ?? []) as ReadingHistoryEntry[];
@@ -142,7 +154,9 @@ async function reserveMonthlyReading(
 ): Promise<boolean> {
   if (isMonthlyReadingDuplicate(title, text, history)) return false;
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const table = (supabaseAdmin.from as unknown as (name: string) => ReadingHistoryTable)("reading_content_history");
+  const table = (supabaseAdmin.from as unknown as (name: string) => ReadingHistoryTable)(
+    "reading_content_history",
+  );
   const normalized = normalizeReadingText(text);
   const { error } = await table.insert({
     month_start: readingMonthStart(day),
@@ -372,7 +386,10 @@ async function todaysReading(
   try {
     const { callGateway } = await import("./ai-gateway.server");
     const history = await monthlyReadingHistory(day);
-    const avoidRecent = history.slice(-24).map((entry) => entry.title).filter(Boolean);
+    const avoidRecent = history
+      .slice(-24)
+      .map((entry) => entry.title)
+      .filter(Boolean);
     const book = choice ? null : publicDomainBookForDay(day);
 
     if (book) {
@@ -388,11 +405,15 @@ async function todaysReading(
           gutenbergId: book.gutenbergId,
         };
         for (let attempt = 0; attempt < 3; attempt++) {
-          const raw = await callGateway(literaryReadingMessages(level, book, excerpt, day, avoidRecent), true, {
-            userId,
-            operation: "lesson_generation",
-            cacheKey: `daily-reading:literature:${day}:${level}:${book.id}:attempt-${attempt}`,
-          });
+          const raw = await callGateway(
+            literaryReadingMessages(level, book, excerpt, day, avoidRecent),
+            true,
+            {
+              userId,
+              operation: "lesson_generation",
+              cacheKey: `daily-reading:literature:${day}:${level}:${book.id}:attempt-${attempt}`,
+            },
+          );
           const adapted = parseDailyReading(raw, level);
           if (!adapted) continue;
           const candidate = { ...adapted, originalText: excerpt, source };
@@ -400,9 +421,15 @@ async function todaysReading(
           if (
             isMonthlyReadingDuplicate(originalTitle, excerpt, history) ||
             isMonthlyReadingDuplicate(candidate.title, candidate.text, history)
-          ) continue;
+          )
+            continue;
           const sourceReserved = await reserveMonthlyReading(
-            day, level, originalTitle, excerpt, "book-source:" + book.id, history,
+            day,
+            level,
+            originalTitle,
+            excerpt,
+            "book-source:" + book.id,
+            history,
           );
           if (!sourceReserved) continue;
           // The original and its CEFR adaptation are intentionally paired;
@@ -411,16 +438,26 @@ async function todaysReading(
           const adaptationHistory = history.filter(
             (entry) => entry.normalized_text !== normalizeReadingText(excerpt),
           );
-          if (await reserveMonthlyReading(
-            day, level, candidate.title, candidate.text, "book-adaptation:" + book.id, adaptationHistory,
-          )) {
+          if (
+            await reserveMonthlyReading(
+              day,
+              level,
+              candidate.title,
+              candidate.text,
+              "book-adaptation:" + book.id,
+              adaptationHistory,
+            )
+          ) {
             history.push(adaptationHistory[adaptationHistory.length - 1]!);
             content = candidate;
             break;
           }
         }
       } catch (error) {
-        console.error("Public-domain Reading source unavailable: " + (error instanceof Error ? error.message : "unknown"));
+        console.error(
+          "Public-domain Reading source unavailable: " +
+            (error instanceof Error ? error.message : "unknown"),
+        );
       }
     }
 
@@ -439,21 +476,40 @@ async function todaysReading(
         );
         const candidate = parseDailyReading(raw, level);
         if (!candidate) continue;
-        if (await reserveMonthlyReading(day, level, candidate.title, candidate.text, sourceKey, history)) {
+        if (
+          await reserveMonthlyReading(
+            day,
+            level,
+            candidate.title,
+            candidate.text,
+            sourceKey,
+            history,
+          )
+        ) {
           content = candidate;
           break;
         }
       }
     }
-    if (!content) console.error("Daily reading: no unique CEFR-valid text was produced after three attempts");
+    if (!content)
+      console.error("Daily reading: no unique CEFR-valid text was produced after three attempts");
   } catch (error) {
-    console.error("Daily reading could not be written: " + (error instanceof Error ? error.message : "unknown"));
+    console.error(
+      "Daily reading could not be written: " + (error instanceof Error ? error.message : "unknown"),
+    );
   }
   if (!content) {
     // Another student may have reserved and stored the winning text concurrently.
     const concurrentWinner = await readStored(day, level, choice);
     if (concurrentWinner?.content) {
-      return { day, level, theme: storedTheme(concurrentWinner), fallback: false, choice, ...concurrentWinner.content };
+      return {
+        day,
+        level,
+        theme: storedTheme(concurrentWinner),
+        fallback: false,
+        choice,
+        ...concurrentWinner.content,
+      };
     }
   }
   if (!content) {

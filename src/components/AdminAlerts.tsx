@@ -44,7 +44,7 @@ export function AdminAlerts() {
       </p>
     );
   }
-  const { alerts, recentRuns } = query.data;
+  const { alerts, recentRuns, jobs, dismissedCount } = query.data;
   const errors = alerts.filter((alert) => alert.level === "error").length;
   const lastRun = recentRuns[0];
 
@@ -119,6 +119,42 @@ export function AdminAlerts() {
                 : "Dismiss alerts"}
           </button>
         </div>
+      )}
+      {jobs.length > 0 && (
+        <ul className="mt-2 flex flex-wrap gap-2 text-xs">
+          {jobs.map((job) => (
+            <li
+              key={job.label}
+              className={cn(
+                "rounded-full border px-2 py-0.5",
+                job.state === "active"
+                  ? "border-destructive/50 text-destructive"
+                  : job.state === "dismissed"
+                    ? "border-warning/50 text-warning"
+                    : "border-brand-green/40 text-brand-green",
+              )}
+            >
+              {job.label} ·{" "}
+              {job.state === "active"
+                ? pt
+                  ? "incidente ativo"
+                  : "active incident"
+                : job.state === "dismissed"
+                  ? pt
+                    ? "dispensado"
+                    : "dismissed"
+                  : pt
+                    ? "recuperado"
+                    : "recovered"}
+            </li>
+          ))}
+        </ul>
+      )}
+      {dismissedCount > 0 && (
+        <p className="mt-2 text-xs text-muted-foreground">
+          {dismissedCount}{" "}
+          {pt ? "alerta(s) dispensado(s) ainda em aberto" : "dismissed alert(s) still open"}
+        </p>
       )}
       {lastRun && (
         <p className="mt-2 text-xs text-muted-foreground">
