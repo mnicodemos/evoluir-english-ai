@@ -664,13 +664,7 @@ export function lookupTerm(word: string): string {
  * (Motivation, or the category and style of the rotation).
  */
 export function readingKindLabel(
-  reading: {
-    theme: ReadingTheme;
-    day: string;
-    choice?: ReadingChoice | null;
-    fallback?: boolean;
-    source?: DailyReadingSource;
-  },
+  reading: { theme: ReadingTheme; day: string; choice?: ReadingChoice | null; fallback?: boolean; source?: DailyReadingSource },
   t: (label: string) => string = (label) => label,
 ): string {
   if (reading.source) return t("Classic literature");

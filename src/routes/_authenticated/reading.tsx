@@ -639,6 +639,7 @@ function ReadingPage() {
   // the day on this device.
   const [marked, setMarked] = useState<string[]>([]);
   const [showPt, setShowPt] = useState(false);
+  const [showOriginal, setShowOriginal] = useState(false);
   const [playing, setPlaying] = useState(false);
   // The paragraph EVO is reading, highlighted while the audio plays.
   const [speakingParagraph, setSpeakingParagraph] = useState<number | null>(null);
@@ -728,6 +729,7 @@ function ReadingPage() {
     stopSpeaking();
     setPlaying(false);
     setShowPt(false);
+    setShowOriginal(false);
     finish.reset();
     setPastDay(null);
     setChoice(next);
@@ -739,6 +741,7 @@ function ReadingPage() {
     stopSpeaking();
     setPlaying(false);
     setShowPt(false);
+    setShowOriginal(false);
     finish.reset();
     setPastDay(entry);
   }
@@ -943,6 +946,19 @@ function ReadingPage() {
                   >
                     0.8×
                   </Button>
+                  {reading.originalText ? (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      className="gap-1.5"
+                      aria-pressed={showOriginal}
+                      onClick={() => setShowOriginal((value) => !value)}
+                    >
+                      <BookOpenText className="size-4" aria-hidden="true" />
+                      {showOriginal ? t("Hide original excerpt") : t("Show original excerpt")}
+                    </Button>
+                  ) : null}
                   {reading.textPt ? (
                     <Button
                       type="button"
@@ -996,6 +1012,19 @@ function ReadingPage() {
                 <p className="mt-4 border-t border-border pt-3 text-[11px] leading-snug text-muted-foreground">
                   <span className="font-semibold uppercase tracking-wide">{t("Source")}</span>{" "}
                   {readingReference(reading, t)}
+                  {reading.source ? (
+                    <>
+                      {" · "}
+                      <a
+                        href={reading.source.sourceUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="underline underline-offset-2 hover:text-foreground"
+                      >
+                        Project Gutenberg
+                      </a>
+                    </>
+                  ) : null}
                 </p>
                 <div className="-ml-2 mt-1 flex flex-wrap items-center gap-1">
                   <CopyButton text={readingShareText(reading, t)} />
@@ -1050,6 +1079,19 @@ function ReadingPage() {
                       glossaryPt={glossaryPt}
                       t={t}
                     />
+                  </div>
+                ) : null}
+
+                {showOriginal && reading.originalText ? (
+                  <div className="mt-4 rounded-lg border border-border/70 bg-secondary/30 p-3">
+                    <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                      {t("Original literary excerpt")}
+                    </p>
+                    <div translate="no" lang="en" className="space-y-2 text-sm leading-relaxed">
+                      {readingParagraphs(reading.originalText).map((paragraph, index) => (
+                        <p key={index}>{paragraph}</p>
+                      ))}
+                    </div>
                   </div>
                 ) : null}
 

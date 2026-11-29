@@ -288,17 +288,10 @@ describe("monthly Reading rotation", () => {
 
   it("detects exact and same-title duplicates within the month", async () => {
     const { isMonthlyReadingDuplicate } = await import("./readingRotation");
-    const original =
-      "A young traveler arrived at the quiet station and waited for the evening train. She watched the people crossing the platform while the rain fell softly outside.";
+    const original = "A young traveler arrived at the quiet station and waited for the evening train. She watched the people crossing the platform while the rain fell softly outside.";
     const history = [{ title: "The Evening Train", normalized_text: original.toLowerCase() }];
     expect(isMonthlyReadingDuplicate("Another title", original, history)).toBe(true);
-    expect(
-      isMonthlyReadingDuplicate(
-        "The Evening Train",
-        "A completely different passage about cooking dinner at home.",
-        history,
-      ),
-    ).toBe(true);
+    expect(isMonthlyReadingDuplicate("The Evening Train", "A completely different passage about cooking dinner at home.", history)).toBe(true);
   });
 
   it("uses the first day of the calendar month as the rotation bucket", async () => {

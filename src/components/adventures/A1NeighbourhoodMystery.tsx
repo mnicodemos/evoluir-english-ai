@@ -1,5 +1,5 @@
 /* eslint-disable prettier/prettier */
-import { ArrowLeft, ArrowRight, Compass, RotateCcw, Sparkles } from "lucide-react";
+import { ArrowRight, Compass, RotateCcw, Sparkles } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 
 import { AppShell } from "@/components/AppShell";
@@ -151,9 +151,6 @@ export function A1NeighbourhoodMystery() {
   return (
     <AppShell>
       <div className="mx-auto w-full max-w-3xl space-y-5">
-        <Link to="/dashboard" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
-          <ArrowLeft className="size-4" aria-hidden="true" /> {t("Back to home")}
-        </Link>
         <header className="relative grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-3 sm:flex sm:gap-4">
           <EvoAvatar className="size-16 shrink-0 sm:size-20" />
           <div className="min-w-0 sm:flex-1">
