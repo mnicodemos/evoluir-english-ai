@@ -71,9 +71,7 @@ export function rewardFor(
 ): number | null {
   if (plan === "yearly") return YEARLY_REWARD_CENTS;
   if (plan === "monthly")
-    return upcomingMonthlyDueCents && upcomingMonthlyDueCents > 0
-      ? upcomingMonthlyDueCents
-      : null;
+    return upcomingMonthlyDueCents && upcomingMonthlyDueCents > 0 ? upcomingMonthlyDueCents : null;
   return null;
 }
 
