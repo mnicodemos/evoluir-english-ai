@@ -34,6 +34,7 @@ import { Route as AuthenticatedPlusRouteImport } from './routes/_authenticated/p
 import { Route as AuthenticatedPremiumRouteImport } from './routes/_authenticated/premium'
 import { Route as AuthenticatedProgressRouteImport } from './routes/_authenticated/progress'
 import { Route as AuthenticatedReadingRouteImport } from './routes/_authenticated/reading'
+import { Route as AuthenticatedReferralRouteImport } from './routes/_authenticated/referral'
 import { Route as AuthenticatedShortsRouteImport } from './routes/_authenticated/shorts'
 import { Route as AuthenticatedStudyPlanRouteImport } from './routes/_authenticated/study-plan'
 import { Route as AuthenticatedTeacherRouteImport } from './routes/_authenticated/teacher'
@@ -43,7 +44,6 @@ import { Route as ApiCoachStreamRouteImport } from './routes/api/coach-stream'
 import { Route as ApiMusicRouteImport } from './routes/api/music'
 import { Route as ApiSpeechRouteImport } from './routes/api/speech'
 import { Route as ApiTranscribeRouteImport } from './routes/api/transcribe'
-import { Route as ApiAdminEmailMicrosoftCallbackRouteImport } from './routes/api/admin/email/microsoft/callback'
 import { Route as AuthenticatedLearningIndexRouteImport } from './routes/_authenticated/learning/index'
 import { Route as AuthenticatedLearningLessonIdRouteImport } from './routes/_authenticated/learning/$lessonId'
 import { Route as AuthenticatedLearningFinalTestRouteImport } from './routes/_authenticated/learning/final-test'
@@ -56,13 +56,14 @@ import { Route as AuthenticatedLifeDecisionsRouteImport } from './routes/_authen
 import { Route as AuthenticatedLifeGuideRouteImport } from './routes/_authenticated/life/guide'
 import { Route as AuthenticatedLifeHabitsRouteImport } from './routes/_authenticated/life/habits'
 import { Route as AuthenticatedLifeRoutineRouteImport } from './routes/_authenticated/life/routine'
-import { Route as ApiPublicCronReactivationEmailsRouteImport } from './routes/api/public/cron/reactivation-emails'
 import { Route as ApiPublicReactivationUnsubscribeRouteImport } from './routes/api/public/reactivation-unsubscribe'
-import { Route as ApiPublicCronDailyPushRouteImport } from './routes/api/public/cron/daily-push'
 import { Route as ApiPublicCronAdminEmailSyncRouteImport } from './routes/api/public/cron/admin-email-sync'
+import { Route as ApiPublicCronDailyPushRouteImport } from './routes/api/public/cron/daily-push'
+import { Route as ApiPublicCronReactivationEmailsRouteImport } from './routes/api/public/cron/reactivation-emails'
 import { Route as ApiPublicStripeWebhookRouteImport } from './routes/api/public/stripe/webhook'
 import { Route as ApiPublicWhatsappWebhookRouteImport } from './routes/api/public/whatsapp/webhook'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
+import { Route as ApiAdminEmailMicrosoftCallbackRouteImport } from './routes/api/admin/email/microsoft/callback'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -189,6 +190,11 @@ const AuthenticatedReadingRoute = AuthenticatedReadingRouteImport.update({
   path: '/reading',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedReferralRoute = AuthenticatedReferralRouteImport.update({
+  id: '/referral',
+  path: '/referral',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedShortsRoute = AuthenticatedShortsRouteImport.update({
   id: '/shorts',
   path: '/shorts',
@@ -232,11 +238,6 @@ const ApiSpeechRoute = ApiSpeechRouteImport.update({
 const ApiTranscribeRoute = ApiTranscribeRouteImport.update({
   id: '/api/transcribe',
   path: '/api/transcribe',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiAdminEmailMicrosoftCallbackRoute = ApiAdminEmailMicrosoftCallbackRouteImport.update({
-  id: '/api/admin/email/microsoft/callback',
-  path: '/api/admin/email/microsoft/callback',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedLearningIndexRoute =
@@ -307,26 +308,29 @@ const AuthenticatedLifeRoutineRoute =
     path: '/life/routine',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const ApiPublicCronAdminEmailSyncRoute = ApiPublicCronAdminEmailSyncRouteImport.update({
-  id: '/api/public/cron/admin-email-sync',
-  path: '/api/public/cron/admin-email-sync',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicCronReactivationEmailsRoute = ApiPublicCronReactivationEmailsRouteImport.update({
-  id: '/api/public/cron/reactivation-emails',
-  path: '/api/public/cron/reactivation-emails',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicReactivationUnsubscribeRoute = ApiPublicReactivationUnsubscribeRouteImport.update({
-  id: '/api/public/reactivation-unsubscribe',
-  path: '/api/public/reactivation-unsubscribe',
-  getParentRoute: () => rootRouteImport,
-} as any)
+const ApiPublicReactivationUnsubscribeRoute =
+  ApiPublicReactivationUnsubscribeRouteImport.update({
+    id: '/api/public/reactivation-unsubscribe',
+    path: '/api/public/reactivation-unsubscribe',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicCronAdminEmailSyncRoute =
+  ApiPublicCronAdminEmailSyncRouteImport.update({
+    id: '/api/public/cron/admin-email-sync',
+    path: '/api/public/cron/admin-email-sync',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicCronDailyPushRoute = ApiPublicCronDailyPushRouteImport.update({
   id: '/api/public/cron/daily-push',
   path: '/api/public/cron/daily-push',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicCronReactivationEmailsRoute =
+  ApiPublicCronReactivationEmailsRouteImport.update({
+    id: '/api/public/cron/reactivation-emails',
+    path: '/api/public/cron/reactivation-emails',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicStripeWebhookRoute = ApiPublicStripeWebhookRouteImport.update({
   id: '/api/public/stripe/webhook',
   path: '/api/public/stripe/webhook',
@@ -342,6 +346,12 @@ const LovableEmailTransactionalPreviewRoute =
   LovableEmailTransactionalPreviewRouteImport.update({
     id: '/lovable/email/transactional/preview',
     path: '/lovable/email/transactional/preview',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiAdminEmailMicrosoftCallbackRoute =
+  ApiAdminEmailMicrosoftCallbackRouteImport.update({
+    id: '/api/admin/email/microsoft/callback',
+    path: '/api/admin/email/microsoft/callback',
     getParentRoute: () => rootRouteImport,
   } as any)
 
@@ -370,6 +380,7 @@ export interface FileRoutesByFullPath {
   '/premium': typeof AuthenticatedPremiumRoute
   '/progress': typeof AuthenticatedProgressRoute
   '/reading': typeof AuthenticatedReadingRoute
+  '/referral': typeof AuthenticatedReferralRoute
   '/shorts': typeof AuthenticatedShortsRoute
   '/study-plan': typeof AuthenticatedStudyPlanRoute
   '/teacher': typeof AuthenticatedTeacherRoute
@@ -389,13 +400,12 @@ export interface FileRoutesByFullPath {
   '/life/guide': typeof AuthenticatedLifeGuideRoute
   '/life/habits': typeof AuthenticatedLifeHabitsRoute
   '/life/routine': typeof AuthenticatedLifeRoutineRoute
+  '/api/public/reactivation-unsubscribe': typeof ApiPublicReactivationUnsubscribeRoute
   '/learning/': typeof AuthenticatedLearningIndexRoute
   '/life/': typeof AuthenticatedLifeIndexRoute
   '/api/public/cron/admin-email-sync': typeof ApiPublicCronAdminEmailSyncRoute
-  '/api/public/cron/admin-email-sync': typeof ApiPublicCronAdminEmailSyncRoute
-  '/api/public/cron/reactivation-emails': typeof ApiPublicCronReactivationEmailsRoute
-  '/api/public/reactivation-unsubscribe': typeof ApiPublicReactivationUnsubscribeRoute
   '/api/public/cron/daily-push': typeof ApiPublicCronDailyPushRoute
+  '/api/public/cron/reactivation-emails': typeof ApiPublicCronReactivationEmailsRoute
   '/api/public/stripe/webhook': typeof ApiPublicStripeWebhookRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -426,6 +436,7 @@ export interface FileRoutesByTo {
   '/premium': typeof AuthenticatedPremiumRoute
   '/progress': typeof AuthenticatedProgressRoute
   '/reading': typeof AuthenticatedReadingRoute
+  '/referral': typeof AuthenticatedReferralRoute
   '/shorts': typeof AuthenticatedShortsRoute
   '/study-plan': typeof AuthenticatedStudyPlanRoute
   '/teacher': typeof AuthenticatedTeacherRoute
@@ -445,11 +456,12 @@ export interface FileRoutesByTo {
   '/life/guide': typeof AuthenticatedLifeGuideRoute
   '/life/habits': typeof AuthenticatedLifeHabitsRoute
   '/life/routine': typeof AuthenticatedLifeRoutineRoute
+  '/api/public/reactivation-unsubscribe': typeof ApiPublicReactivationUnsubscribeRoute
   '/learning': typeof AuthenticatedLearningIndexRoute
   '/life': typeof AuthenticatedLifeIndexRoute
-  '/api/public/cron/reactivation-emails': typeof ApiPublicCronReactivationEmailsRoute
-  '/api/public/reactivation-unsubscribe': typeof ApiPublicReactivationUnsubscribeRoute
+  '/api/public/cron/admin-email-sync': typeof ApiPublicCronAdminEmailSyncRoute
   '/api/public/cron/daily-push': typeof ApiPublicCronDailyPushRoute
+  '/api/public/cron/reactivation-emails': typeof ApiPublicCronReactivationEmailsRoute
   '/api/public/stripe/webhook': typeof ApiPublicStripeWebhookRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -482,6 +494,7 @@ export interface FileRoutesById {
   '/_authenticated/premium': typeof AuthenticatedPremiumRoute
   '/_authenticated/progress': typeof AuthenticatedProgressRoute
   '/_authenticated/reading': typeof AuthenticatedReadingRoute
+  '/_authenticated/referral': typeof AuthenticatedReferralRoute
   '/_authenticated/shorts': typeof AuthenticatedShortsRoute
   '/_authenticated/study-plan': typeof AuthenticatedStudyPlanRoute
   '/_authenticated/teacher': typeof AuthenticatedTeacherRoute
@@ -501,11 +514,12 @@ export interface FileRoutesById {
   '/_authenticated/life/guide': typeof AuthenticatedLifeGuideRoute
   '/_authenticated/life/habits': typeof AuthenticatedLifeHabitsRoute
   '/_authenticated/life/routine': typeof AuthenticatedLifeRoutineRoute
+  '/api/public/reactivation-unsubscribe': typeof ApiPublicReactivationUnsubscribeRoute
   '/_authenticated/learning/': typeof AuthenticatedLearningIndexRoute
   '/_authenticated/life/': typeof AuthenticatedLifeIndexRoute
-  '/api/public/cron/reactivation-emails': typeof ApiPublicCronReactivationEmailsRoute
-  '/api/public/reactivation-unsubscribe': typeof ApiPublicReactivationUnsubscribeRoute
+  '/api/public/cron/admin-email-sync': typeof ApiPublicCronAdminEmailSyncRoute
   '/api/public/cron/daily-push': typeof ApiPublicCronDailyPushRoute
+  '/api/public/cron/reactivation-emails': typeof ApiPublicCronReactivationEmailsRoute
   '/api/public/stripe/webhook': typeof ApiPublicStripeWebhookRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -538,6 +552,7 @@ export interface FileRouteTypes {
     | '/premium'
     | '/progress'
     | '/reading'
+    | '/referral'
     | '/shorts'
     | '/study-plan'
     | '/teacher'
@@ -557,11 +572,12 @@ export interface FileRouteTypes {
     | '/life/guide'
     | '/life/habits'
     | '/life/routine'
+    | '/api/public/reactivation-unsubscribe'
     | '/learning/'
     | '/life/'
-    | '/api/public/cron/reactivation-emails'
-    | '/api/public/reactivation-unsubscribe'
+    | '/api/public/cron/admin-email-sync'
     | '/api/public/cron/daily-push'
+    | '/api/public/cron/reactivation-emails'
     | '/api/public/stripe/webhook'
     | '/api/public/whatsapp/webhook'
     | '/lovable/email/transactional/preview'
@@ -592,6 +608,7 @@ export interface FileRouteTypes {
     | '/premium'
     | '/progress'
     | '/reading'
+    | '/referral'
     | '/shorts'
     | '/study-plan'
     | '/teacher'
@@ -611,15 +628,16 @@ export interface FileRouteTypes {
     | '/life/guide'
     | '/life/habits'
     | '/life/routine'
+    | '/api/public/reactivation-unsubscribe'
     | '/learning'
     | '/life'
-    | '/api/public/cron/reactivation-emails'
-    | '/api/public/reactivation-unsubscribe'
+    | '/api/public/cron/admin-email-sync'
     | '/api/public/cron/daily-push'
+    | '/api/public/cron/reactivation-emails'
     | '/api/public/stripe/webhook'
     | '/api/public/whatsapp/webhook'
-    | '/lovable/email/transactional/preview'    | '/api/admin/email/microsoft/callback'
-
+    | '/lovable/email/transactional/preview'
+    | '/api/admin/email/microsoft/callback'
   id:
     | '__root__'
     | '/'
@@ -647,6 +665,7 @@ export interface FileRouteTypes {
     | '/_authenticated/premium'
     | '/_authenticated/progress'
     | '/_authenticated/reading'
+    | '/_authenticated/referral'
     | '/_authenticated/shorts'
     | '/_authenticated/study-plan'
     | '/_authenticated/teacher'
@@ -666,14 +685,16 @@ export interface FileRouteTypes {
     | '/_authenticated/life/guide'
     | '/_authenticated/life/habits'
     | '/_authenticated/life/routine'
+    | '/api/public/reactivation-unsubscribe'
     | '/_authenticated/learning/'
     | '/_authenticated/life/'
-    | '/api/public/cron/reactivation-emails'
-    | '/api/public/reactivation-unsubscribe'
+    | '/api/public/cron/admin-email-sync'
     | '/api/public/cron/daily-push'
+    | '/api/public/cron/reactivation-emails'
     | '/api/public/stripe/webhook'
     | '/api/public/whatsapp/webhook'
     | '/lovable/email/transactional/preview'
+    | '/api/admin/email/microsoft/callback'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -689,14 +710,14 @@ export interface RootRouteChildren {
   ApiMusicRoute: typeof ApiMusicRoute
   ApiSpeechRoute: typeof ApiSpeechRoute
   ApiTranscribeRoute: typeof ApiTranscribeRoute
-  ApiAdminEmailMicrosoftCallbackRoute: typeof ApiAdminEmailMicrosoftCallbackRoute
-  ApiPublicCronAdminEmailSyncRoute: typeof ApiPublicCronAdminEmailSyncRoute
-  ApiPublicCronReactivationEmailsRoute: typeof ApiPublicCronReactivationEmailsRoute
   ApiPublicReactivationUnsubscribeRoute: typeof ApiPublicReactivationUnsubscribeRoute
+  ApiPublicCronAdminEmailSyncRoute: typeof ApiPublicCronAdminEmailSyncRoute
   ApiPublicCronDailyPushRoute: typeof ApiPublicCronDailyPushRoute
+  ApiPublicCronReactivationEmailsRoute: typeof ApiPublicCronReactivationEmailsRoute
   ApiPublicStripeWebhookRoute: typeof ApiPublicStripeWebhookRoute
   ApiPublicWhatsappWebhookRoute: typeof ApiPublicWhatsappWebhookRoute
   LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
+  ApiAdminEmailMicrosoftCallbackRoute: typeof ApiAdminEmailMicrosoftCallbackRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -876,6 +897,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedReadingRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/referral': {
+      id: '/_authenticated/referral'
+      path: '/referral'
+      fullPath: '/referral'
+      preLoaderRoute: typeof AuthenticatedReferralRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/shorts': {
       id: '/_authenticated/shorts'
       path: '/shorts'
@@ -937,13 +965,6 @@ declare module '@tanstack/react-router' {
       path: '/api/transcribe'
       fullPath: '/api/transcribe'
       preLoaderRoute: typeof ApiTranscribeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/admin/email/microsoft/callback': {
-      id: '/api/admin/email/microsoft/callback'
-      path: '/api/admin/email/microsoft/callback'
-      fullPath: '/api/admin/email/microsoft/callback'
-      preLoaderRoute: typeof ApiAdminEmailMicrosoftCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/learning/': {
@@ -1030,20 +1051,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedLifeRoutineRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/api/public/cron/admin-email-sync': {
-      id: '/api/public/cron/admin-email-sync'
-      path: '/api/public/cron/admin-email-sync'
-      fullPath: '/api/public/cron/admin-email-sync'
-      preLoaderRoute: typeof ApiPublicCronAdminEmailSyncRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/cron/reactivation-emails': {
-      id: '/api/public/cron/reactivation-emails'
-      path: '/api/public/cron/reactivation-emails'
-      fullPath: '/api/public/cron/reactivation-emails'
-      preLoaderRoute: typeof ApiPublicCronReactivationEmailsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/public/reactivation-unsubscribe': {
       id: '/api/public/reactivation-unsubscribe'
       path: '/api/public/reactivation-unsubscribe'
@@ -1051,11 +1058,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicReactivationUnsubscribeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/cron/admin-email-sync': {
+      id: '/api/public/cron/admin-email-sync'
+      path: '/api/public/cron/admin-email-sync'
+      fullPath: '/api/public/cron/admin-email-sync'
+      preLoaderRoute: typeof ApiPublicCronAdminEmailSyncRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/cron/daily-push': {
       id: '/api/public/cron/daily-push'
       path: '/api/public/cron/daily-push'
       fullPath: '/api/public/cron/daily-push'
       preLoaderRoute: typeof ApiPublicCronDailyPushRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/cron/reactivation-emails': {
+      id: '/api/public/cron/reactivation-emails'
+      path: '/api/public/cron/reactivation-emails'
+      fullPath: '/api/public/cron/reactivation-emails'
+      preLoaderRoute: typeof ApiPublicCronReactivationEmailsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/stripe/webhook': {
@@ -1079,6 +1100,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LovableEmailTransactionalPreviewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/admin/email/microsoft/callback': {
+      id: '/api/admin/email/microsoft/callback'
+      path: '/api/admin/email/microsoft/callback'
+      fullPath: '/api/admin/email/microsoft/callback'
+      preLoaderRoute: typeof ApiAdminEmailMicrosoftCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -1100,6 +1128,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedPremiumRoute: typeof AuthenticatedPremiumRoute
   AuthenticatedProgressRoute: typeof AuthenticatedProgressRoute
   AuthenticatedReadingRoute: typeof AuthenticatedReadingRoute
+  AuthenticatedReferralRoute: typeof AuthenticatedReferralRoute
   AuthenticatedShortsRoute: typeof AuthenticatedShortsRoute
   AuthenticatedStudyPlanRoute: typeof AuthenticatedStudyPlanRoute
   AuthenticatedTeacherRoute: typeof AuthenticatedTeacherRoute
@@ -1137,6 +1166,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPremiumRoute: AuthenticatedPremiumRoute,
   AuthenticatedProgressRoute: AuthenticatedProgressRoute,
   AuthenticatedReadingRoute: AuthenticatedReadingRoute,
+  AuthenticatedReferralRoute: AuthenticatedReferralRoute,
   AuthenticatedShortsRoute: AuthenticatedShortsRoute,
   AuthenticatedStudyPlanRoute: AuthenticatedStudyPlanRoute,
   AuthenticatedTeacherRoute: AuthenticatedTeacherRoute,
@@ -1172,14 +1202,14 @@ const rootRouteChildren: RootRouteChildren = {
   ApiMusicRoute: ApiMusicRoute,
   ApiSpeechRoute: ApiSpeechRoute,
   ApiTranscribeRoute: ApiTranscribeRoute,
-  ApiAdminEmailMicrosoftCallbackRoute: ApiAdminEmailMicrosoftCallbackRoute,
-  ApiPublicCronAdminEmailSyncRoute: ApiPublicCronAdminEmailSyncRoute,
-  ApiPublicCronReactivationEmailsRoute: ApiPublicCronReactivationEmailsRoute,
   ApiPublicReactivationUnsubscribeRoute: ApiPublicReactivationUnsubscribeRoute,
+  ApiPublicCronAdminEmailSyncRoute: ApiPublicCronAdminEmailSyncRoute,
   ApiPublicCronDailyPushRoute: ApiPublicCronDailyPushRoute,
+  ApiPublicCronReactivationEmailsRoute: ApiPublicCronReactivationEmailsRoute,
   ApiPublicStripeWebhookRoute: ApiPublicStripeWebhookRoute,
   ApiPublicWhatsappWebhookRoute: ApiPublicWhatsappWebhookRoute,
   LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
+  ApiAdminEmailMicrosoftCallbackRoute: ApiAdminEmailMicrosoftCallbackRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

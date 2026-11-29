@@ -1,6 +1,7 @@
 // Portuguese translations for the app interface (course area).
 // Lesson content, practice sentences and any AI generated text stay in English.
 import { appGuidePt } from "./appGuidePt";
+import { referralPt } from "./referral/referralPt";
 
 const baseUiPt: Record<string, string> = {
   "Help center": "Central de Ajuda",
@@ -2847,7 +2848,12 @@ const baseUiPt: Record<string, string> = {
 // The app guide's lines live in their own file; the app's own terms win on a clash.
 export const uiPt: Record<string, string> = {
   ...appGuidePt,
+  ...referralPt,
   ...baseUiPt,
+  "Hide original excerpt": "Ocultar trecho original",
+  "Show original excerpt": "Mostrar trecho original",
+  "Project Gutenberg": "Projeto Gutenberg",
+  "Original literary excerpt": "Trecho literário original",
   "Good morning": "Bom dia",
   "Good afternoon": "Boa tarde",
   "Good evening": "Boa noite",

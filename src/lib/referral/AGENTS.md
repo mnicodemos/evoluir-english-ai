@@ -1,0 +1,1 @@
+- Referral rewards (Indique e Ganhe) are granted only by the Stripe webhook as a negative Customer Balance transaction with an idempotency key per referral; balance applies after coupons, so promotions stay intact and the browser never writes credits.

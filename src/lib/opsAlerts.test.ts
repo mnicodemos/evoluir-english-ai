@@ -145,3 +145,33 @@ describe("adminAlertPush", () => {
     });
   });
 });
+
+describe("dismissal lifecycle", () => {
+  it("a new failure of the same job reappears after the old one was dismissed", async () => {
+    const { splitDismissed } = await import("./opsAlerts");
+    const first = pushAlerts(
+      [run({ error: "boom", created_at: "2026-10-06T12:00:00Z" }), run({ kind: "reminder" })],
+      now,
+    );
+    const dismissed = new Set(first.map((a) => a.id!));
+    const next = pushAlerts(
+      [run({ error: "boom", created_at: "2026-10-07T12:00:00Z" }), run({ kind: "reminder" })],
+      now,
+    );
+    const { active } = splitDismissed(
+      next.map((a) => ({ ...a, id: a.id! })),
+      dismissed,
+    );
+    expect(active.map((a) => a.title)).toContain("Palavra do dia (9h): a última execução falhou");
+  });
+
+  it("marks jobs active, dismissed or recovered", async () => {
+    const { pushJobStatus } = await import("./opsAlerts");
+    const failing = [run({ error: "boom" }), run({ kind: "reminder" })];
+    const id = pushAlerts(failing, now)[0]!.id!;
+    expect(pushJobStatus(failing, now, new Set())[0]!.state).toBe("active");
+    expect(pushJobStatus(failing, now, new Set([id]))[0]!.state).toBe("dismissed");
+    const healthy = [run({ created_at: "2026-10-07T12:30:00Z" }), run({ kind: "reminder" })];
+    expect(pushJobStatus(healthy, now, new Set([id]))[0]!.state).toBe("recovered");
+  });
+});

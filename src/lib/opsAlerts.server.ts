@@ -2,7 +2,7 @@
 // decided by user_roles (role "admin"), never by email.
 
 import type { supabaseAdmin as SupabaseAdminClient } from "@/integrations/supabase/client.server";
-import { adminAlertPush, opsAlerts } from "@/lib/opsAlerts";
+import { adminAlertPush, opsAlerts, pushJobStatus, splitDismissed } from "@/lib/opsAlerts";
 import { serverErrorAlerts } from "@/lib/serverErrors";
 
 type SupabaseAdmin = typeof SupabaseAdminClient;
@@ -41,6 +41,7 @@ export async function loadOpsAlerts(
   ].sort((a, b) => (a.level === b.level ? 0 : a.level === "error" ? -1 : 1));
   if (runs.error) {
     alerts.unshift({
+      id: `push:log-unavailable:${now.toISOString().slice(0, 10)}`,
       level: "warning",
       area: "push",
       title: "Registro de pushes indisponível",
@@ -71,19 +72,20 @@ export async function loadOpsAlerts(
       alert.id ??
       `${alert.area}:${alert.title}${alert.area === "product" ? `:${now.toISOString().slice(0, 10)}` : ""}`,
   }));
-  if (options.includeProduct && keyedAlerts.length > 0) {
+  let dismissedKeys = new Set<string>();
+  if (options.includeProduct) {
     const { data: dismissed, error: dismissalError } = await supabaseAdmin
       .from("admin_alert_dismissals")
       .select("alert_key");
-    if (!dismissalError) {
-      const dismissedKeys = new Set((dismissed ?? []).map((row) => row.alert_key));
-      return {
-        alerts: keyedAlerts.filter((alert) => !dismissedKeys.has(alert.id)),
-        recentRuns: pushRuns.slice(0, 6),
-      };
-    }
+    if (!dismissalError) dismissedKeys = new Set((dismissed ?? []).map((row) => row.alert_key));
   }
-  return { alerts: keyedAlerts, recentRuns: pushRuns.slice(0, 6) };
+  const { active, dismissed } = splitDismissed(keyedAlerts, dismissedKeys);
+  return {
+    alerts: active,
+    dismissedCount: dismissed.length,
+    jobs: runs.error ? [] : pushJobStatus(pushRuns, now, dismissedKeys),
+    recentRuns: pushRuns.slice(0, 6),
+  };
 }
 
 /** Sends the admins one push when an alert needs attention. */

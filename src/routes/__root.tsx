@@ -19,6 +19,7 @@ import { uiPt } from "@/lib/uiDictionary";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { initSentry, setSentryUser } from "../lib/sentry";
+import { captureReferralFromUrl, claimStoredReferral } from "../lib/referral/capture";
 
 function NotFoundComponent() {
   const { lang } = useUiLang();
@@ -181,6 +182,12 @@ function RootComponent() {
   // from My Mistakes, Vocabulary, Focus, etc. cannot linger on another screen.
   useEffect(() => {
     toast.dismiss();
+  }, [location.pathname]);
+
+  // Indique e Ganhe: remember ?ref= and attach it once the new account signs in.
+  useEffect(() => {
+    captureReferralFromUrl();
+    void claimStoredReferral();
   }, [location.pathname]);
 
   useEffect(() => {

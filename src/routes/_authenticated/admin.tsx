@@ -14,6 +14,7 @@ import { AdminCreditBalance } from "@/components/AdminCreditBalance";
 import { AdminGoals } from "@/components/AdminGoals";
 import { AdminMistakeReview } from "@/components/AdminMistakeReview";
 import { AdminRetention } from "@/components/AdminRetention";
+import { AdminReferrals } from "@/components/AdminReferrals";
 import { AdminSpeakingWait } from "@/components/AdminSpeakingWait";
 import { AdminCostPerformance } from "@/components/AdminCostPerformance";
 import { AdminAiCostByActivity } from "@/components/AdminAiCostByActivity";
@@ -160,6 +161,7 @@ function AdminPage() {
                   { value: "users", label: t("Users") },
                   { value: "activity", label: t("Student activity") },
                   { value: "retention", label: t("Retention") },
+                  { value: "referrals", label: "Indicações" },
                 ]}
               >
                 <TabsContent value="users" className="mt-4">
@@ -272,6 +274,9 @@ function AdminPage() {
                   <AdminRetention />
                   <AdminGoals />
                   <AdminMistakeReview />
+                </TabsContent>
+                <TabsContent value="referrals">
+                  <AdminReferrals />
                 </TabsContent>
               </FolderTabs>
             </TabsContent>

@@ -153,6 +153,40 @@ async function handleEvent(stripe: Stripe, event: Stripe.Event): Promise<boolean
       if (!subscriptionId) return false;
       const subscription = await stripe.subscriptions.retrieve(subscriptionId);
       await syncSubscription(subscription as never);
+      if (event.type === "invoice.paid") {
+        const { handleReferralInvoicePaid } = await import("@/lib/referral/referral.server");
+        await handleReferralInvoicePaid(stripe, invoice as never);
+      }
+      return true;
+    }
+
+    case "charge.refunded":
+    case "charge.dispute.created": {
+      const obj = event.data.object as {
+        id: string;
+        charge?: string | { id: string };
+        invoice?: string | { id: string } | null;
+      };
+      const chargeId =
+        event.type === "charge.refunded"
+          ? obj.id
+          : typeof obj.charge === "string"
+            ? obj.charge
+            : (obj.charge?.id ?? "");
+      if (!chargeId) return false;
+      const charge =
+        event.type === "charge.refunded"
+          ? (obj as never as { invoice?: string | { id: string } | null })
+          : await stripe.charges.retrieve(chargeId).catch(() => null);
+      const inv = (charge as { invoice?: string | { id: string } | null } | null)?.invoice;
+      const invoiceId = typeof inv === "string" ? inv : (inv?.id ?? null);
+      const { handleReferralPaymentReversed } = await import("@/lib/referral/referral.server");
+      await handleReferralPaymentReversed(
+        stripe,
+        chargeId,
+        invoiceId,
+        event.type === "charge.refunded" ? "Reembolso" : "Chargeback",
+      );
       return true;
     }
 
