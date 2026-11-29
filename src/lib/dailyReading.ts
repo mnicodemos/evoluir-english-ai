@@ -667,9 +667,10 @@ export function lookupTerm(word: string): string {
  * (Motivation, or the category and style of the rotation).
  */
 export function readingKindLabel(
-  reading: { theme: ReadingTheme; day: string; choice?: ReadingChoice | null; fallback?: boolean },
+  reading: { theme: ReadingTheme; day: string; choice?: ReadingChoice | null; fallback?: boolean; source?: DailyReadingSource },
   t: (label: string) => string = (label) => label,
 ): string {
+  if (reading.source) return "Classic literature";
   // The fixed text shown when the AI fails says what it is, not the day's subject.
   if (reading.fallback)
     return t(reading.theme === "motivational" ? "Motivation" : "Everyday story");
