@@ -1,5 +1,5 @@
 /* eslint-disable prettier/prettier */
-import { ArrowLeft, ArrowRight, Compass, RotateCcw, Sparkles } from "lucide-react";
+import { ArrowRight, Compass, RotateCcw, Sparkles } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 
 import { AppShell } from "@/components/AppShell";
