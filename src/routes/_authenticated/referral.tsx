@@ -15,9 +15,15 @@ export const Route = createFileRoute("/_authenticated/referral")({
   head: () => ({
     meta: [
       { title: "Indique e Ganhe · Evoluir+" },
-      { name: "description", content: "Convide amigos para o Evoluir+ e ganhe recompensas no seu Premium." },
+      {
+        name: "description",
+        content: "Convide amigos para o Evoluir+ e ganhe recompensas no seu Premium.",
+      },
       { property: "og:title", content: "Indique e Ganhe · Evoluir+" },
-      { property: "og:description", content: "Convide amigos para o Evoluir+ e ganhe recompensas no seu Premium." },
+      {
+        property: "og:description",
+        content: "Convide amigos para o Evoluir+ e ganhe recompensas no seu Premium.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -35,7 +41,9 @@ const STATUS_LABEL: Record<ReferralStatus, string> = {
 };
 
 const brl = (cents: number | null) =>
-  cents == null ? "" : (cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  cents == null
+    ? ""
+    : (cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 function ReferralPage() {
   const { lang } = useUiLang();
@@ -59,13 +67,18 @@ function ReferralPage() {
       <PageHeader
         icon={Gift}
         title={t("Refer and earn")}
-        description={t("Invite friends to Evoluir+. When a friend subscribes to Premium and the first payment is confirmed, you earn a reward.")}
+        description={t(
+          "Invite friends to Evoluir+. When a friend subscribes to Premium and the first payment is confirmed, you earn a reward.",
+        )}
       />
 
       <section className="card-soft mt-4 p-5">
         <h2 className="font-display text-lg">{t("Your link")}</h2>
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          <code className="min-w-0 flex-1 truncate rounded-lg border border-border bg-background/40 px-3 py-2 text-sm" translate="no">
+          <code
+            className="min-w-0 flex-1 truncate rounded-lg border border-border bg-background/40 px-3 py-2 text-sm"
+            translate="no"
+          >
             {link || t("Loading…")}
           </code>
           {link ? (
@@ -91,7 +104,11 @@ function ReferralPage() {
         <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
           <li>{t("Monthly plan: one free monthly payment for each friend who subscribes.")}</li>
           <li>{t("Yearly plan: R$ 79,90 credit for each friend who subscribes.")}</li>
-          <li>{t("The credit is applied automatically to your next charge. Your friend's free trial does not count; only the first payment does.")}</li>
+          <li>
+            {t(
+              "The credit is applied automatically to your next charge. Your friend's free trial does not count; only the first payment does.",
+            )}
+          </li>
           <li>{t("You need an active Premium plan to receive rewards.")}</li>
         </ul>
       </section>
@@ -99,13 +116,17 @@ function ReferralPage() {
       <section className="card-soft mt-4 p-5">
         <h2 className="font-display text-lg">{t("History")}</h2>
         {data && data.history.length === 0 ? (
-          <p className="mt-2 text-sm text-muted-foreground">{t("No referrals yet. Share your link to start.")}</p>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {t("No referrals yet. Share your link to start.")}
+          </p>
         ) : (
           <ul className="mt-2 divide-y divide-border">
             {(data?.history ?? []).map((r) => (
               <li key={r.id} className="flex items-center justify-between gap-3 py-2 text-sm">
                 <span className="min-w-0 truncate">{r.name}</span>
-                <span className="text-muted-foreground">{new Date(r.createdAt).toLocaleDateString("pt-BR")}</span>
+                <span className="text-muted-foreground">
+                  {new Date(r.createdAt).toLocaleDateString("pt-BR")}
+                </span>
                 <span className="text-right">
                   {t(STATUS_LABEL[r.status])} {r.amountCents ? `· ${brl(r.amountCents)}` : ""}
                 </span>
