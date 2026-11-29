@@ -2844,6 +2844,10 @@ const baseUiPt: Record<string, string> = {
 export const uiPt: Record<string, string> = {
   ...appGuidePt,
   ...baseUiPt,
+"Hide original excerpt": "Ocultar trecho original",
+"Show original excerpt": "Mostrar trecho original",
+"Project Gutenberg": "Projeto Gutenberg",
+"Original literary excerpt": "Trecho literário original",
   "Good morning": "Bom dia",
   "Good afternoon": "Boa tarde",
   "Good evening": "Boa noite",
