@@ -123,7 +123,7 @@ type ReadingHistoryTable = {
   insert: (row: object) => PromiseLike<{ error: { message: string } | null }>;
 };
 
-async function monthlyReadingHistory(day: string, level: ReadingLevel): Promise<ReadingHistoryEntry[]> {
+async function monthlyReadingHistory(day: string): Promise<ReadingHistoryEntry[]> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const table = (supabaseAdmin.from as unknown as (name: string) => ReadingHistoryTable)("reading_content_history");
   const { data, error } = await table.select("title, normalized_text, source_key")
@@ -371,7 +371,7 @@ async function todaysReading(
   const sourceKey = choice ? `evo:${choice.category}:${choice.style}` : "evo:daily";
   try {
     const { callGateway } = await import("./ai-gateway.server");
-    const history = await monthlyReadingHistory(day, level);
+    const history = await monthlyReadingHistory(day);
     const avoidRecent = history.slice(-24).map((entry) => entry.title).filter(Boolean);
     const book = choice ? null : publicDomainBookForDay(day);
 
@@ -397,12 +397,24 @@ async function todaysReading(
           if (!adapted) continue;
           const candidate = { ...adapted, originalText: excerpt, source };
           const originalTitle = book.title + " · original excerpt · " + day;
-          if (isMonthlyReadingDuplicate(originalTitle, excerpt, history)) continue;
+          if (
+            isMonthlyReadingDuplicate(originalTitle, excerpt, history) ||
+            isMonthlyReadingDuplicate(candidate.title, candidate.text, history)
+          ) continue;
           const sourceReserved = await reserveMonthlyReading(
             day, level, originalTitle, excerpt, "book-source:" + book.id, history,
           );
           if (!sourceReserved) continue;
-          if (await reserveMonthlyReading(day, level, candidate.title, candidate.text, "book-adaptation:" + book.id, history)) {
+          // The original and its CEFR adaptation are intentionally paired;
+          // compare the adaptation against every other monthly entry, but not
+          // against the source passage it was derived from.
+          const adaptationHistory = history.filter(
+            (entry) => entry.normalized_text !== normalizeReadingText(excerpt),
+          );
+          if (await reserveMonthlyReading(
+            day, level, candidate.title, candidate.text, "book-adaptation:" + book.id, adaptationHistory,
+          )) {
+            history.push(adaptationHistory[adaptationHistory.length - 1]!);
             content = candidate;
             break;
           }
