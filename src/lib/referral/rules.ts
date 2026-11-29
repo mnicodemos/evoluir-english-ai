@@ -8,11 +8,7 @@ export const YEARLY_REWARD_CENTS = 7990;
 export const REFERRAL_STORAGE_KEY = "evoluir-ref";
 
 export type ReferralStatus =
-  | "signed_up"
-  | "reward_available"
-  | "reward_used"
-  | "cancelled"
-  | "reversal_review"
+  "signed_up" | "reward_available" | "reward_used" | "cancelled" | "reversal_review"
   | "suspicious";
 
 export function normalizeCode(raw: string | null | undefined): string | null {
@@ -45,7 +41,11 @@ export function decideAttribution(i: AttributionInput): AttributionDecision {
   if (!i.referrerId) return { ok: false, reason: "unknown_code" };
   if (i.referrerId === i.referredId) return { ok: false, reason: "self" };
   if (i.alreadyAttributed) return { ok: false, reason: "already" };
-  if (i.clickedAt == null || i.now - i.clickedAt > REFERRAL_WINDOW_DAYS * 86_400_000 || i.clickedAt > i.now + 60_000)
+  if (
+    i.clickedAt == null ||
+    i.now - i.clickedAt > REFERRAL_WINDOW_DAYS * 86_400_000 ||
+    i.clickedAt > i.now + 60_000
+  )
     return { ok: false, reason: "expired" };
   if (i.now - i.accountCreatedAt > REFERRAL_NEW_ACCOUNT_HOURS * 3_600_000)
     return { ok: false, reason: "old_account" };
@@ -53,7 +53,11 @@ export function decideAttribution(i: AttributionInput): AttributionDecision {
 }
 
 /** A first real payment: paid, more than zero (a trial's R$ 0 invoice never converts). */
-export function isConvertingInvoice(inv: { status: string | null; amountPaid: number; billingReason: string | null }): boolean {
+export function isConvertingInvoice(inv: {
+  status: string | null;
+  amountPaid: number;
+  billingReason: string | null;
+}): boolean {
   return inv.status === "paid" && inv.amountPaid > 0 && inv.billingReason !== "manual";
 }
 
@@ -62,7 +66,10 @@ export function isConvertingInvoice(inv: { status: string | null; amountPaid: nu
  * (Stripe's upcoming total, which already carries any promotion coupon);
  * yearly = R$ 79,90. Null when nothing can be granted.
  */
-export function rewardFor(plan: "monthly" | "yearly" | null, upcomingMonthlyDueCents: number | null): number | null {
+export function rewardFor(
+  plan: "monthly" | "yearly" | null,
+  upcomingMonthlyDueCents: number | null,
+): number | null {
   if (plan === "yearly") return YEARLY_REWARD_CENTS;
   if (plan === "monthly") return upcomingMonthlyDueCents && upcomingMonthlyDueCents > 0 ? upcomingMonthlyDueCents : null;
   return null;
@@ -77,7 +84,10 @@ export function onPaymentReversed(status: ReferralStatus): ReferralStatus | "rev
 }
 
 /** How much of each available reward a referrer's invoice consumed (oldest first). */
-export function consumeRewards(rewards: { id: string; amount: number }[], creditApplied: number): string[] {
+export function consumeRewards(
+  rewards: { id: string; amount: number }[],
+  creditApplied: number,
+): string[] {
   const used: string[] = [];
   let left = creditApplied;
   for (const r of rewards) {
