@@ -3,7 +3,8 @@ import { useServerFn } from "@tanstack/react-start";
 
 import { getReferralReport } from "@/lib/referral/referral.functions";
 
-const brl = (c: number) => (c / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const brl = (c: number) =>
+  (c / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const LABEL: Record<string, string> = {
   signed_up: "Cadastrou",
   reward_available: "Crédito disponível",
