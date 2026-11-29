@@ -1525,6 +1525,10 @@ const baseUiPt: Record<string, string> = {
   // Daily reading (2026-10-17)
   "Daily reading": "Leitura do dia",
   "Reading practice": "Prática de leitura",
+  "Hide original excerpt": "Ocultar trecho original",
+  "Show original excerpt": "Mostrar trecho original",
+  "Project Gutenberg": "Project Gutenberg",
+  "Original literary excerpt": "Trecho literário original",
   "A short text at your level every day, with audio, key words and questions.":
     "Um texto curto no seu nível todos os dias, com áudio, palavras-chave e perguntas.",
   "Preparing today's reading…": "Preparando a leitura de hoje…",
