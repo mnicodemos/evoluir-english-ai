@@ -133,7 +133,8 @@ export const getReferralReport = createServerFn({ method: "GET" })
       conversionRate: summary.total ? summary.converted / summary.total : 0,
       grantedCents: sum(["reward_available", "reward_used", "reversal_review"]),
       usedCents: sum(["reward_used"]),
-      suspicious: rows.filter((r) => r.status === "suspicious" || r.status === "reversal_review").length,
+      suspicious: rows.filter((r) => r.status === "suspicious" || r.status === "reversal_review")
+        .length,
       history: rows.map((r) => ({
         id: r.id,
         referrer: names.get(r.referrer_id) ?? "—",
