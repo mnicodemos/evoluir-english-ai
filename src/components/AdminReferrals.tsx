@@ -16,9 +16,15 @@ const LABEL: Record<string, string> = {
 /** Admin → Alunos → Indicações (Indique e Ganhe). */
 export function AdminReferrals() {
   const load = useServerFn(getReferralReport);
-  const { data, isPending, error } = useQuery({ queryKey: ["admin-referrals"], queryFn: () => load() });
+  const { data, isPending, error } = useQuery({
+    queryKey: ["admin-referrals"],
+    queryFn: () => load(),
+  });
   if (isPending) return <p className="py-6 text-sm text-muted-foreground">Carregando…</p>;
-  if (error || !data) return <p className="py-6 text-sm text-destructive">Não foi possível carregar as indicações.</p>;
+  if (error || !data)
+    return (
+      <p className="py-6 text-sm text-destructive">Não foi possível carregar as indicações.</p>
+    );
   const cards: [string, string][] = [
     ["Indicações", String(data.summary.total)],
     ["Conversões", String(data.summary.converted)],
@@ -40,7 +46,14 @@ export function AdminReferrals() {
       <div className="card-soft overflow-x-auto p-4">
         <table className="w-full text-sm">
           <thead className="text-left text-xs text-muted-foreground">
-            <tr><th className="py-1">Data</th><th>Indicador</th><th>Indicado</th><th>Status</th><th>Crédito</th><th>Nota</th></tr>
+            <tr>
+              <th className="py-1">Data</th>
+              <th>Indicador</th>
+              <th>Indicado</th>
+              <th>Status</th>
+              <th>Crédito</th>
+              <th>Nota</th>
+            </tr>
           </thead>
           <tbody>
             {data.history.map((r) => (
@@ -49,13 +62,19 @@ export function AdminReferrals() {
                 <td>{r.referrer}</td>
                 <td>{r.referred}</td>
                 <td>{LABEL[r.status] ?? r.status}</td>
-                <td>{r.amountCents ? `${brl(r.amountCents)} · ${r.plan === "yearly" ? "anual" : "mensal"}` : "—"}</td>
+                <td>
+                  {r.amountCents
+                    ? `${brl(r.amountCents)} · ${r.plan === "yearly" ? "anual" : "mensal"}`
+                    : "—"}
+                </td>
                 <td className="text-muted-foreground">{r.note ?? ""}</td>
               </tr>
             ))}
           </tbody>
         </table>
-        {data.history.length === 0 ? <p className="py-3 text-sm text-muted-foreground">Nenhuma indicação ainda.</p> : null}
+        {data.history.length === 0 ? (
+          <p className="py-3 text-sm text-muted-foreground">Nenhuma indicação ainda.</p>
+        ) : null}
       </div>
     </div>
   );
