@@ -182,7 +182,10 @@ export function dailyReadingMessages(
   level: ReadingLevel,
   theme: ReadingTheme,
   day: string,
-  choice: ReadingChoice | null = null,\n  avoidRecent: readonly string[] = [],\n) {\n  const spec = READING_SPECS[level];
+  choice: ReadingChoice | null = null,
+  avoidRecent: readonly string[] = [],
+) {
+  const spec = READING_SPECS[level];
   const system = [
     "You write original reading texts for Brazilian students learning English.",
     `Level: CEFR ${level.toUpperCase()}. ${spec.language}`,
@@ -710,7 +713,12 @@ export function readingShareText(
     level: string;
     theme: ReadingTheme;
     day: string;
-    choice?: ReadingChoice | null;\n    source?: DailyReadingSource;\n  },\n  t: (label: string) => string = (label) => label,\n): string {\n  return [
+    choice?: ReadingChoice | null;
+    source?: DailyReadingSource;
+  },
+  t: (label: string) => string = (label) => label,
+): string {
+  return [
     reading.title,
     "",
     readingParagraphs(reading.text).join("\n\n"),
