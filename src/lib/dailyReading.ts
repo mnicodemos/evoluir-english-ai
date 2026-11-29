@@ -196,6 +196,9 @@ export function dailyReadingMessages(
     avoidRecent.length
       ? `Do not reuse or closely paraphrase these titles and recent topics: ${avoidRecent.join("; ")}. Choose a genuinely different situation, characters and central idea.`
       : "",
+    avoidRecent.length
+      ? `Do not reuse or closely paraphrase these titles and recent topics: ${avoidRecent.join("; ")}. Choose a genuinely different situation, characters and central idea.`
+      : "",
     `Then write ${spec.questions} multiple-choice comprehension questions in English about ${spec.questionFocus} Each has 4 options and exactly one correct answer; the explanation is one short sentence in Brazilian Portuguese.`,
     "Also give 6 to 10 key words or short expressions from the text with their Brazilian Portuguese meaning in this context, and a natural Brazilian Portuguese translation of the whole text, with the same paragraphs.",
     'Reply with JSON only: {"title": string, "text": string, "text_pt": string, "glossary": [{"word": string, "pt": string}], "questions": [{"question": string, "options": [string, string, string, string], "answer": number (0-3), "explanation_pt": string, "evidence": string (the exact sentence of the text that answers it, copied word for word)}]}',

@@ -1,4 +1,4 @@
-import type { ReadingLevel } from "./dailyReading";
+import { READING_SPECS, type ReadingLevel } from "./dailyReading";
 
 /**
  * Curated English-language classics whose authors' Brazilian copyright term
@@ -133,9 +133,3 @@ export function literaryReadingMessages(
   ];
 }
 
-// Kept as a local indirection to avoid a runtime cycle in the catalogue module.
-function requireReadingSpecs(): typeof import("./dailyReading") {
-  // This function is replaced by a static import at build time by TypeScript.
-  return readingSpecsModule;
-}
-import * as readingSpecsModule from "./dailyReading";
