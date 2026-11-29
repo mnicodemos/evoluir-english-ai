@@ -1012,6 +1012,19 @@ function ReadingPage() {
                 <p className="mt-4 border-t border-border pt-3 text-[11px] leading-snug text-muted-foreground">
                   <span className="font-semibold uppercase tracking-wide">{t("Source")}</span>{" "}
                   {readingReference(reading, t)}
+                  {reading.source ? (
+                    <>
+                      {" · "}
+                      <a
+                        href={reading.source.sourceUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="underline underline-offset-2 hover:text-foreground"
+                      >
+                        Project Gutenberg
+                      </a>
+                    </>
+                  ) : null}
                 </p>
                 <div className="-ml-2 mt-1 flex flex-wrap items-center gap-1">
                   <CopyButton text={readingShareText(reading, t)} />
