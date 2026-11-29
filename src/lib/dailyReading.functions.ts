@@ -433,6 +433,13 @@ async function todaysReading(
     console.error("Daily reading could not be written: " + (error instanceof Error ? error.message : "unknown"));
   }
   if (!content) {
+    // Another student may have reserved and stored the winning text concurrently.
+    const concurrentWinner = await readStored(day, level, choice);
+    if (concurrentWinner?.content) {
+      return { day, level, theme: storedTheme(concurrentWinner), fallback: false, choice, ...concurrentWinner.content };
+    }
+  }
+  if (!content) {
     // The fixed texts: an everyday story at A1-A2, a reflection on habits above.
     const fallbackTheme: ReadingTheme = level === "a1" || level === "a2" ? "story" : "motivational";
     return { day, level, theme: fallbackTheme, fallback: true, choice, ...fallbackReading(level) };
