@@ -8,7 +8,7 @@ CREATE TABLE IF NOT EXISTS public.reading_content_history (
   normalized_text text NOT NULL,
   source_key text NOT NULL DEFAULT 'legacy',
   created_at timestamptz NOT NULL DEFAULT now(),
-  PRIMARY KEY (month_start, level, normalized_text)
+  PRIMARY KEY (month_start, normalized_text)
 );
 
 ALTER TABLE public.reading_content_history ENABLE ROW LEVEL SECURITY;
@@ -32,5 +32,5 @@ WHERE nullif(trim(content->>'text'), '') IS NOT NULL
 ON CONFLICT DO NOTHING;
 
 CREATE INDEX IF NOT EXISTS reading_content_history_month_level_idx
-  ON public.reading_content_history (month_start, level, created_at DESC);
+  ON public.reading_content_history (month_start, created_at DESC);
 NOTIFY pgrst, 'reload schema';
