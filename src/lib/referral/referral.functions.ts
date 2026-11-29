@@ -2,7 +2,13 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { decideAttribution, makeCode, normalizeCode, referralSummary, type ReferralStatus } from "./rules";
+import {
+  decideAttribution,
+  makeCode,
+  normalizeCode,
+  referralSummary,
+  type ReferralStatus,
+} from "./rules";
 
 function maskName(name: string | null | undefined): string {
   const parts = (name ?? "").trim().split(/\s+/).filter(Boolean);
@@ -15,15 +21,30 @@ export const getMyReferral = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    let { data: row } = await supabaseAdmin.from("referral_codes").select("code").eq("user_id", context.userId).maybeSingle();
+    let { data: row } = await supabaseAdmin
+      .from("referral_codes")
+      .select("code")
+      .eq("user_id", context.userId)
+      .maybeSingle();
     for (let i = 0; !row && i < 5; i++) {
-      const { data, error } = await supabaseAdmin.from("referral_codes").insert({ user_id: context.userId, code: makeCode() }).select("code").maybeSingle();
+      const { data, error } = await supabaseAdmin
+        .from("referral_codes")
+        .insert({ user_id: context.userId, code: makeCode() })
+        .select("code")
+        .maybeSingle();
       if (!error) row = data;
-      else ({ data: row } = await supabaseAdmin.from("referral_codes").select("code").eq("user_id", context.userId).maybeSingle());
+      else
+        ({ data: row } = await supabaseAdmin
+          .from("referral_codes")
+          .select("code")
+          .eq("user_id", context.userId)
+          .maybeSingle());
     }
     const { data: refs } = await context.supabase
       .from("referrals")
-      .select("id, referred_id, status, created_at, converted_at, reward_amount_cents, reward_plan, used_at")
+      .select(
+        "id, referred_id, status, created_at, converted_at, reward_amount_cents, reward_plan, used_at",
+      )
       .eq("referrer_id", context.userId)
       .order("created_at", { ascending: false })
       .limit(200);
@@ -47,7 +68,9 @@ export const getMyReferral = createServerFn({ method: "GET" })
 /** Records the first valid referral of a brand-new account. All checks are server-side. */
 export const claimReferral = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => z.object({ code: z.string().max(20), clickedAt: z.number().int().positive() }).parse(input))
+  .inputValidator((input: unknown) =>
+    z.object({ code: z.string().max(20), clickedAt: z.number().int().positive() }).parse(input),
+  )
   .handler(async ({ data, context }) => {
     const code = normalizeCode(data.code);
     if (!code) return { ok: false as const, reason: "unknown_code" };
@@ -81,20 +104,30 @@ export const claimReferral = createServerFn({ method: "POST" })
 export const getReferralReport = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { data: isAdmin } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+    const { data: isAdmin } = await context.supabase.rpc("has_role", {
+      _user_id: context.userId,
+      _role: "admin",
+    });
     if (isAdmin !== true) throw new Error("Forbidden");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data } = await supabaseAdmin
       .from("referrals")
-      .select("id, referrer_id, referred_id, status, created_at, converted_at, reward_amount_cents, reward_plan, used_at, note")
+      .select(
+        "id, referrer_id, referred_id, status, created_at, converted_at, reward_amount_cents, reward_plan, used_at, note",
+      )
       .order("created_at", { ascending: false })
       .limit(500);
     const rows = data ?? [];
     const ids = [...new Set(rows.flatMap((r) => [r.referrer_id, r.referred_id]))];
-    const { data: profiles } = ids.length ? await supabaseAdmin.from("profiles").select("id, name").in("id", ids) : { data: [] };
+    const { data: profiles } = ids.length
+      ? await supabaseAdmin.from("profiles").select("id, name").in("id", ids)
+      : { data: [] };
     const names = new Map((profiles ?? []).map((p) => [p.id, p.name ?? "—"]));
     const summary = referralSummary(rows.map((r) => ({ status: r.status as ReferralStatus })));
-    const sum = (s: string[]) => rows.filter((r) => s.includes(r.status)).reduce((a, r) => a + (r.reward_amount_cents ?? 0), 0);
+    const sum = (s: string[]) =>
+      rows
+        .filter((r) => s.includes(r.status))
+        .reduce((a, r) => a + (r.reward_amount_cents ?? 0), 0);
     return {
       summary,
       conversionRate: summary.total ? summary.converted / summary.total : 0,
