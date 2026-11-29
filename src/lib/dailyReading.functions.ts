@@ -27,6 +27,8 @@ import {
   type ReadingLevel,
   type ReadingTheme,
 } from "./dailyReading";
+import { isMonthlyReadingDuplicate, normalizeReadingText, readingMonthStart, type ReadingHistoryEntry } from "./readingRotation";
+import { fetchPublicDomainExcerpt, literaryReadingMessages, publicDomainBookForDay } from "./readingLibrary";
 import { studyToday } from "./today";
 
 export type DailyReading = {
@@ -101,6 +103,7 @@ type LooseQuery = PromiseLike<{ data: unknown; error: { message: string } | null
 type LooseTable = {
   select: (columns: string) => LooseQuery;
   upsert: (rows: object, options: object) => LooseQuery;
+  insert: (rows: object) => PromiseLike<{ error: { message: string } | null }>;
 };
 
 async function readings(choice: ReadingChoice | null = null): Promise<LooseTable> {
@@ -111,6 +114,51 @@ async function readings(choice: ReadingChoice | null = null): Promise<LooseTable
 }
 
 type ReadingRow = { theme?: string; content: DailyReadingContent };
+
+type ReadingHistoryFilter = PromiseLike<{ data: unknown; error: { message: string } | null }> & {
+  eq: (column: string, value: unknown) => ReadingHistoryFilter;
+};
+type ReadingHistoryTable = {
+  select: (columns: string) => ReadingHistoryFilter;
+  insert: (row: object) => PromiseLike<{ error: { message: string } | null }>;
+};
+
+async function monthlyReadingHistory(day: string, level: ReadingLevel): Promise<ReadingHistoryEntry[]> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const table = (supabaseAdmin.from as unknown as (name: string) => ReadingHistoryTable)("reading_content_history");
+  const { data, error } = await table.select("title, normalized_text, source_key")
+    .eq("month_start", readingMonthStart(day))
+    .eq("level", level);
+  if (error) throw new Error("Reading history could not be loaded: " + error.message);
+  return (data ?? []) as ReadingHistoryEntry[];
+}
+
+async function reserveMonthlyReading(
+  day: string,
+  level: ReadingLevel,
+  title: string,
+  text: string,
+  sourceKey: string,
+  history: ReadingHistoryEntry[],
+): Promise<boolean> {
+  if (isMonthlyReadingDuplicate(title, text, history)) return false;
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const table = (supabaseAdmin.from as unknown as (name: string) => ReadingHistoryTable)("reading_content_history");
+  const normalized = normalizeReadingText(text);
+  const { error } = await table.insert({
+    month_start: readingMonthStart(day),
+    level,
+    title,
+    normalized_text: normalized,
+    source_key: sourceKey,
+  });
+  if (error) {
+    if (/duplicate|unique/i.test(error.message)) return false;
+    throw new Error("Reading history could not be saved: " + error.message);
+  }
+  history.push({ title, normalized_text: normalized, source_key: sourceKey });
+  return true;
+}
 
 async function readStored(day: string, level: ReadingLevel, choice: ReadingChoice | null = null) {
   const table = await readings(choice);
@@ -321,24 +369,68 @@ async function todaysReading(
   }
 
   let content: DailyReadingContent | null = null;
+  const sourceKey = choice ? `evo:${choice.category}:${choice.style}` : "evo:daily";
   try {
     const { callGateway } = await import("./ai-gateway.server");
-    // Today's pick writes the subject of the day's rotation (stored as the day's text).
-    const subject = choice ?? todaysPickForDay(day);
-    const raw = await callGateway(dailyReadingMessages(level, theme, day, subject), true, {
-      userId: userId,
-      operation: "lesson_generation",
-      // One shared text per level and day (and per category and style).
-      cacheKey: choice
-        ? `daily-reading:${day}:${level}:${choice.category}:${choice.style}`
-        : `daily-reading:${day}:${level}`,
-    });
-    content = parseDailyReading(raw, level);
-    if (!content) console.error("Daily reading: the AI reply did not fit the level");
+    const history = await monthlyReadingHistory(day, level);
+    const avoidRecent = history.slice(-24).map((entry) => entry.title).filter(Boolean);
+    const book = choice ? null : publicDomainBookForDay(day);
+
+    if (book) {
+      try {
+        const excerpt = await fetchPublicDomainExcerpt(book, day);
+        const source = {
+          kind: "public_domain" as const,
+          bookId: book.id,
+          title: book.title,
+          author: book.author,
+          authorDied: book.authorDied,
+          sourceUrl: book.sourceUrl,
+          gutenbergId: book.gutenbergId,
+        };
+        for (let attempt = 0; attempt < 3; attempt++) {
+          const raw = await callGateway(literaryReadingMessages(level, book, excerpt, day, avoidRecent), true, {
+            userId,
+            operation: "lesson_generation",
+            cacheKey: `daily-reading:literature:${day}:${level}:${book.id}:attempt-${attempt}`,
+          });
+          const adapted = parseDailyReading(raw, level);
+          if (!adapted) continue;
+          const candidate = { ...adapted, originalText: excerpt, source };
+          if (await reserveMonthlyReading(day, level, candidate.title, candidate.text, "book:" + book.id, history)) {
+            content = candidate;
+            break;
+          }
+        }
+      } catch (error) {
+        console.error("Public-domain Reading source unavailable: " + (error instanceof Error ? error.message : "unknown"));
+      }
+    }
+
+    if (!content) {
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const raw = await callGateway(
+          dailyReadingMessages(level, theme, day, choice ?? todaysPickForDay(day), avoidRecent),
+          true,
+          {
+            userId,
+            operation: "lesson_generation",
+            cacheKey: choice
+              ? `daily-reading:${day}:${level}:${choice.category}:${choice.style}:attempt-${attempt}`
+              : `daily-reading:${day}:${level}:attempt-${attempt}`,
+          },
+        );
+        const candidate = parseDailyReading(raw, level);
+        if (!candidate) continue;
+        if (await reserveMonthlyReading(day, level, candidate.title, candidate.text, sourceKey, history)) {
+          content = candidate;
+          break;
+        }
+      }
+    }
+    if (!content) console.error("Daily reading: no unique CEFR-valid text was produced after three attempts");
   } catch (error) {
-    console.error(
-      `Daily reading could not be written: ${error instanceof Error ? error.message : "unknown"}`,
-    );
+    console.error("Daily reading could not be written: " + (error instanceof Error ? error.message : "unknown"));
   }
   if (!content) {
     // The fixed texts: an everyday story at A1-A2, a reflection on habits above.
