@@ -17,9 +17,11 @@ export const referralPt: Record<string, string> = {
     "Plano anual: crédito de R$ 79,90 por amigo que assinar.",
   "The credit is applied automatically to your next charge. Your friend's free trial does not count; only the first payment does.":
     "O crédito é aplicado automaticamente na sua próxima cobrança. O período grátis do amigo não conta; só o primeiro pagamento.",
-  "You need an active Premium plan to receive rewards.": "Você precisa ter o Premium ativo para receber recompensas.",
+  "You need an active Premium plan to receive rewards.":
+    "Você precisa ter o Premium ativo para receber recompensas.",
   History: "Histórico",
-  "No referrals yet. Share your link to start.": "Nenhuma indicação ainda. Compartilhe seu link para começar.",
+  "No referrals yet. Share your link to start.":
+    "Nenhuma indicação ainda. Compartilhe seu link para começar.",
   "Signed up": "Cadastrou",
   "Reward available": "Recompensa disponível",
   "Reward used": "Recompensa utilizada",
