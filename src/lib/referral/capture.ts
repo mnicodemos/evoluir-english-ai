@@ -18,7 +18,8 @@ function read(): Stored | null {
 export function captureReferralFromUrl(): void {
   try {
     const code = normalizeCode(new URLSearchParams(window.location.search).get("ref"));
-    if (code && !read()) localStorage.setItem(REFERRAL_STORAGE_KEY, JSON.stringify({ code, at: Date.now() }));
+    if (code && !read())
+      localStorage.setItem(REFERRAL_STORAGE_KEY, JSON.stringify({ code, at: Date.now() }));
   } catch {
     /* storage blocked */
   }
