@@ -153,7 +153,9 @@ async function reserveMonthlyReading(
 ): Promise<boolean> {
   if (isMonthlyReadingDuplicate(title, text, history)) return false;
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const table = (supabaseAdmin.from as unknown as (name: string) => ReadingHistoryTable)("reading_content_history");
+  const table = (supabaseAdmin.from as unknown as (name: string) => ReadingHistoryTable)(
+    "reading_content_history",
+  );
   const normalized = normalizeReadingText(text);
   const { error } = await table.insert({
     month_start: readingMonthStart(day),
@@ -503,8 +505,7 @@ async function todaysReading(
     }
   } catch (error) {
     console.error(
-      "Daily reading could not be written: " +
-        (error instanceof Error ? error.message : "unknown"),
+      "Daily reading could not be written: " + (error instanceof Error ? error.message : "unknown"),
     );
   }
   if (!content) {
