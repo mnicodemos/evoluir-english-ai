@@ -19,14 +19,10 @@ const base = {
 };
 
 describe("attribution", () => {
-  it(
-    "accepts a new account from a link clicked in the last 30 days",
-    () => expect(decideAttribution(base)).toEqual({ ok: true }),
-  );
-  it(
-    "blocks self-referral",
-    () => expect(decideAttribution({ ...base, referrerId: "b" })).toMatchObject({ reason: "self" }),
-  );
+  it("accepts a new account from a link clicked in the last 30 days", () =>
+    expect(decideAttribution(base)).toEqual({ ok: true }));
+  it("blocks self-referral", () =>
+    expect(decideAttribution({ ...base, referrerId: "b" })).toMatchObject({ reason: "self" }));
   it("keeps the first referral", () =>
     expect(decideAttribution({ ...base, alreadyAttributed: true })).toMatchObject({
       reason: "already",
@@ -69,21 +65,15 @@ describe("conversion", () => {
 });
 
 describe("rewards", () => {
-  it(
-    "monthly referrer gets the next monthly invoice due",
-    () => expect(rewardFor("monthly", 7990)).toBe(7990),
-  );
+  it("monthly referrer gets the next monthly invoice due", () =>
+    expect(rewardFor("monthly", 7990)).toBe(7990));
   it("monthly respects Black Friday price", () => expect(rewardFor("monthly", 5593)).toBe(5593));
   it("yearly referrer gets R$ 79,90", () => expect(rewardFor("yearly", null)).toBe(7990));
   it("no plan, no reward", () => expect(rewardFor(null, 7990)).toBeNull());
-  it(
-    "refund before use reverses the balance",
-    () => expect(onPaymentReversed("reward_available")).toBe("reverse_balance"),
-  );
-  it(
-    "chargeback after use goes to review",
-    () => expect(onPaymentReversed("reward_used")).toBe("reversal_review"),
-  );
+  it("refund before use reverses the balance", () =>
+    expect(onPaymentReversed("reward_available")).toBe("reverse_balance"));
+  it("chargeback after use goes to review", () =>
+    expect(onPaymentReversed("reward_used")).toBe("reversal_review"));
   it("renewal consumes the oldest reward", () =>
     expect(
       consumeRewards(
