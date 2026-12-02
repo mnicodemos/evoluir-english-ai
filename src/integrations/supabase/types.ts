@@ -2259,6 +2259,51 @@ export type Database = {
         }
         Relationships: []
       }
+      push_cron_attempts: {
+        Row: {
+          created_at: string
+          devices: number
+          duration_ms: number | null
+          error: string | null
+          failed: number
+          http_status: number | null
+          request_id: string
+          requested_kind: string
+          resolved_kind: string | null
+          sent: number
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          devices?: number
+          duration_ms?: number | null
+          error?: string | null
+          failed?: number
+          http_status?: number | null
+          request_id: string
+          requested_kind?: string
+          resolved_kind?: string | null
+          sent?: number
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          devices?: number
+          duration_ms?: number | null
+          error?: string | null
+          failed?: number
+          http_status?: number | null
+          request_id?: string
+          requested_kind?: string
+          resolved_kind?: string | null
+          sent?: number
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       push_tokens: {
         Row: {
           created_at: string
