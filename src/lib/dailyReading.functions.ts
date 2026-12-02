@@ -131,7 +131,10 @@ type ReadingHistoryTable = {
   insert: (row: object) => PromiseLike<{ error: { message: string } | null }>;
 };
 
-async function monthlyReadingHistory(day: string, level: ReadingLevel): Promise<ReadingHistoryEntry[]> {
+async function monthlyReadingHistory(
+  day: string,
+  level: ReadingLevel,
+): Promise<ReadingHistoryEntry[]> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const table = (supabaseAdmin.from as unknown as (name: string) => ReadingHistoryTable)(
     "reading_content_history",
