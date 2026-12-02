@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { blackFridayPush } from "@/lib/billing/blackFriday";
@@ -92,6 +93,22 @@ export const Route = createFileRoute("/api/public/cron/daily-push")({
     handlers: {
       POST: async ({ request }) => {
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const body = (await request.json().catch(() => ({}))) as { kind?: string };
+        const attemptId = request.headers.get("x-cron-attempt-id")?.trim() || randomUUID();
+        const attemptStarted = Date.now();
+        const { error: attemptInsertError } = await supabaseAdmin
+          .from("push_cron_attempts")
+          .insert({
+            request_id: attemptId,
+            requested_kind: body.kind ?? "word",
+            status: "received",
+          });
+        if (attemptInsertError) {
+          console.error(
+            `daily-push: attempt ${attemptId} could not be recorded: ${attemptInsertError.message}`,
+          );
+        }
+
         // Caller must present the scheduler key that only the database knows.
         const provided = /^Bearer (\S+)$/.exec(request.headers.get("authorization") ?? "")?.[1];
         const { data: keyRow } = await supabaseAdmin
@@ -100,14 +117,38 @@ export const Route = createFileRoute("/api/public/cron/daily-push")({
           .eq("id", 1)
           .maybeSingle();
         if (!provided || !keyRow?.key || !(await sameSecret(provided, keyRow.key))) {
+          const { error } = await supabaseAdmin
+            .from("push_cron_attempts")
+            .update({
+              updated_at: new Date().toISOString(),
+              status: "auth_failed",
+              http_status: 401,
+              error: "Unauthorized",
+              duration_ms: Date.now() - attemptStarted,
+            })
+            .eq("request_id", attemptId);
+          if (error) {
+            console.error(
+              `daily-push: attempt ${attemptId} auth failure could not be recorded: ${error.message}`,
+            );
+          }
           return new Response("Unauthorized", { status: 401 });
         }
 
-        const body = (await request.json().catch(() => ({}))) as { kind?: string };
+        const { error: processingError } = await supabaseAdmin
+          .from("push_cron_attempts")
+          .update({ status: "processing", updated_at: new Date().toISOString() })
+          .eq("request_id", attemptId);
+        if (processingError) {
+          console.error(
+            `daily-push: attempt ${attemptId} processing state could not be recorded: ${processingError.message}`,
+          );
+        }
+
         // The scheduler (pg_net) may stop waiting before the pushes are out; the
         // host keeps the work running so every student still gets the push.
         const { keepAlive } = await import("@/lib/keepAlive.server");
-        return keepAlive(runDailyPush(body.kind, supabaseAdmin));
+        return keepAlive(runDailyPush(body.kind, supabaseAdmin, attemptId));
       },
     },
   },
@@ -129,7 +170,11 @@ type RunReport = {
  * when a scheduled push failed or did not run. The morning run (and any run
  * that fails) also sends the admins a push when something needs attention.
  */
-async function runDailyPush(requestedKind: string | undefined, supabaseAdmin: SupabaseAdmin) {
+async function runDailyPush(
+  requestedKind: string | undefined,
+  supabaseAdmin: SupabaseAdmin,
+  attemptId: string,
+) {
   const started = Date.now();
   const report: RunReport = {
     kind: requestedKind ?? "word",
@@ -152,6 +197,25 @@ async function runDailyPush(requestedKind: string | undefined, supabaseAdmin: Su
     duration_ms: Date.now() - started,
   });
   if (recordError) console.error(`daily-push: run not recorded: ${recordError.message}`);
+  const { error: attemptUpdateError } = await supabaseAdmin
+    .from("push_cron_attempts")
+    .update({
+      updated_at: new Date().toISOString(),
+      status: report.error || recordError ? "failed" : "completed",
+      resolved_kind: report.kind,
+      http_status: response.status,
+      devices: report.devices,
+      sent: report.sent,
+      failed: report.failed,
+      error: (report.error ?? recordError?.message ?? null)?.slice(0, 500) ?? null,
+      duration_ms: Date.now() - started,
+    })
+    .eq("request_id", attemptId);
+  if (attemptUpdateError) {
+    console.error(
+      `daily-push: attempt ${attemptId} final state not recorded: ${attemptUpdateError.message}`,
+    );
+  }
   // Launch campaign: plans whose 10 free Premium days are over go back to free.
   try {
     const { expireCampaignPremium } = await import("@/lib/premiumCampaign.server");
