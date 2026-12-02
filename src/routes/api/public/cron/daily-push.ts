@@ -116,6 +116,7 @@ export const Route = createFileRoute("/api/public/cron/daily-push")({
           const { error } = await supabaseAdmin
             .from("push_cron_attempts")
             .update({
+              updated_at: new Date().toISOString(),
               status: "auth_failed",
               http_status: 401,
               error: "Unauthorized",
@@ -128,7 +129,7 @@ export const Route = createFileRoute("/api/public/cron/daily-push")({
 
         const { error: processingError } = await supabaseAdmin
           .from("push_cron_attempts")
-          .update({ status: "processing" })
+          .update({ status: "processing", updated_at: new Date().toISOString() })
           .eq("request_id", attemptId);
         if (processingError) console.error(`daily-push: attempt ${attemptId} processing state could not be recorded: ${processingError.message}`);
 
@@ -187,6 +188,7 @@ async function runDailyPush(
   const { error: attemptUpdateError } = await supabaseAdmin
     .from("push_cron_attempts")
     .update({
+      updated_at: new Date().toISOString(),
       status: report.error || recordError ? "failed" : "completed",
       resolved_kind: report.kind,
       http_status: response.status,
