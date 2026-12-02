@@ -131,14 +131,15 @@ type ReadingHistoryTable = {
   insert: (row: object) => PromiseLike<{ error: { message: string } | null }>;
 };
 
-async function monthlyReadingHistory(day: string): Promise<ReadingHistoryEntry[]> {
+async function monthlyReadingHistory(day: string, level: ReadingLevel): Promise<ReadingHistoryEntry[]> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const table = (supabaseAdmin.from as unknown as (name: string) => ReadingHistoryTable)(
     "reading_content_history",
   );
   const { data, error } = await table
     .select("title, normalized_text, source_key")
-    .eq("month_start", readingMonthStart(day));
+    .eq("month_start", readingMonthStart(day))
+    .eq("level", level);
   if (error) throw new Error("Reading history could not be loaded: " + error.message);
   return (data ?? []) as ReadingHistoryEntry[];
 }
@@ -384,7 +385,7 @@ async function todaysReading(
   const sourceKey = choice ? `evo:${choice.category}:${choice.style}` : "evo:daily";
   try {
     const { callGateway } = await import("./ai-gateway.server");
-    const history = await monthlyReadingHistory(day);
+    const history = await monthlyReadingHistory(day, level);
     const avoidRecent = history
       .slice(-24)
       .map((entry) => entry.title)
