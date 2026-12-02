@@ -301,6 +301,17 @@ describe("monthly Reading rotation", () => {
     ).toBe(true);
   });
 
+  it("keeps duplicate detection scoped to the supplied CEFR history", async () => {
+    const { isMonthlyReadingDuplicate } = await import("./readingRotation");
+    const excerpt =
+      "A young traveler arrived at the quiet station and waited for the evening train.";
+    const a1History = [{ title: "The Evening Train", normalized_text: excerpt.toLowerCase() }];
+    const a2History: { title: string; normalized_text: string }[] = [];
+
+    expect(isMonthlyReadingDuplicate("Another title", excerpt, a1History)).toBe(true);
+    expect(isMonthlyReadingDuplicate("Another title", excerpt, a2History)).toBe(false);
+  });
+
   it("uses the first day of the calendar month as the rotation bucket", async () => {
     const { readingMonthStart } = await import("./readingRotation");
     expect(readingMonthStart("2026-11-29")).toBe("2026-11-01");
