@@ -96,13 +96,17 @@ export const Route = createFileRoute("/api/public/cron/daily-push")({
         const body = (await request.json().catch(() => ({}))) as { kind?: string };
         const attemptId = request.headers.get("x-cron-attempt-id")?.trim() || randomUUID();
         const attemptStarted = Date.now();
-        const { error: attemptInsertError } = await supabaseAdmin.from("push_cron_attempts").insert({
-          request_id: attemptId,
-          requested_kind: body.kind ?? "word",
-          status: "received",
-        });
+        const { error: attemptInsertError } = await supabaseAdmin
+          .from("push_cron_attempts")
+          .insert({
+            request_id: attemptId,
+            requested_kind: body.kind ?? "word",
+            status: "received",
+          });
         if (attemptInsertError) {
-          console.error(`daily-push: attempt ${attemptId} could not be recorded: ${attemptInsertError.message}`);
+          console.error(
+            `daily-push: attempt ${attemptId} could not be recorded: ${attemptInsertError.message}`,
+          );
         }
 
         // Caller must present the scheduler key that only the database knows.
@@ -123,7 +127,11 @@ export const Route = createFileRoute("/api/public/cron/daily-push")({
               duration_ms: Date.now() - attemptStarted,
             })
             .eq("request_id", attemptId);
-          if (error) console.error(`daily-push: attempt ${attemptId} auth failure could not be recorded: ${error.message}`);
+          if (error) {
+            console.error(
+              `daily-push: attempt ${attemptId} auth failure could not be recorded: ${error.message}`,
+            );
+          }
           return new Response("Unauthorized", { status: 401 });
         }
 
@@ -131,7 +139,11 @@ export const Route = createFileRoute("/api/public/cron/daily-push")({
           .from("push_cron_attempts")
           .update({ status: "processing", updated_at: new Date().toISOString() })
           .eq("request_id", attemptId);
-        if (processingError) console.error(`daily-push: attempt ${attemptId} processing state could not be recorded: ${processingError.message}`);
+        if (processingError) {
+          console.error(
+            `daily-push: attempt ${attemptId} processing state could not be recorded: ${processingError.message}`,
+          );
+        }
 
         // The scheduler (pg_net) may stop waiting before the pushes are out; the
         // host keeps the work running so every student still gets the push.
@@ -200,7 +212,9 @@ async function runDailyPush(
     })
     .eq("request_id", attemptId);
   if (attemptUpdateError) {
-    console.error(`daily-push: attempt ${attemptId} final state not recorded: ${attemptUpdateError.message}`);
+    console.error(
+      `daily-push: attempt ${attemptId} final state not recorded: ${attemptUpdateError.message}`,
+    );
   }
   // Launch campaign: plans whose 10 free Premium days are over go back to free.
   try {
