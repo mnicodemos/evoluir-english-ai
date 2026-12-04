@@ -529,7 +529,14 @@ async function todaysReading(
   if (!content) {
     // The fixed texts: an everyday story at A1-A2, a reflection on habits above.
     const fallbackTheme: ReadingTheme = level === "a1" || level === "a2" ? "story" : "motivational";
-    return { day, level, theme: fallbackTheme, fallback: true, choice, ...fallbackReading(level, choice ?? todaysPickForDay(day)) };
+    return {
+      day,
+      level,
+      theme: fallbackTheme,
+      fallback: true,
+      choice,
+      ...fallbackReading(level, choice ?? todaysPickForDay(day)),
+    };
   }
 
   // Another student of this level may have stored it meanwhile: keep theirs.
