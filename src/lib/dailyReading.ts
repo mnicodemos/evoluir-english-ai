@@ -772,14 +772,7 @@ function fallbackChoiceReading(choice: ReadingChoice): DailyReadingContent {
     title: item.title,
     text,
     textPt,
-    glossary: [
-      { word: "noticed", pt: "percebeu" },
-      { word: "suggested", pt: "sugeriu" },
-      { word: "routine", pt: "rotina" },
-      { word: "community", pt: "comunidade" },
-      { word: "accessible", pt: "acessível" },
-      { word: "experiences", pt: "experiências" },
-    ],
+    glossary: [],
     questions,
   };
 }
