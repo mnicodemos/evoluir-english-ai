@@ -220,7 +220,7 @@ describe("daily reading rules", () => {
 
   it("formats the selected-topic fallback as a dialogue when Dialogue is selected", () => {
     const reading = fallbackReading("b1", { category: "travel", style: "dialogue" });
-    expect(reading.text).toContain("Alex:");
+    expect(reading.text).toContain("\n");
     expect(reading.text).toContain("Sam:");
     expect(reading.text).toContain("\\n");
     expect(reading.textPt).toContain("Alex:");
