@@ -202,6 +202,54 @@ describe("daily reading rules", () => {
     expect(chunks.join(" ")).toBe(long);
   });
 
+  it("uses a topic-specific fallback when a selected category cannot be generated", () => {
+    const choices = [
+      { category: "daily_life", style: "story" },
+      { category: "work", style: "article" },
+      { category: "travel", style: "dialogue" },
+      { category: "technology", style: "article" },
+      { category: "wellbeing", style: "story" },
+      { category: "culture", style: "dialogue" },
+    ] as const;
+    const readings = choices.map((choice) => fallbackReading("b1", choice));
+    expect(new Set(readings.map((reading) => reading.title)).size).toBe(choices.length);
+    expect(new Set(readings.map((reading) => reading.text)).size).toBe(choices.length);
+    expect(readings.every((reading) => reading.questions.length === 4)).toBe(true);
+    expect(readings[0]!.title).not.toBe("The Quiet Power of Small Habits");
+  });
+
+  it("uses the rotating daily pick when the default reading falls back", () => {
+    const dailyPick = todaysPickForDay("2026-11-02");
+    expect(dailyPick).toEqual({ category: "technology", style: "article" });
+    expect(fallbackReading("b1", dailyPick).title).toBe("Choosing Technology with Care");
+  });
+
+  it("formats the selected-topic fallback as a dialogue when Dialogue is selected", () => {
+    const reading = fallbackReading("b1", { category: "travel", style: "dialogue" });
+    expect(reading.text).toContain("\n");
+    expect(reading.text).toContain("Alex: What happened?");
+    expect(reading.text).toContain("Sam:");
+    expect(reading.textPt).toContain("Alex: O que aconteceu?");
+    expect(reading.title).toBe("Finding the Local Way");
+  });
+
+  it("preserves the article format in a selected-topic fallback", () => {
+    const reading = fallbackReading("b1", { category: "technology", style: "article" });
+    expect(reading.text).toContain("This article explores");
+    expect(reading.textPt).toContain("Este artigo explora");
+  });
+
+  it("keeps the chosen category and style visible when a fallback is shown", () => {
+    expect(
+      readingKindLabel({
+        theme: "motivational",
+        day: "2026-12-04",
+        choice: { category: "technology", style: "dialogue" },
+        fallback: true,
+      }),
+    ).toBe("Technology · Dialogue");
+  });
+
   it("has a fallback for every level with the level's question count", () => {
     for (const level of ["a1", "a2", "b1", "b2", "c1", "c2"] as const) {
       const reading = fallbackReading(level);

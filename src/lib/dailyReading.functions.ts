@@ -529,7 +529,14 @@ async function todaysReading(
   if (!content) {
     // The fixed texts: an everyday story at A1-A2, a reflection on habits above.
     const fallbackTheme: ReadingTheme = level === "a1" || level === "a2" ? "story" : "motivational";
-    return { day, level, theme: fallbackTheme, fallback: true, choice, ...fallbackReading(level) };
+    return {
+      day,
+      level,
+      theme: fallbackTheme,
+      fallback: true,
+      choice,
+      ...fallbackReading(level, choice ?? todaysPickForDay(day)),
+    };
   }
 
   // Another student of this level may have stored it meanwhile: keep theirs.
@@ -603,7 +610,7 @@ export const completeDailyReading = createServerFn({ method: "POST" })
     if (choice && !data.fallback && !stored?.content) {
       throw new Error("Your reading could not be saved.");
     }
-    const reading = stored?.content ?? fallbackReading(level);
+    const reading = stored?.content ?? fallbackReading(level, choice ?? todaysPickForDay(day));
     if (data.answers.length !== reading.questions.length) {
       throw new Error("Answer every question of today's reading.");
     }
