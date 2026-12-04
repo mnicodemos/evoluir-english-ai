@@ -629,11 +629,143 @@ const FALLBACK_RICH: DailyReadingContent = {
   ],
 };
 
-export function fallbackReading(level: ReadingLevel): DailyReadingContent {
-  const easy = level === "a1" || level === "a2";
-  const base = easy ? FALLBACK_EASY : FALLBACK_RICH;
+type ChoiceFallback = {
+  title: string;
+  text: string;
+  textPt: string;
+  focus: string;
+  detail: string;
+  action: string;
+};
+
+const CHOICE_FALLBACKS: Record<ReadingCategory, ChoiceFallback> = {
+  daily_life: {
+    title: "A Neighbourhood That Shares",
+    text: "On Saturday morning, Clara noticed that her neighbour was carrying several heavy bags. She offered to help and learned that he was preparing a meal for a family celebration. Later, Clara brought a homemade dessert to the gathering. Other neighbours arrived with bread, fruit and music. Nobody had planned a large event, but a simple offer of help brought everyone together. The afternoon reminded Clara that small acts of kindness can make an ordinary neighbourhood feel like a community.",
+    textPt: "Na manhã de sábado, Clara percebeu que seu vizinho carregava várias sacolas pesadas. Ela se ofereceu para ajudar e descobriu que ele estava preparando uma refeição para uma comemoração em família. Mais tarde, Clara levou uma sobremesa caseira para o encontro. Outros vizinhos chegaram com pão, frutas e música. Ninguém havia planejado um grande evento, mas uma simples oferta de ajuda reuniu todos. A tarde lembrou Clara de que pequenos gestos de gentileza podem transformar um bairro comum em uma comunidade.",
+    focus: "neighbours helping one another and building a community",
+    detail: "the neighbours shared food and music",
+    action: "Clara offered to help her neighbour and brought a dessert",
+  },
+  work: {
+    title: "A Better Way to Run a Meeting",
+    text: "When Daniel became the coordinator of a small design team, he noticed that weekly meetings often lasted too long. People repeated updates and important decisions were forgotten. He introduced a simple routine: everyone sent a short progress note before the meeting, and the team used the meeting only to solve problems and agree on next steps. After a month, discussions became shorter and clearer. The team had more time to focus on its projects, and everyone knew who was responsible for each task.",
+    textPt: "Quando Daniel se tornou coordenador de uma pequena equipe de design, percebeu que as reuniões semanais duravam muito. As pessoas repetiam atualizações e decisões importantes eram esquecidas. Ele introduziu uma rotina simples: todos enviavam uma breve atualização antes da reunião, e a equipe usava o encontro apenas para resolver problemas e combinar os próximos passos. Depois de um mês, as conversas ficaram mais curtas e claras. A equipe teve mais tempo para se concentrar nos projetos, e todos sabiam quem era responsável por cada tarefa.",
+    focus: "making workplace meetings shorter and more useful",
+    detail: "team members sent progress notes before the meeting",
+    action: "Daniel changed the meeting routine so the team could focus on decisions",
+  },
+  travel: {
+    title: "Finding the Local Way",
+    text: "During her first visit to Lisbon, Maya planned to see every famous attraction in one day. The schedule quickly became tiring, so she stopped at a small café and asked the owner for advice. He suggested taking a tram to a quiet neighbourhood and walking through its streets. Maya followed his suggestion and found a market, a beautiful viewpoint and a family restaurant. She did not visit every place on her list, but she discovered more about daily life in the city than she had expected.",
+    textPt: "Durante sua primeira visita a Lisboa, Maya planejou conhecer todas as atrações famosas em um dia. A programação logo ficou cansativa, então ela parou em um pequeno café e pediu conselhos ao proprietário. Ele sugeriu pegar um bonde até um bairro tranquilo e caminhar por suas ruas. Maya seguiu a sugestão e encontrou um mercado, um belo mirante e um restaurante familiar. Ela não visitou todos os lugares de sua lista, mas descobriu mais sobre a vida cotidiana da cidade do que esperava.",
+    focus: "discovering a city through local recommendations",
+    detail: "the café owner recommended a quiet neighbourhood",
+    action: "Maya changed her plan and explored a local neighbourhood",
+  },
+  technology: {
+    title: "Choosing Technology with Care",
+    text: "A community library introduced a digital booking system for its study rooms. At first, some visitors found the new process confusing, so the staff created a short guide and offered help at the front desk. They also kept a paper option for people who preferred it. After a few weeks, more visitors were booking rooms online, while anyone could still ask for assistance. The library learned that useful technology should solve a real problem and remain accessible to the people who need it.",
+    textPt: "Uma biblioteca comunitária introduziu um sistema digital de reservas para suas salas de estudo. No início, alguns visitantes acharam o novo processo confuso, então a equipe criou um guia curto e ofereceu ajuda na recepção. Também manteve uma opção em papel para quem preferisse. Depois de algumas semanas, mais visitantes estavam reservando salas on-line, enquanto todos ainda podiam pedir ajuda. A biblioteca aprendeu que a tecnologia útil deve resolver um problema real e continuar acessível às pessoas que precisam dela.",
+    focus: "using technology while keeping services accessible",
+    detail: "the library kept a paper booking option",
+    action: "the staff introduced a guide and continued offering personal help",
+  },
+  wellbeing: {
+    title: "Making Room for Rest",
+    text: "After several busy weeks, Rafael noticed that he was finishing each day feeling tired and distracted. He decided to make a few changes to his routine. He began taking a short walk after lunch, leaving his phone outside the bedroom and preparing the next day's priorities before dinner. These small choices did not make his schedule empty, but they helped him create clearer breaks between activities. Rafael found that a balanced routine was easier to maintain when it included realistic moments of rest.",
+    textPt: "Depois de várias semanas movimentadas, Rafael percebeu que terminava cada dia cansado e distraído. Decidiu fazer algumas mudanças em sua rotina. Começou a fazer uma caminhada curta depois do almoço, deixar o celular fora do quarto e preparar as prioridades do dia seguinte antes do jantar. Essas pequenas escolhas não deixaram sua agenda vazia, mas o ajudaram a criar pausas mais claras entre as atividades. Rafael descobriu que era mais fácil manter uma rotina equilibrada quando ela incluía momentos realistas de descanso.",
+    focus: "building a balanced routine with realistic breaks",
+    detail: "Rafael took a short walk after lunch",
+    action: "Rafael changed a few daily habits to make room for rest",
+  },
+  culture: {
+    title: "A Film Night Across Generations",
+    text: "A local cultural centre organised a film night where residents could suggest movies from different countries. At the event, a teenager chose an animated film, while an older visitor recommended a classic comedy. After the screenings, people stayed to talk about the stories, music and memories the films had brought back. Some visitors discovered a new favourite, and others learned why an older film mattered to their neighbours. The evening showed how entertainment can create conversations between people with different experiences.",
+    textPt: "Um centro cultural local organizou uma noite de cinema em que os moradores podiam sugerir filmes de diferentes países. No evento, um adolescente escolheu uma animação, enquanto um visitante mais velho recomendou uma comédia clássica. Depois das exibições, as pessoas ficaram para conversar sobre as histórias, músicas e lembranças que os filmes despertaram. Alguns visitantes descobriram um novo favorito, e outros entenderam por que um filme antigo era importante para seus vizinhos. A noite mostrou como o entretenimento pode criar conversas entre pessoas com experiências diferentes.",
+    focus: "how films can connect people from different generations",
+    detail: "visitors discussed the films after the screenings",
+    action: "residents shared movie suggestions and talked together",
+  },
+};
+
+const FALLBACK_OTHER_ACTIONS = [
+  "The text says that people ignored the problem",
+  "The text recommends avoiding new experiences",
+  "The text describes a competition with no shared result",
+];
+
+function fallbackChoiceReading(choice: ReadingChoice): DailyReadingContent {
+  const item = CHOICE_FALLBACKS[choice.category];
+  const sentences = item.text.match(/[^.!?]+[.!?]+/g) ?? [item.text];
+  const text =
+    choice.style === "dialogue"
+      ? sentences
+          .map((sentence, index) => `${index % 2 === 0 ? "Alex" : "Sam"}: ${sentence.trim()}`)
+          .join("\\n")
+      : item.text;
+  const textPt = item.textPt;
+  const categoryLabel = READING_CATEGORY_LABELS[choice.category];
+  const questions: DailyReadingQuestion[] = [
+    {
+      question: "What is the main subject of the text?",
+      options: [item.focus, "A famous historical event", "A scientific experiment", "A sports competition"],
+      answer: 0,
+      explanation_pt: "A resposta resume o assunto principal do texto.",
+    },
+    {
+      question: "Which detail is mentioned in the text?",
+      options: [FALLBACK_OTHER_ACTIONS[0]!, item.detail, FALLBACK_OTHER_ACTIONS[1]!, FALLBACK_OTHER_ACTIONS[2]!],
+      answer: 1,
+      explanation_pt: "Esse detalhe aparece diretamente no texto.",
+    },
+    {
+      question: "What does the main person or group do?",
+      options: [FALLBACK_OTHER_ACTIONS[1]!, FALLBACK_OTHER_ACTIONS[2]!, item.action, FALLBACK_OTHER_ACTIONS[0]!],
+      answer: 2,
+      explanation_pt: "A ação é descrita no texto.",
+    },
+    {
+      question: "Which title best matches the text?",
+      options: ["An Unexpected Competition", item.title, "A Difficult Journey into Space", "The History of a Famous City"],
+      answer: 1,
+      explanation_pt: "O título resume a situação apresentada.",
+    },
+    {
+      question: "What is the main message of the text?",
+      options: [FALLBACK_OTHER_ACTIONS[2]!, item.focus, FALLBACK_OTHER_ACTIONS[0]!, FALLBACK_OTHER_ACTIONS[1]!],
+      answer: 1,
+      explanation_pt: "A ideia principal corresponde ao tema desenvolvido no texto.",
+    },
+  ];
+  return {
+    title: item.title,
+    text,
+    textPt,
+    glossary: [
+      { word: "noticed", pt: "percebeu" },
+      { word: "suggested", pt: "sugeriu" },
+      { word: "routine", pt: "rotina" },
+      { word: "community", pt: "comunidade" },
+      { word: "accessible", pt: "acessível" },
+      { word: "experiences", pt: "experiências" },
+    ],
+    questions,
+  };
+}
+
+export function fallbackReading(
+  level: ReadingLevel,
+  choice: ReadingChoice | null = null,
+): DailyReadingContent {
+  const base = choice
+    ? fallbackChoiceReading(choice)
+    : level === "a1" || level === "a2"
+      ? FALLBACK_EASY
+      : FALLBACK_RICH;
   return { ...base, questions: base.questions.slice(0, READING_SPECS[level].questions) };
 }
+
 
 export type ReadingToken = { text: string; word: boolean };
 
