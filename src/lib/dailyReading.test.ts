@@ -227,9 +227,16 @@ describe("daily reading rules", () => {
   it("formats the selected-topic fallback as a dialogue when Dialogue is selected", () => {
     const reading = fallbackReading("b1", { category: "travel", style: "dialogue" });
     expect(reading.text).toContain("\n");
+    expect(reading.text).toContain("Alex: What happened?");
     expect(reading.text).toContain("Sam:");
-    expect(reading.textPt).toContain("Alex:");
+    expect(reading.textPt).toContain("Alex: O que aconteceu?");
     expect(reading.title).toBe("Finding the Local Way");
+  });
+
+  it("preserves the article format in a selected-topic fallback", () => {
+    const reading = fallbackReading("b1", { category: "technology", style: "article" });
+    expect(reading.text).toContain("This article explores");
+    expect(reading.textPt).toContain("Este artigo explora");
   });
 
   it("keeps the chosen category and style visible when a fallback is shown", () => {
