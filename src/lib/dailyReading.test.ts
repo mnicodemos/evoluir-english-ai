@@ -218,6 +218,12 @@ describe("daily reading rules", () => {
     expect(readings[0]!.title).not.toBe("The Quiet Power of Small Habits");
   });
 
+  it("uses the rotating daily pick when the default reading falls back", () => {
+    const dailyPick = todaysPickForDay("2026-11-02");
+    expect(dailyPick).toEqual({ category: "technology", style: "article" });
+    expect(fallbackReading("b1", dailyPick).title).toBe("Choosing Technology with Care");
+  });
+
   it("formats the selected-topic fallback as a dialogue when Dialogue is selected", () => {
     const reading = fallbackReading("b1", { category: "travel", style: "dialogue" });
     expect(reading.text).toContain("\n");
