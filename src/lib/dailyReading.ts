@@ -702,10 +702,15 @@ function fallbackChoiceReading(choice: ReadingChoice): DailyReadingContent {
     choice.style === "dialogue"
       ? sentences
           .map((sentence, index) => `${index % 2 === 0 ? "Alex" : "Sam"}: ${sentence.trim()}`)
-          .join("\\n")
+          .join("\n")
       : item.text;
-  const textPt = item.textPt;
-  const categoryLabel = READING_CATEGORY_LABELS[choice.category];
+  const translatedSentences = item.textPt.match(/[^.!?]+[.!?]+/g) ?? [item.textPt];
+  const textPt =
+    choice.style === "dialogue"
+      ? translatedSentences
+          .map((sentence, index) => `${index % 2 === 0 ? "Alex" : "Sam"}: ${sentence.trim()}`)
+          .join("\n")
+      : item.textPt;
   const questions: DailyReadingQuestion[] = [
     {
       question: "What is the main subject of the text?",
