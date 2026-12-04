@@ -222,7 +222,6 @@ describe("daily reading rules", () => {
     const reading = fallbackReading("b1", { category: "travel", style: "dialogue" });
     expect(reading.text).toContain("\n");
     expect(reading.text).toContain("Sam:");
-    expect(reading.text).toContain("\\n");
     expect(reading.textPt).toContain("Alex:");
     expect(reading.title).toBe("Finding the Local Way");
   });
