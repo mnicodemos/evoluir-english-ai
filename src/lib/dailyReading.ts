@@ -811,11 +811,12 @@ export function readingKindLabel(
   t: (label: string) => string = (label) => label,
 ): string {
   if (reading.source) return t("Classic literature");
-  // The fixed text shown when the AI fails says what it is, not the day's subject.
-  if (reading.fallback)
-    return t(reading.theme === "motivational" ? "Motivation" : "Everyday story");
+  // A selected topic remains the visible subject even when its deterministic
+  // fallback is shown after an AI generation failure.
   const subject =
     reading.choice ?? (reading.theme === "motivational" ? null : todaysPickForDay(reading.day));
+  if (reading.fallback && !subject)
+    return t(reading.theme === "motivational" ? "Motivation" : "Everyday story");
   if (subject) {
     return `${t(READING_CATEGORY_LABELS[subject.category])} · ${t(READING_STYLE_LABELS[subject.style])}`;
   }
