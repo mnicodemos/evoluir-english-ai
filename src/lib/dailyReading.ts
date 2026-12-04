@@ -697,19 +697,24 @@ const FALLBACK_OTHER_ACTIONS = [
 
 function fallbackChoiceReading(choice: ReadingChoice): DailyReadingContent {
   const item = CHOICE_FALLBACKS[choice.category];
+  const dialogue = (sentences: string[], prompts: readonly string[]) =>
+    Array.from({ length: Math.ceil(sentences.length / 2) }, (_, index) => {
+      const answer = sentences.slice(index * 2, index * 2 + 2).join(" ").trim();
+      return `Alex: ${prompts[index] ?? prompts[prompts.length - 1]}\nSam: ${answer}`;
+    }).join("\n\n");
   const sentences = item.text.match(/[^.!?]+[.!?]+/g) ?? [item.text];
+  const translatedSentences = item.textPt.match(/[^.!?]+[.!?]+/g) ?? [item.textPt];
   const text =
     choice.style === "dialogue"
-      ? sentences
-          .map((sentence, index) => `${index % 2 === 0 ? "Alex" : "Sam"}: ${sentence.trim()}`)
-          .join("\n")
+      ? dialogue(sentences, ["What happened?", "What happened next?", "What can we learn from it?"])
       : item.text;
-  const translatedSentences = item.textPt.match(/[^.!?]+[.!?]+/g) ?? [item.textPt];
   const textPt =
     choice.style === "dialogue"
-      ? translatedSentences
-          .map((sentence, index) => `${index % 2 === 0 ? "Alex" : "Sam"}: ${sentence.trim()}`)
-          .join("\n")
+      ? dialogue(translatedSentences, [
+          "O que aconteceu?",
+          "O que aconteceu depois?",
+          "O que podemos aprender com isso?",
+        ])
       : item.textPt;
   const questions: DailyReadingQuestion[] = [
     {
