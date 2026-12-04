@@ -714,31 +714,56 @@ function fallbackChoiceReading(choice: ReadingChoice): DailyReadingContent {
   const questions: DailyReadingQuestion[] = [
     {
       question: "What is the main subject of the text?",
-      options: [item.focus, "A famous historical event", "A scientific experiment", "A sports competition"],
+      options: [
+        item.focus,
+        "A famous historical event",
+        "A scientific experiment",
+        "A sports competition",
+      ],
       answer: 0,
       explanation_pt: "A resposta resume o assunto principal do texto.",
     },
     {
       question: "Which detail is mentioned in the text?",
-      options: [FALLBACK_OTHER_ACTIONS[0]!, item.detail, FALLBACK_OTHER_ACTIONS[1]!, FALLBACK_OTHER_ACTIONS[2]!],
+      options: [
+        FALLBACK_OTHER_ACTIONS[0]!,
+        item.detail,
+        FALLBACK_OTHER_ACTIONS[1]!,
+        FALLBACK_OTHER_ACTIONS[2]!,
+      ],
       answer: 1,
       explanation_pt: "Esse detalhe aparece diretamente no texto.",
     },
     {
       question: "What does the main person or group do?",
-      options: [FALLBACK_OTHER_ACTIONS[1]!, FALLBACK_OTHER_ACTIONS[2]!, item.action, FALLBACK_OTHER_ACTIONS[0]!],
+      options: [
+        FALLBACK_OTHER_ACTIONS[1]!,
+        FALLBACK_OTHER_ACTIONS[2]!,
+        item.action,
+        FALLBACK_OTHER_ACTIONS[0]!,
+      ],
       answer: 2,
       explanation_pt: "A ação é descrita no texto.",
     },
     {
       question: "Which title best matches the text?",
-      options: ["An Unexpected Competition", item.title, "A Difficult Journey into Space", "The History of a Famous City"],
+      options: [
+        "An Unexpected Competition",
+        item.title,
+        "A Difficult Journey into Space",
+        "The History of a Famous City",
+      ],
       answer: 1,
       explanation_pt: "O título resume a situação apresentada.",
     },
     {
       question: "What is the main message of the text?",
-      options: [FALLBACK_OTHER_ACTIONS[2]!, item.focus, FALLBACK_OTHER_ACTIONS[0]!, FALLBACK_OTHER_ACTIONS[1]!],
+      options: [
+        FALLBACK_OTHER_ACTIONS[2]!,
+        item.focus,
+        FALLBACK_OTHER_ACTIONS[0]!,
+        FALLBACK_OTHER_ACTIONS[1]!,
+      ],
       answer: 1,
       explanation_pt: "A ideia principal corresponde ao tema desenvolvido no texto.",
     },
