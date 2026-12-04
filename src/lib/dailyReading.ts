@@ -708,7 +708,7 @@ function fallbackChoiceReading(choice: ReadingChoice): DailyReadingContent {
     choice.style === "dialogue"
       ? dialogue(sentences, ["What happened?", "What happened next?", "What can we learn from it?"])
       : choice.style === "article"
-        ? `This article explores ${item.focus}.\\n\\n${item.text}`
+        ? `This article explores ${item.focus}.\n\n${item.text}`
         : item.text;
   const textPt =
     choice.style === "dialogue"
@@ -718,7 +718,7 @@ function fallbackChoiceReading(choice: ReadingChoice): DailyReadingContent {
           "O que podemos aprender com isso?",
         ])
       : choice.style === "article"
-        ? `Este artigo explora esse tema.\\n\\n${item.textPt}`
+        ? `Este artigo explora esse tema.\n\n${item.textPt}`
         : item.textPt;
   const questions: DailyReadingQuestion[] = [
     {
