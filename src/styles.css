@@ -1255,3 +1255,9 @@ html[data-app-theme="google-dark"] .dashboard-shell :is(button, a):focus-visible
 html[data-app-theme="google-dark"] :is([data-radix-popper-content-wrapper], [role="dialog"]) {
   color-scheme: dark;
 }
+
+/* The EVO call is a fixed full-screen surface outside the app shell. */
+html[data-app-theme="google-dark"] .video-call-stage {
+  background: #202124 !important;
+  color-scheme: dark;
+}

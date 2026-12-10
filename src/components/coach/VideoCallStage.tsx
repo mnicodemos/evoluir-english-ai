@@ -158,7 +158,7 @@ export function VideoCallStage({
   if (!callStarted) {
     return (
       <div
-        className="fixed inset-0 z-[60] flex flex-col items-center justify-center bg-[radial-gradient(circle_at_50%_30%,oklch(0.24_0.05_190),oklch(0.11_0.02_240)_70%)] px-6 text-white"
+        className="video-call-stage fixed inset-0 z-[60] flex flex-col items-center justify-center bg-[radial-gradient(circle_at_50%_30%,oklch(0.24_0.05_190),oklch(0.11_0.02_240)_70%)] px-6 text-white"
         role="dialog"
         aria-label="Start video call with EVO"
       >
@@ -235,7 +235,7 @@ export function VideoCallStage({
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex flex-col bg-[radial-gradient(circle_at_50%_30%,oklch(0.24_0.05_190),oklch(0.11_0.02_240)_70%)] text-white"
+      className="video-call-stage fixed inset-0 z-[60] flex flex-col bg-[radial-gradient(circle_at_50%_30%,oklch(0.24_0.05_190),oklch(0.11_0.02_240)_70%)] text-white"
       role="dialog"
       aria-label="Video call with EVO"
     >
