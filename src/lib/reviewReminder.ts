@@ -63,7 +63,7 @@ export function studyReminder(
   }
   return {
     title: "Seu momento de inglês",
-    body: `Você tem ${reviewWordsPt(shown)} pendentes. Revise agora para avançar no vocabulário.`,
+    body: `Você tem ${reviewWordsPt(shown)}. Revise agora para avançar no vocabulário.`,
     path: "/vocabulary",
   };
 }
