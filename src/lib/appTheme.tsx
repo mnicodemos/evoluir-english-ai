@@ -25,9 +25,7 @@ export function AppThemeProvider({ children }: { children: ReactNode }) {
   }, [theme]);
 
   return (
-    <AppThemeContext.Provider value={{ theme, setTheme }}>
-      {children}
-    </AppThemeContext.Provider>
+    <AppThemeContext.Provider value={{ theme, setTheme }}>{children}</AppThemeContext.Provider>
   );
 }
 
