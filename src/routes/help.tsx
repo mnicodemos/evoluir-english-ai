@@ -319,7 +319,7 @@ function HelpCenterPage() {
           </div>
           <a
             href={`mailto:suporte@evoluirmaisenglishai.com?subject=${encodeURIComponent(supportSubject)}&body=${encodeURIComponent(supportBody)}`}
-            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-green px-5 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-green px-5 py-2.5 text-sm font-semibold text-slate-900 transition-opacity hover:opacity-90"
           >
             <Mail className="size-4" aria-hidden="true" />
             {pt ? "Falar com o suporte" : "Contact Support"}
