@@ -434,7 +434,9 @@ export function ProfileMenu({
       aria-label={translate("Edit profile", lang)}
       className={cn(
         inCard
-          ? "group h-auto w-full justify-start gap-3 rounded-lg px-1.5 py-1.5 text-sidebar-foreground hover:bg-sidebar-accent/60"
+          ? presentation === "mobile-menu"
+            ? "group h-auto w-full justify-start gap-4 rounded-xl px-2 py-1.5 text-sidebar-foreground hover:bg-sidebar-accent/60"
+            : "group h-auto w-full justify-start gap-3 rounded-lg px-1.5 py-1.5 text-sidebar-foreground hover:bg-sidebar-accent/60"
           : "size-10 rounded-lg p-0 text-sidebar-foreground/70",
         className,
       )}
@@ -442,7 +444,7 @@ export function ProfileMenu({
       <ProfilePhoto
         src={photo}
         alt={displayName}
-        className={inCard ? "size-10" : "size-8"}
+        className={presentation === "mobile-menu" ? "size-16" : inCard ? "size-10" : "size-8"}
         fallbackClassName="text-[11px]"
       >
         {profile ? initials(profile.name, profile.email) : <UserRound className="size-4" />}
@@ -453,7 +455,7 @@ export function ProfileMenu({
             <span
               className={cn(
                 "block truncate font-semibold text-sidebar-foreground",
-                inCard ? "text-sm" : "text-xs",
+                presentation === "mobile-menu" ? "text-lg" : inCard ? "text-sm" : "text-xs",
               )}
             >
               {displayName.split(/\s+/)[0]}
@@ -474,7 +476,7 @@ export function ProfileMenu({
             )}
           </span>
           <ArrowRight
-            className="size-4 shrink-0 text-sidebar-foreground/60 transition-colors group-hover:translate-x-0.5 group-hover:text-sidebar-foreground"
+            className={cn("shrink-0 text-sidebar-foreground/60 transition-colors group-hover:translate-x-0.5 group-hover:text-sidebar-foreground", presentation === "mobile-menu" ? "size-6" : "size-4")}
             strokeWidth={2.25}
             aria-hidden="true"
           />
@@ -751,9 +753,24 @@ export function ProfileMenu({
   // The photo/name row is the only profile entry point; language is the only
   // control in the lower row.
   const profileCard = (trigger: ReactNode) => (
-    <div className="rounded-xl border border-sidebar-border/70 bg-sidebar-accent/45 p-2 shadow-sm">
+    <div
+      className={cn(
+        "shadow-sm",
+        presentation === "mobile-menu"
+          ? "rounded-[1.75rem] border border-sidebar-border/50 bg-sidebar-accent/55 p-4"
+          : "rounded-xl border border-sidebar-border/70 bg-sidebar-accent/45 p-2",
+      )}
+    >
       {trigger}
-      <div className="mt-1.5 border-t border-sidebar-border/60 pt-1.5">{toolbar}</div>
+      <div
+        className={cn(
+          presentation === "mobile-menu"
+            ? "mt-4 flex justify-center [&>button]:h-9 [&>button]:w-auto [&>button]:px-3"
+            : "mt-1.5 border-t border-sidebar-border/60 pt-1.5",
+        )}
+      >
+        {toolbar}
+      </div>
     </div>
   );
 
