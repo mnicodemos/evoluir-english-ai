@@ -20,7 +20,7 @@ export function AppThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<AppTheme>(readInitialTheme);
 
   useEffect(() => {
-    document.documentElement.dataset.appTheme = theme;
+    document.documentElement.dataset["appTheme"] = theme;
     writeStorage(STORAGE_KEY, theme);
   }, [theme]);
 
