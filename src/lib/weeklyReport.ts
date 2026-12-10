@@ -35,7 +35,7 @@ export function leaguePositions(entries: { id: string; xp: number }[]) {
 
 function leagueSentence(league: NonNullable<WeeklyStats["league"]>) {
   const medal = ["🥇", "🥈", "🥉"][league.position - 1] ?? "🏆";
-  return `Liga ${league.level.toUpperCase()}: ${league.position}º de ${league.total} ${medal}. A nova semana começa amanhã!`;
+  return ` · Liga ${league.level.toUpperCase()}: ${league.position}º de ${league.total} ${medal}. A nova semana começa amanhã!`;
 }
 
 const DAY_MS = 86_400_000;
