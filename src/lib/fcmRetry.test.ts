@@ -44,6 +44,37 @@ describe("FCM send", () => {
     expect(calls.count).toBe(3);
   });
 
+  it("sends consistent non-sticky web notification metadata", async () => {
+    let requestBody = "";
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+        requestBody = String(init?.body ?? "");
+        return new Response("{}", { status: 200 });
+      }),
+    );
+    await sendFcm(credentials, "token", {
+      ...message,
+      path: "/vocabulary",
+      tag: "evoluir-daily-word",
+    });
+    const payload = JSON.parse(requestBody) as {
+      message: {
+        webpush: { notification: { renotify: boolean; requireInteraction: boolean; tag: string } };
+        data: { path: string; tag: string };
+      };
+    };
+    expect(payload.message.webpush.notification).toEqual({
+      renotify: false,
+      requireInteraction: false,
+      tag: "evoluir-daily-word",
+    });
+    expect(payload.message.data).toEqual({
+      path: "/vocabulary",
+      tag: "evoluir-daily-word",
+    });
+  });
+
   it("does not repeat a final answer", async () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     const calls = stubAnswers([400]);
