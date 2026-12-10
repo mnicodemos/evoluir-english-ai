@@ -526,9 +526,9 @@ export function ProfileMenu({
               className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground outline-none focus:ring-1 focus:ring-ring"
             >
               <option value="classic">
-                {lang === "pt" ? "Tema atual Evoluir+" : "Current Evoluir+ theme"}
+                "Tema Dark"
               </option>
-              <option value="google-dark">Google Dark</option>
+              <option value="google-dark">Tema Soft</option>
             </select>
             <p className="text-xs leading-relaxed text-muted-foreground">
               {lang === "pt"
