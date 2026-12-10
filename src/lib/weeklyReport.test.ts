@@ -49,7 +49,7 @@ describe("weekly report", () => {
   it("invites an inactive student back to the plan", () => {
     const message = weeklyReportMessage(base);
     expect(message.path).toBe("/study-plan");
-    expect(message.body).toContain("recomeçar");
+    expect(message.body).toContain("Recomece");
   });
 
   it("ranks the league like the database, sharing ties", () => {
