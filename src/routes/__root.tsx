@@ -16,6 +16,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { UiLangProvider, useUiLang } from "@/lib/uiLang";
 import { uiPt } from "@/lib/uiDictionary";
+import { AppThemeProvider } from "@/lib/appTheme";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { initSentry, setSentryUser } from "../lib/sentry";
@@ -165,7 +166,9 @@ function RootShell({ children }: { children: ReactNode }) {
         />
       </head>
       <body>
-        <UiLangProvider>{children}</UiLangProvider>
+        <UiLangProvider>
+          <AppThemeProvider>{children}</AppThemeProvider>
+        </UiLangProvider>
         <Scripts />
       </body>
     </html>
