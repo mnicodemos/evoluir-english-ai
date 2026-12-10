@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { storedOfflineUser } from "@/lib/offlineVocabulary";
 import { AppLoadingScreen } from "@/components/AppLoadingScreen";
 import { AppShellHost } from "@/components/AppShell";
+import { AppThemeProvider } from "@/lib/appTheme";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -34,8 +35,10 @@ export const Route = createFileRoute("/_authenticated")({
     return { user };
   },
   component: () => (
-    <AppShellHost>
-      <Outlet />
-    </AppShellHost>
+    <AppThemeProvider>
+      <AppShellHost>
+        <Outlet />
+      </AppShellHost>
+    </AppThemeProvider>
   ),
 });
