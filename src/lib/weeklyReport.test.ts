@@ -41,7 +41,7 @@ describe("weekly report", () => {
       streakDays: 5,
     });
     expect(message.body).toBe(
-      "95 minutos · 1 lição · 12 palavras novas · 3 erros revisados. Streak de 5 dias 🔥",
+      "95 minutos · 1 lição · 12 palavras novas · 3 erros revisados. Sequência de 5 dias",
     );
     expect(message.path).toBe("/progress");
   });
@@ -49,7 +49,7 @@ describe("weekly report", () => {
   it("invites an inactive student back to the plan", () => {
     const message = weeklyReportMessage(base);
     expect(message.path).toBe("/study-plan");
-    expect(message.body).toContain("recomeçar");
+    expect(message.body).toContain("Recomece");
   });
 
   it("ranks the league like the database, sharing ties", () => {
@@ -70,7 +70,7 @@ describe("weekly report", () => {
       lessons: 1,
       league: { position: 2, total: 5, level: "b2" },
     });
-    expect(message.body).toContain("Liga B2: 2º de 5 🥈. Nova semana começa amanhã!");
+    expect(message.body).toContain("Liga B2: 2º de 5 🥈. A nova semana começa amanhã!");
   });
 
   it("resets the league on Monday in São Paulo time", () => {

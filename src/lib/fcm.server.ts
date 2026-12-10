@@ -10,7 +10,12 @@ export function isTemporaryFcmStatus(status: number) {
   return status === 429 || status >= 500;
 }
 
-export type PushMessage = { title: string; body: string; path?: string | undefined };
+export type PushMessage = {
+  title: string;
+  body: string;
+  path?: string | undefined;
+  tag?: string | undefined;
+};
 
 /** Push credentials, or null when the server is not configured for push. */
 export function fcmCredentials() {
@@ -71,7 +76,20 @@ export async function sendFcm(
         message: {
           token,
           notification: { title: message.title, body: message.body },
-          data: message.path ? { path: message.path } : undefined,
+          webpush: {
+            notification: {
+              renotify: false,
+              requireInteraction: false,
+              ...(message.tag ? { tag: message.tag } : {}),
+            },
+          },
+          data:
+            message.path || message.tag
+              ? {
+                  ...(message.path ? { path: message.path } : {}),
+                  ...(message.tag ? { tag: message.tag } : {}),
+                }
+              : undefined,
         },
       }),
     }).catch(() => null);

@@ -596,7 +596,7 @@ async function sendDailyPush(
     const leagueLine = p.league_opt_in && isLeagueResetDay() ? ` · ${LEAGUE_RESET_LINE}` : "";
     const tasksLine = tasksOpen > 0 ? ` · ${lifeTasksLinePt(tasksOpen)}` : "";
     messages.set(p.id, {
-      title: `Palavra do dia: ${w.word}`,
+      title: `Palavra do dia · ${w.word}`,
       body: wordOfDayBody(
         `${w.translation} — ${w.meaning}`,
         due,
@@ -636,7 +636,12 @@ async function sendDailyPush(
     const msg = messages.get(t.user_id);
     if (!msg) return;
     report.devices += 1;
-    const result = await sendFcm(credentials, t.token, msg, "daily-push FCM");
+    const result = await sendFcm(
+      credentials,
+      t.token,
+      { ...msg, tag: `evoluir-daily-${kind}` },
+      "daily-push FCM",
+    );
     if (result.ok) sent += 1;
     else if (result.stale) stale.push(t.token);
     else report.failed += 1;

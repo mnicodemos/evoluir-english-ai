@@ -29,7 +29,7 @@ describe("vocabulary review reminder", () => {
   it("adds the reviews to the word of the day only when there are any", () => {
     expect(wordOfDayBody("melhorar — to make better", 0)).toBe("melhorar — to make better");
     expect(wordOfDayBody("melhorar — to make better", 1)).toBe(
-      "melhorar — to make better · 🔁 1 palavra para revisar hoje",
+      "melhorar — to make better · 1 palavra para revisar hoje",
     );
   });
 
@@ -43,11 +43,11 @@ describe("vocabulary review reminder", () => {
   it("puts the study plan's day in the pushes and opens the plan", () => {
     const task = { title: "Listening Lab", status: "today" as const };
     expect(wordOfDayBody("melhorar — to make better", 0, "", task)).toBe(
-      "melhorar — to make better · 📅 Hoje no plano: Listening Lab",
+      "melhorar — to make better · Etapa de hoje: Listening Lab",
     );
     const reminder = studyReminder(2, { title: "Unit 2 Final Test", status: "missed" });
     expect(reminder.path).toBe("/study-plan");
-    expect(reminder.body).toContain("Recupere no plano: Unit 2 Final Test");
+    expect(reminder.body).toContain("Etapa pendente do plano: Unit 2 Final Test");
     expect(reminder.body).toContain("2 palavras para revisar");
   });
 });
@@ -55,8 +55,8 @@ describe("vocabulary review reminder", () => {
 describe("Life+ AI tasks in the pushes", () => {
   it("counts the open tasks of the day", () => {
     expect(lifeTasksLinePt(0)).toBe("");
-    expect(lifeTasksLinePt(1)).toBe("📝 1 tarefa do Life+ AI para hoje");
-    expect(lifeTasksLinePt(3)).toBe("📝 3 tarefas do Life+ AI para hoje");
+    expect(lifeTasksLinePt(1)).toBe("1 tarefa do Life+ AI pendente");
+    expect(lifeTasksLinePt(3)).toBe("3 tarefas do Life+ AI pendentes");
   });
 
   it("reminds the open tasks once the study day is done", () => {
@@ -68,8 +68,8 @@ describe("Life+ AI tasks in the pushes", () => {
 describe("reminders added on 2026-10-23", () => {
   it("names the goal steps still open", () => {
     expect(goalStepsLinePt(0)).toBe("");
-    expect(goalStepsLinePt(1)).toContain("Falta 1 passo");
-    expect(goalStepsLinePt(3)).toContain("Faltam 3 passos");
+    expect(goalStepsLinePt(1)).toContain("1 passo das suas metas");
+    expect(goalStepsLinePt(3)).toContain("3 passos das suas metas");
   });
 
   it("finds when the Final Test opened, whatever the order of completions", () => {
@@ -81,7 +81,7 @@ describe("reminders added on 2026-10-23", () => {
 
   it("announces the Final Test and the next level", () => {
     expect(finalTestUnlockedPush("b1", 21)).toMatchObject({
-      title: "🏁 Prova Final liberada!",
+      title: "Prova Final liberada",
       path: "/learning",
     });
     expect(finalTestUnlockedPush("b1", 21).body).toContain("suba para o B2");

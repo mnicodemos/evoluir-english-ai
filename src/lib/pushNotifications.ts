@@ -74,6 +74,8 @@ async function attachDevice(): Promise<string | null> {
     // notification, so a second copy on the right only repeated it.
     void serviceWorkerRegistration.showNotification(title, {
       body: payload.notification?.body ?? "",
+      ...(payload.data?.["tag"] ? { tag: payload.data["tag"] } : {}),
+      requireInteraction: false,
       data: { path: payload.data?.["path"] ?? "/dashboard" },
     });
   });

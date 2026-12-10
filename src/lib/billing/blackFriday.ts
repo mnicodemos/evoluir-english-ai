@@ -92,21 +92,21 @@ export function blackFridayPush(
   const offer = `${BLACK_FRIDAY.monthlyPercentOff}% off no Premium mensal por ${BLACK_FRIDAY.discountMonths} meses + ${BLACK_FRIDAY.monthlyTrialDays} dias grátis na primeira assinatura`;
   if (today === BLACK_FRIDAY_WARMUP_FIRST_DAY && today !== BLACK_FRIDAY_FIRST_DAY) {
     return {
-      title: "🖤 A Black Friday do Evoluir+ vem aí",
+      title: "Black Friday do Evoluir+ vem aí",
       body: `Esquenta Black Friday: de ${dayMonth(BLACK_FRIDAY_WARMUP_FIRST_DAY)} a 20/11. A oferta começa em 21/11: ${offer}. Já marque na agenda!`,
       path: "/premium",
     };
   }
   if (today === BLACK_FRIDAY_FIRST_DAY) {
     return {
-      title: "🖤 A Black Friday começou!",
+      title: "Black Friday começou",
       body: `${offer}. Até ${dayMonth(BLACK_FRIDAY_LAST_DAY)}.`,
       path: "/premium",
     };
   }
   if (today === BLACK_FRIDAY_LAST_DAY) {
     return {
-      title: "⏰ Último dia de Black Friday",
+      title: "Último dia de Black Friday",
       body: `Hoje é a última chance: ${offer}.`,
       path: "/premium",
     };
