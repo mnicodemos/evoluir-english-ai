@@ -525,9 +525,7 @@ export function ProfileMenu({
               onChange={(event) => setTheme(event.target.value as "classic" | "google-dark")}
               className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground outline-none focus:ring-1 focus:ring-ring"
             >
-              <option value="classic">
-                "Tema Dark"
-              </option>
+              <option value="classic">Tema Dark</option>
               <option value="google-dark">Tema Soft</option>
             </select>
             <p className="text-xs leading-relaxed text-muted-foreground">
