@@ -37,6 +37,7 @@ const SAME_IN_BOTH = new Set([
   "Evoluir+",
   "Evoluir+ home",
   "Evoluir+ English AI",
+  "Google Dark",
   "suporte@evoluirmaisenglishai.com",
   "XP",
   "min",
