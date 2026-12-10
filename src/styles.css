@@ -1255,3 +1255,11 @@ html[data-app-theme="google-dark"] .dashboard-shell :is(button, a):focus-visible
 html[data-app-theme="google-dark"] :is([data-radix-popper-content-wrapper], [role="dialog"]) {
   color-scheme: dark;
 }
+
+/* The video-call stage is a fixed full-screen surface outside the dashboard
+   content flow. Give it the same Google Dark canvas while retaining EVO and
+   the existing call controls and geometry. */
+html[data-app-theme="google-dark"] .video-call-stage {
+  background: #202124 !important;
+  color-scheme: dark;
+}
