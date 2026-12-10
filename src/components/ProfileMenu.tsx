@@ -525,7 +525,9 @@ export function ProfileMenu({
               onChange={(event) => setTheme(event.target.value as "classic" | "google-dark")}
               className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground outline-none focus:ring-1 focus:ring-ring"
             >
-              <option value="classic">{lang === "pt" ? "Tema atual Evoluir+" : "Current Evoluir+ theme"}</option>
+              <option value="classic">
+                {lang === "pt" ? "Tema atual Evoluir+" : "Current Evoluir+ theme"}
+              </option>
               <option value="google-dark">Google Dark</option>
             </select>
             <p className="text-xs leading-relaxed text-muted-foreground">
