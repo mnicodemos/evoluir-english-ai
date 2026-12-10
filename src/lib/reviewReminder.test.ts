@@ -29,7 +29,7 @@ describe("vocabulary review reminder", () => {
   it("adds the reviews to the word of the day only when there are any", () => {
     expect(wordOfDayBody("melhorar — to make better", 0)).toBe("melhorar — to make better");
     expect(wordOfDayBody("melhorar — to make better", 1)).toBe(
-      "melhorar — to make better · 1 palavra para revisar pendentes",
+      "melhorar — to make better · 1 palavra para revisar hoje",
     );
   });
 
