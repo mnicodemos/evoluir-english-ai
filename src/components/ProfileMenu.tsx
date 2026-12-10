@@ -754,13 +754,9 @@ export function ProfileMenu({
   // The photo/name row is the only profile entry point; language is the only
   // control in the lower row.
   const profileCard = (trigger: ReactNode) => (
-    <div
-      className="rounded-xl border border-sidebar-border/70 bg-sidebar-accent/45 p-2 shadow-sm"
-    >
+    <div className="rounded-xl border border-sidebar-border/70 bg-sidebar-accent/45 p-2 shadow-sm">
       {trigger}
-      <div className="mt-1.5 border-t border-sidebar-border/60 pt-1.5">
-        {toolbar}
-      </div>
+      <div className="mt-1.5 border-t border-sidebar-border/60 pt-1.5">{toolbar}</div>
     </div>
   );
 
