@@ -476,7 +476,10 @@ export function ProfileMenu({
             )}
           </span>
           <ArrowRight
-            className={cn("shrink-0 text-sidebar-foreground/60 transition-colors group-hover:translate-x-0.5 group-hover:text-sidebar-foreground", presentation === "mobile-menu" ? "size-6" : "size-4")}
+            className={cn(
+              "shrink-0 text-sidebar-foreground/60 transition-colors group-hover:translate-x-0.5 group-hover:text-sidebar-foreground",
+              presentation === "mobile-menu" ? "size-6" : "size-4",
+            )}
             strokeWidth={2.25}
             aria-hidden="true"
           />
