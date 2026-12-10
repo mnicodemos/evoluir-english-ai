@@ -35,7 +35,7 @@ export function leaguePositions(entries: { id: string; xp: number }[]) {
 
 function leagueSentence(league: NonNullable<WeeklyStats["league"]>) {
   const medal = ["🥇", "🥈", "🥉"][league.position - 1] ?? "🏆";
-  return ` Liga ${league.level.toUpperCase()}: ${league.position}º de ${league.total} ${medal}. Nova semana começa amanhã!`;
+  return `Liga ${league.level.toUpperCase()}: ${league.position}º de ${league.total} ${medal}. A nova semana começa amanhã!`;
 }
 
 const DAY_MS = 86_400_000;
@@ -64,18 +64,18 @@ export function isLeagueResetDay(now = new Date()): boolean {
 }
 
 /** Line added to Monday's word of the day for students in the league. */
-export const LEAGUE_RESET_LINE = "🏆 Nova semana na liga: o ranking recomeçou. Some XP hoje!";
+export const LEAGUE_RESET_LINE = "Nova semana na liga: ranking reiniciado. Some XP hoje!";
 
 function plural(count: number, one: string, many: string) {
   return `${count} ${count === 1 ? one : many}`;
 }
 
 export function weeklyReportMessage(stats: WeeklyStats) {
-  const title = "Sua semana com a EVO 📊";
+  const title = "Resumo da semana";
   if (stats.activities === 0 && stats.lessons === 0 && stats.words === 0) {
     return {
       title,
-      body: "Nenhuma atividade nesta semana. Que tal recomeçar amanhã com 10 minutos? A EVO preparou seu plano.",
+      body: "Sua semana ainda não teve atividades. Recomece com 10 minutos no seu plano de estudos.",
       path: "/study-plan",
     };
   }
@@ -88,8 +88,8 @@ export function weeklyReportMessage(stats: WeeklyStats) {
     parts.push(plural(stats.mistakesReviewed, "erro revisado", "erros revisados"));
   const streak =
     stats.streakDays > 1
-      ? ` Streak de ${stats.streakDays} dias 🔥`
-      : " Continue firme na próxima semana!";
+      ? ` Sequência de ${stats.streakDays} dias`
+      : " Continue avançando na próxima semana!";
   const league = stats.league ? leagueSentence(stats.league) : "";
   return {
     title,
