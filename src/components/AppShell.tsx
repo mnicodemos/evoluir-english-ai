@@ -41,7 +41,6 @@ import { FocusController } from "@/components/focus/FocusWidget";
 import { Button } from "@/components/ui/button";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Logo } from "@/components/Logo";
-import { BrandName } from "@/components/BrandName";
 import { Footer } from "@/components/Footer";
 import { ProfileMenu } from "@/components/ProfileMenu";
 import {
@@ -288,7 +287,7 @@ export function MobileNavigationMenu({
         <SheetHeader className="pb-1 text-left">
           <SheetTitle className="flex items-center gap-2 text-sidebar-foreground">
             <Logo className="size-[3.32rem] shrink-0" />
-            <BrandName className="text-base" />
+            <span className="font-display text-base font-semibold">English AI</span>
           </SheetTitle>
         </SheetHeader>
         <nav className="grid gap-1 overflow-y-auto pb-3 pt-1">
@@ -644,7 +643,9 @@ function AppShellContent({
             >
               {/* One line, the same lockup as the public home header. */}
               <Logo className="size-[3.32rem] shrink-0" />
-              <BrandName className="min-w-0 whitespace-nowrap text-base" />
+              <span className="min-w-0 whitespace-nowrap font-display text-base font-semibold">
+                English AI
+              </span>
             </Link>
 
             <nav className="mt-3 flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto overscroll-contain">

@@ -226,11 +226,12 @@
   --accent-foreground: var(--dashboard-cyan);
   --border: oklch(0.31 0.028 232 / 55%);
   --input: oklch(0.31 0.028 232 / 70%);
-  --sidebar: oklch(0.105 0.02 238);
-  --sidebar-foreground: oklch(0.91 0.01 240);
-  --sidebar-accent: oklch(0.23 0.06 178);
-  --sidebar-accent-foreground: oklch(0.98 0.006 180);
-  --sidebar-border: oklch(0.28 0.035 225 / 65%);
+  /* Sidebar shares the app canvas for one continuous workspace. */
+  --sidebar: var(--background);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-accent: var(--secondary);
+  --sidebar-accent-foreground: var(--secondary-foreground);
+  --sidebar-border: transparent;
   --shadow-soft: 0 1px 0 oklch(0.88 0.08 190 / 0.025), 0 10px 28px oklch(0.04 0.02 240 / 0.34);
   background-color: var(--background);
   color: var(--foreground);
@@ -1180,7 +1181,7 @@ html[data-app-theme="google-dark"] .dashboard-shell {
   --border: #444746;
   --input: #5f6368;
   --ring: #a8c7fa;
-  --sidebar: #171717;
+  --sidebar: #202124;
   --sidebar-foreground: #e3e3e3;
   --sidebar-primary: #a8c7fa;
   --sidebar-primary-foreground: #202124;
