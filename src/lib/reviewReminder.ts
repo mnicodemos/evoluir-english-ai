@@ -50,7 +50,10 @@ export function studyReminder(
     const reviews = shown ? ` Depois, ${reviewWordsPt(shown)}.` : "";
     return {
       title: "Seu momento de inglês",
-      body: `${planLinePt(planTask)}. Conclua esta etapa para avançar no plano.${reviews}`.slice(0, 280),
+      body: `${planLinePt(planTask)}. Conclua esta etapa para avançar no plano.${reviews}`.slice(
+        0,
+        280,
+      ),
       path: "/study-plan",
     };
   }
@@ -114,9 +117,7 @@ export const READING_REMINDER_LINE_PT = "Leitura do dia pendente.";
  */
 export function lifeTasksLinePt(open: number): string {
   if (open <= 0) return "";
-  return open === 1
-    ? "1 tarefa do Life+ AI pendente"
-    : `${open} tarefas do Life+ AI pendentes`;
+  return open === 1 ? "1 tarefa do Life+ AI pendente" : `${open} tarefas do Life+ AI pendentes`;
 }
 
 /** Evening push for a student whose study day is done but whose Life+ AI tasks are still open. */
