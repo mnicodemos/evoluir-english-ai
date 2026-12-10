@@ -228,6 +228,9 @@ export function ProfileMenu({
     staleTime: 5 * 60 * 1000,
   });
   const isAdmin = adminAccess?.isAdmin === true;
+  useEffect(() => {
+    if (adminAccess?.isAdmin === false && theme !== "classic") setTheme("classic");
+  }, [adminAccess?.isAdmin, theme, setTheme]);
   const push = usePushNotifications();
   const { data: avatarUrl } = useAvatarUrl(profile?.avatar_path);
   const [open, setOpen] = useState(false);
@@ -513,23 +516,25 @@ export function ProfileMenu({
           </div>
         </div>
 
-        <section className="space-y-2 rounded-xl bg-background/40 p-3">
-          <Label htmlFor="app-theme">{lang === "pt" ? "Tema do aplicativo" : "App theme"}</Label>
-          <select
-            id="app-theme"
-            value={theme}
-            onChange={(event) => setTheme(event.target.value as "classic" | "google-dark")}
-            className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground outline-none focus:ring-1 focus:ring-ring"
-          >
-            <option value="classic">{lang === "pt" ? "Tema atual Evoluir+" : "Current Evoluir+ theme"}</option>
-            <option value="google-dark">Google Dark</option>
-          </select>
-          <p className="text-xs leading-relaxed text-muted-foreground">
-            {lang === "pt"
-              ? "A preferência é salva neste dispositivo. Os temas funcionam de forma independente."
-              : "Your preference is saved on this device. Both themes work independently."}
-          </p>
-        </section>
+        {isAdmin ? (
+          <section className="space-y-2 rounded-xl bg-background/40 p-3">
+            <Label htmlFor="app-theme">{lang === "pt" ? "Tema do aplicativo" : "App theme"}</Label>
+            <select
+              id="app-theme"
+              value={theme}
+              onChange={(event) => setTheme(event.target.value as "classic" | "google-dark")}
+              className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground outline-none focus:ring-1 focus:ring-ring"
+            >
+              <option value="classic">{lang === "pt" ? "Tema atual Evoluir+" : "Current Evoluir+ theme"}</option>
+              <option value="google-dark">Google Dark</option>
+            </select>
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              {lang === "pt"
+                ? "A preferência é salva neste dispositivo. Os temas funcionam de forma independente."
+                : "Your preference is saved on this device. Both themes work independently."}
+            </p>
+          </section>
+        ) : null}
 
         <div className="space-y-2">
           <Label htmlFor="profile-name">{translate("Name", lang)}</Label>
