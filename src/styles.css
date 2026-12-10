@@ -1150,3 +1150,108 @@
     bottom: auto !important;
   }
 }
+
+
+/* Independent Google Dark theme. The classic Evoluir+ palette above remains
+   untouched; this layer activates only when the user selects Google Dark. */
+html[data-app-theme="google-dark"] .dashboard-shell {
+  color-scheme: dark;
+  --background: #202124;
+  --foreground: #e3e3e3;
+  --card: #292a2f;
+  --card-foreground: #e3e3e3;
+  --popover: #292a2f;
+  --popover-foreground: #e3e3e3;
+  --primary: #a8c7fa;
+  --primary-foreground: #202124;
+  --secondary: #303136;
+  --secondary-foreground: #e3e3e3;
+  --muted: #303136;
+  --muted-foreground: #c4c7c5;
+  --accent: #3c4043;
+  --accent-foreground: #e3e3e3;
+  --brand-green: #a8c7fa;
+  --success: #65d6c2;
+  --success-foreground: #202124;
+  --warning: #fdd663;
+  --warning-foreground: #202124;
+  --destructive: #f2b8b5;
+  --destructive-foreground: #202124;
+  --border: #444746;
+  --input: #5f6368;
+  --ring: #a8c7fa;
+  --sidebar: #171717;
+  --sidebar-foreground: #e3e3e3;
+  --sidebar-primary: #a8c7fa;
+  --sidebar-primary-foreground: #202124;
+  --sidebar-accent: #303136;
+  --sidebar-accent-foreground: #e3e3e3;
+  --sidebar-border: transparent;
+  --sidebar-ring: #a8c7fa;
+  --dashboard-cyan: #a8c7fa;
+  --dashboard-blue: #8ab4f8;
+  --dashboard-petrol: #80cbc4;
+  --dashboard-purple: #c6a7f7;
+  --dashboard-coral: #f28b82;
+  --dashboard-pink: #f6a5c0;
+  --dashboard-yellow: #fdd663;
+  --shadow-soft: 0 2px 10px rgb(0 0 0 / 0.22);
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+html[data-app-theme="google-dark"] {
+  color-scheme: dark;
+}
+
+html[data-app-theme="google-dark"] body {
+  background-color: #202124;
+  color: #e3e3e3;
+}
+
+html[data-app-theme="google-dark"] .dashboard-shell
+  :is(.card-soft, .dashboard-panel, .dashboard-tile) {
+  border-color: transparent;
+  box-shadow: var(--shadow-soft);
+}
+
+html[data-app-theme="google-dark"] .dashboard-shell .graphite-panel,
+html[data-app-theme="google-dark"] .graphite-panel.dashboard-shell.dark {
+  background-color: #292a2f !important;
+  border-color: transparent !important;
+  box-shadow: 0 8px 28px rgb(0 0 0 / 0.32) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html[data-app-theme="google-dark"] .dashboard-shell :is(aside, [data-sonner-toast]) {
+  border-color: transparent !important;
+}
+
+html[data-app-theme="google-dark"] .dashboard-shell [data-sonner-toast] {
+  background-color: #292a2f !important;
+  color: #e3e3e3 !important;
+  box-shadow: 0 8px 28px rgb(0 0 0 / 0.32) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html[data-app-theme="google-dark"] .dashboard-shell [data-sonner-toast] [data-description] {
+  color: #c4c7c5 !important;
+}
+
+html[data-app-theme="google-dark"] .dashboard-shell nav.fixed {
+  background-color: #171717 !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html[data-app-theme="google-dark"] .dashboard-shell :is(button, a):focus-visible {
+  outline-color: #a8c7fa;
+}
+
+html[data-app-theme="google-dark"] :is([data-radix-popper-content-wrapper], [role="dialog"]) {
+  color-scheme: dark;
+}
