@@ -275,7 +275,7 @@ export function MobileNavigationMenu({
         // a lighter dim so the page shows through.
         overlayClassName="bg-black/30"
         className={cn(
-          "dashboard-shell dark flex w-[min(13.57rem,67.83vw)] flex-col gap-0 p-4 text-sidebar-foreground",
+          "dashboard-shell dark flex w-[min(15.5rem,78vw)] flex-col gap-0 p-4 text-sidebar-foreground",
           graphitePanelClass,
           "rounded-none border-y-0 border-l-0",
         )}
