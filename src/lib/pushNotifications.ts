@@ -75,7 +75,6 @@ async function attachDevice(): Promise<string | null> {
     void serviceWorkerRegistration.showNotification(title, {
       body: payload.notification?.body ?? "",
       ...(payload.data?.["tag"] ? { tag: payload.data["tag"] } : {}),
-      renotify: false,
       requireInteraction: false,
       data: { path: payload.data?.["path"] ?? "/dashboard" },
     });
