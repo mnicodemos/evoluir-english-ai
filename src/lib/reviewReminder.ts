@@ -23,8 +23,8 @@ export type PlanTaskForPush = { title: string; status: "today" | "missed" } | nu
 function planLinePt(task: PlanTaskForPush): string {
   if (!task) return "";
   return task.status === "missed"
-    ? `📅 Recupere no plano: ${task.title}`
-    : `📅 Hoje no plano: ${task.title}`;
+    ? `Etapa pendente do plano: ${task.title}`
+    : `Etapa de hoje: ${task.title}`;
 }
 
 /** Morning word-of-the-day body, with the plan's day and due reviews when there are any. */
@@ -36,7 +36,7 @@ export function wordOfDayBody(
 ): string {
   const shown = shownReviewCount(due);
   const plan = planTask ? ` · ${planLinePt(planTask)}` : "";
-  const reviews = shown ? ` · 🔁 ${reviewWordsPt(shown)} hoje` : "";
+  const reviews = shown ? ` · ${reviewWordsPt(shown)} pendentes` : "";
   return `${base}${plan}${reviews}${extra}`.slice(0, 280);
 }
 
@@ -49,21 +49,21 @@ export function studyReminder(
   if (planTask) {
     const reviews = shown ? ` Depois, ${reviewWordsPt(shown)}.` : "";
     return {
-      title: "Hora de estudar inglês 📚",
-      body: `${planLinePt(planTask)}. Faça agora e mantenha seu Streak!${reviews}`.slice(0, 280),
+      title: "Seu momento de inglês",
+      body: `${planLinePt(planTask)}. Conclua esta etapa para avançar no plano.${reviews}`.slice(0, 280),
       path: "/study-plan",
     };
   }
   if (!shown) {
     return {
       title: "Hora de estudar inglês 📚",
-      body: "Você ainda não completou sua meta de hoje. Faça uma atividade rápida e mantenha seu Streak!",
+      body: "Sua meta de hoje ainda está aberta. Faça uma atividade rápida para manter sua sequência.",
       path: "/dashboard",
     };
   }
   return {
     title: "Hora de estudar inglês 📚",
-    body: `Você tem ${reviewWordsPt(shown)}. Uma revisão rápida ajuda a cumprir a meta de hoje e manter seu Streak!`,
+    body: `Você tem ${reviewWordsPt(shown)} pendentes. Revise agora para avançar no vocabulário.`,
     path: "/vocabulary",
   };
 }
@@ -72,8 +72,8 @@ export function studyReminder(
 export function goalStepsLinePt(open: number): string {
   if (open <= 0) return "";
   return open === 1
-    ? "🎯 Falta 1 passo das suas metas, que também fecha o dia de estudo."
-    : `🎯 Faltam ${open} passos das suas metas, que também fecham o dia de estudo.`;
+    ? "1 passo das suas metas ainda está pendente."
+    : `${open} passos das suas metas ainda estão pendentes.`;
 }
 
 /**
@@ -97,7 +97,7 @@ export function finalTestUnlockedPush(
   const order = ["A1", "A2", "B1", "B2", "C1", "C2"];
   const next = order[order.indexOf(current) + 1];
   return {
-    title: "🏁 Prova Final liberada!",
+    title: "Prova Final liberada",
     body: next
       ? `Você concluiu ${required} lições do ${current}. Faça a Prova Final e suba para o ${next}!`
       : `Você concluiu ${required} lições do ${current}. Faça a Prova Final e conclua o nível!`,
@@ -106,7 +106,7 @@ export function finalTestUnlockedPush(
 }
 
 /** Evening reminder line while today's daily reading is still open (user request). */
-export const READING_REMINDER_LINE_PT = "📖 A leitura do dia está esperando por você.";
+export const READING_REMINDER_LINE_PT = "Leitura do dia pendente.";
 
 /**
  * Life+ AI's open tasks of the day (user request: notify them), as a line of
@@ -115,18 +115,18 @@ export const READING_REMINDER_LINE_PT = "📖 A leitura do dia está esperando p
 export function lifeTasksLinePt(open: number): string {
   if (open <= 0) return "";
   return open === 1
-    ? "📝 1 tarefa do Life+ AI para hoje"
-    : `📝 ${open} tarefas do Life+ AI para hoje`;
+    ? "1 tarefa do Life+ AI pendente"
+    : `${open} tarefas do Life+ AI pendentes`;
 }
 
 /** Evening push for a student whose study day is done but whose Life+ AI tasks are still open. */
 export function lifeTasksReminder(open: number): { title: string; body: string; path: string } {
   return {
-    title: "Suas tarefas de hoje 📝",
+    title: "Tarefas do dia",
     body:
       open === 1
-        ? "Ainda falta 1 tarefa do Life+ AI para hoje. Marque quando concluir!"
-        : `Ainda faltam ${open} tarefas do Life+ AI para hoje. Marque quando concluir!`,
+        ? "Você tem 1 tarefa do Life+ AI pendente. Acesse para concluir."
+        : `Você tem ${open} tarefas do Life+ AI pendentes. Acesse para concluir!`,
     path: "/life",
   };
 }
