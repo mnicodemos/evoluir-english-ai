@@ -434,9 +434,7 @@ export function ProfileMenu({
       aria-label={translate("Edit profile", lang)}
       className={cn(
         inCard
-          ? presentation === "mobile-menu"
-            ? "group h-auto w-full justify-start gap-4 rounded-xl px-2 py-1.5 text-sidebar-foreground hover:bg-sidebar-accent/60"
-            : "group h-auto w-full justify-start gap-3 rounded-lg px-1.5 py-1.5 text-sidebar-foreground hover:bg-sidebar-accent/60"
+          ? "group h-auto w-full justify-start gap-3 rounded-lg px-1.5 py-1.5 text-sidebar-foreground hover:bg-sidebar-accent/60"
           : "size-10 rounded-lg p-0 text-sidebar-foreground/70",
         className,
       )}
@@ -444,7 +442,7 @@ export function ProfileMenu({
       <ProfilePhoto
         src={photo}
         alt={displayName}
-        className={presentation === "mobile-menu" ? "size-16" : inCard ? "size-10" : "size-8"}
+        className={inCard ? "size-10" : "size-8"}
         fallbackClassName="text-[11px]"
       >
         {profile ? initials(profile.name, profile.email) : <UserRound className="size-4" />}
@@ -455,7 +453,7 @@ export function ProfileMenu({
             <span
               className={cn(
                 "block truncate font-semibold text-sidebar-foreground",
-                presentation === "mobile-menu" ? "text-lg" : inCard ? "text-sm" : "text-xs",
+                inCard ? "text-sm" : "text-xs",
               )}
             >
               {displayName.split(/\s+/)[0]}
@@ -478,7 +476,7 @@ export function ProfileMenu({
           <ArrowRight
             className={cn(
               "shrink-0 text-sidebar-foreground/60 transition-colors group-hover:translate-x-0.5 group-hover:text-sidebar-foreground",
-              presentation === "mobile-menu" ? "size-6" : "size-4",
+              "size-4",
             )}
             strokeWidth={2.25}
             aria-hidden="true"
@@ -757,21 +755,10 @@ export function ProfileMenu({
   // control in the lower row.
   const profileCard = (trigger: ReactNode) => (
     <div
-      className={cn(
-        "shadow-sm",
-        presentation === "mobile-menu"
-          ? "rounded-[1.75rem] border border-sidebar-border/50 bg-sidebar-accent/55 p-4"
-          : "rounded-xl border border-sidebar-border/70 bg-sidebar-accent/45 p-2",
-      )}
+      className="rounded-xl border border-sidebar-border/70 bg-sidebar-accent/45 p-2 shadow-sm"
     >
       {trigger}
-      <div
-        className={cn(
-          presentation === "mobile-menu"
-            ? "mt-4 flex justify-center [&>button]:h-9 [&>button]:w-auto [&>button]:px-3"
-            : "mt-1.5 border-t border-sidebar-border/60 pt-1.5",
-        )}
-      >
+      <div className="mt-1.5 border-t border-sidebar-border/60 pt-1.5">
         {toolbar}
       </div>
     </div>
