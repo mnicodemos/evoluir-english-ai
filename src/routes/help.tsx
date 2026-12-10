@@ -22,6 +22,7 @@ import { Input } from "@/components/ui/input";
 import { useUiLang } from "@/lib/uiLang";
 import { PageHeader } from "@/components/PageHeader";
 import { AppShell } from "@/components/AppShell";
+import { AppThemeProvider } from "@/lib/appTheme";
 
 export const Route = createFileRoute("/help")({
   head: () => ({
@@ -33,8 +34,16 @@ export const Route = createFileRoute("/help")({
       },
     ],
   }),
-  component: HelpCenterPage,
+  component: HelpCenterRoute,
 });
+
+function HelpCenterRoute() {
+  return (
+    <AppThemeProvider>
+      <HelpCenterPage />
+    </AppThemeProvider>
+  );
+}
 
 type HelpTopic = {
   id: string;
