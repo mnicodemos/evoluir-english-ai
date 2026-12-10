@@ -644,8 +644,8 @@ function AppShellContent({
               {/* One line, the same lockup as the public home header. */}
               <Logo className="size-[3.32rem] shrink-0" />
               <span className="min-w-0 whitespace-nowrap font-display text-base font-semibold">
-                  English AI
-                </span>
+                English AI
+              </span>
             </Link>
 
             <nav className="mt-3 flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto overscroll-contain">
