@@ -36,7 +36,7 @@ export function wordOfDayBody(
 ): string {
   const shown = shownReviewCount(due);
   const plan = planTask ? ` · ${planLinePt(planTask)}` : "";
-  const reviews = shown ? ` · ${reviewWordsPt(shown)} pendentes` : "";
+  const reviews = shown ? ` · ${reviewWordsPt(shown)} hoje` : "";
   return `${base}${plan}${reviews}${extra}`.slice(0, 280);
 }
 
@@ -56,13 +56,13 @@ export function studyReminder(
   }
   if (!shown) {
     return {
-      title: "Hora de estudar inglês 📚",
+      title: "Seu momento de inglês",
       body: "Sua meta de hoje ainda está aberta. Faça uma atividade rápida para manter sua sequência.",
       path: "/dashboard",
     };
   }
   return {
-    title: "Hora de estudar inglês 📚",
+    title: "Seu momento de inglês",
     body: `Você tem ${reviewWordsPt(shown)} pendentes. Revise agora para avançar no vocabulário.`,
     path: "/vocabulary",
   };
