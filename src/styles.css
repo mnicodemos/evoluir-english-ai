@@ -1241,8 +1241,8 @@ html[data-app-theme="google-dark"] .dashboard-shell [data-sonner-toast] [data-de
   color: #c4c7c5 !important;
 }
 
-html[data-app-theme="google-dark"] .dashboard-shell nav.fixed {
-  background-color: #171717 !important;
+html[data-app-theme="google-dark"] .dashboard-shell nav.mobile-bottom-nav {
+  background-color: #202124 !important;
   border-color: transparent !important;
   box-shadow: none !important;
   backdrop-filter: none !important;
