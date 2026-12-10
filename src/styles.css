@@ -1262,3 +1262,9 @@ html[data-app-theme="google-dark"] .video-call-stage {
   background: #202124 !important;
   color-scheme: dark;
 }
+
+
+/* Soft theme: blend the mobile bottom navigation into the page surface. */
+html:not([data-app-theme="google-dark"]) .dashboard-shell .mobile-bottom-nav {
+  background-color: var(--background) !important;
+}

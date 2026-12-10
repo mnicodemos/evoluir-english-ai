@@ -756,7 +756,7 @@ function AppShellContent({
         {bare ? null : (
           <nav
             className={cn(
-              "fixed inset-x-0 bottom-0 z-40 grid h-[4.275rem] grid-cols-5 border-t border-white/10 bg-sidebar/80 px-0.5 pb-[calc(env(safe-area-inset-bottom)_+_2px)] text-sidebar-foreground shadow-[0_-10px_28px_oklch(0.04_0.02_240/0.42)] backdrop-blur-xl lg:hidden",
+              "mobile-bottom-nav fixed inset-x-0 bottom-0 z-40 grid h-[4.275rem] grid-cols-5 border-t border-white/10 bg-sidebar/80 px-0.5 pb-[calc(env(safe-area-inset-bottom)_+_2px)] text-sidebar-foreground shadow-[0_-10px_28px_oklch(0.04_0.02_240/0.42)] backdrop-blur-xl lg:hidden",
               // Keep the tab bar anchored to the viewport on every route.
               // The shell's bottom padding already reserves its height and the
               // safe-area inset; lifting Life+ separately left a floating gap.
