@@ -1155,6 +1155,7 @@
 /* Independent Google Dark theme. The classic Evoluir+ palette above remains
    untouched; this layer activates only when the user selects Google Dark. */
 html[data-app-theme="google-dark"] .dashboard-shell {
+  color-scheme: dark;
   --background: #202124;
   --foreground: #e3e3e3;
   --card: #292a2f;
@@ -1199,12 +1200,17 @@ html[data-app-theme="google-dark"] .dashboard-shell {
   color: var(--foreground);
 }
 
+html[data-app-theme="google-dark"] {
+  color-scheme: dark;
+}
+
 html[data-app-theme="google-dark"] body {
   background-color: #202124;
   color: #e3e3e3;
 }
 
-html[data-app-theme="google-dark"] .dashboard-shell :is(.card-soft, .dashboard-panel, .dashboard-tile) {
+html[data-app-theme="google-dark"] .dashboard-shell
+  :is(.card-soft, .dashboard-panel, .dashboard-tile) {
   border-color: transparent;
   box-shadow: var(--shadow-soft);
 }
