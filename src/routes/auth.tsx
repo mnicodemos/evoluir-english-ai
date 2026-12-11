@@ -174,7 +174,9 @@ function AuthPage() {
   }
 
   return (
-    <div className={`dashboard-shell brand-dashboard-theme public-entry-theme flex min-h-dvh flex-col bg-background text-foreground ${isGoogleDark ? "dark" : "public-soft-theme"}`}>
+    <div
+      className={`dashboard-shell brand-dashboard-theme public-entry-theme flex min-h-dvh flex-col bg-background text-foreground ${isGoogleDark ? "dark" : "public-soft-theme"}`}
+    >
       <div className="relative grid flex-1 lg:grid-cols-2">
         {/* Melts into the footer's darker base instead of meeting it on a line. */}
         <div
