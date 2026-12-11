@@ -185,13 +185,10 @@ export function LessonQuiz({
     setCurrent(0);
   }
 
-  function choose(questionId: string, option: string, index: number) {
+  function choose(questionId: string, option: string) {
     const next = { ...answers, [questionId]: option };
     setAnswers(next);
-    // Answering moves to the next open question, like the daily reading.
-    const open = ordered.findIndex((q, i) => i > index && !next[q.id]);
-    const anyOpen = open >= 0 ? open : ordered.findIndex((q) => !next[q.id]);
-    if (anyOpen >= 0) window.setTimeout(() => setCurrent(anyOpen), 250);
+    // Navigation is explicit (Next / numbered tabs), with no delayed second advance.
   }
 
   // What to review, by skill (owner request, 2026-10-30: the result gave a
@@ -207,7 +204,8 @@ export function LessonQuiz({
   const weak = summary.filter((row) => row.weak);
   const answeredCount = ordered.filter((q) => answers[q.id]).length;
   const index = Math.min(current, ordered.length - 1);
-  const q = ordered[index]!;
+  const q = ordered[index];
+  if (!q) return null;
   const chosen = answers[q.id];
   const detail = submittedResult?.details.find((item) => item.question_id === q.id);
   const isCorrect = detail?.is_correct === true;
@@ -328,7 +326,7 @@ export function LessonQuiz({
                 type="button"
                 translate="no"
                 disabled={submitted}
-                onClick={() => choose(q.id, opt, index)}
+                onClick={() => choose(q.id, opt)}
                 className={`min-h-11 rounded-lg border px-4 py-3 text-left text-sm font-medium transition-colors ${style} ${textColor}`}
               >
                 {opt}

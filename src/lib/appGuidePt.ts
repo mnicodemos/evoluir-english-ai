@@ -1,5 +1,7 @@
 // Portuguese of the app guide (src/lib/appGuide.ts), merged into uiPt.
 export const appGuidePt: Record<string, string> = {
+  "After choosing a quiz answer, use Next or a numbered tab. Listen cards unlock their ratings after you listen to the answer.":
+    "Depois de escolher uma resposta no quiz, use Próxima ou uma aba numerada. Os cartões de escuta liberam a avaliação depois que você ouve a resposta.",
   "Your Dashboard": "Seu Dashboard",
   "Your starting point every day: EVO shows today's priority and how your day is going.":
     "Seu ponto de partida todo dia: a EVO mostra a prioridade de hoje e como está o seu dia.",

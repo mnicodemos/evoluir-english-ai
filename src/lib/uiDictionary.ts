@@ -4,6 +4,13 @@ import { appGuidePt } from "./appGuidePt";
 import { referralPt } from "./referral/referralPt";
 
 const baseUiPt: Record<string, string> = {
+  "At least 6 characters, including letters and numbers.": "Pelo menos 6 caracteres, incluindo letras e números.",
+  "Use at least 6 characters, including letters and numbers.": "Use pelo menos 6 caracteres, incluindo letras e números.",
+  "Listen to the answer first to unlock Again, Hard and Easy.": "Ouça a resposta primeiro para liberar De novo, Difícil e Fácil.",
+  "The AI returned an invalid vocabulary list. Please try again.": "Não foi possível preparar as palavras agora. Tente novamente.",
+  "The AI could not pick today's words. Please try again in a moment.": "Não foi possível preparar as palavras de hoje. Tente novamente em instantes.",
+  "The lesson audio could not be prepared right now. Open the Summary tab and continue the lesson.": "Não foi possível preparar o áudio agora. Abra a aba Resumo e continue a lição.",
+  "30 questions. Score 70% or more to complete C2, the highest CEFR level.": "30 questões. Acerte 70% ou mais para concluir o C2, o nível mais alto do CEFR.",
   "Help center": "Central de Ajuda",
   "Help & Support": "Ajuda e suporte",
   "Planned day": "Dia planejado",
@@ -73,10 +80,10 @@ const baseUiPt: Record<string, string> = {
   // Authentication
   "Como você quer ser chamado": "What should we call you?",
   "seu@email.com": "you@example.com",
-  "Ao criar uma conta, você concorda com os": "By creating an account, you agree to the",
-  "Termos de Uso": "Terms of Use",
-  "e a": "and the",
-  "Política de Privacidade": "Privacy Policy",
+  "By creating an account, you agree to the": "Ao criar uma conta, você concorda com os",
+  "Terms of Use": "Termos de Uso",
+  "and the": "e a",
+  "Privacy Policy": "Política de Privacidade",
 
   "Start Focus for your study?": "Quer iniciar o Focus para estudar?",
   "EVO invites you to focus": "A EVO convida você a entrar em foco.",

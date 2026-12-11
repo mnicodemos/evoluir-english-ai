@@ -9,6 +9,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { callGateway } from "./ai-gateway.server";
 import { getCurriculum } from "./curriculum";
 import { studyToday } from "./today";
+import { vocabularySourcePrompt } from "./vocabularyPrompt";
 import {
   lessonBatchKey,
   ownedWordSet,
@@ -196,10 +197,8 @@ async function buildDailyWords(
   // When the literal lesson words are exhausted (the model keeps returning words the
   // student already owns), the retry widens the source to the lessons' topics and
   // situations at the same level, so a completed lesson always unlocks new words.
-  async function askAi(exclude: Set<string>, widen = false) {
-    const source = widen
-      ? `Pick exactly 20 useful English words or short expressions for the topics and situations of the lessons listed by the user, at the student's level. Prefer less obvious, level-appropriate vocabulary: collocations, phrasal verbs and expressions are welcome. `
-      : `Pick exactly ${askCount} useful English words or short expressions that come from the lessons listed by the user. `;
+  async function askAi(exclude: Set<string>) {
+    const source = vocabularySourcePrompt(askCount, lessonList.length > 0);
     const raw = await callGateway(
       [
         {

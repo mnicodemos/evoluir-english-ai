@@ -26,6 +26,7 @@ import {
 import { useProfile } from "@/hooks/useProfile";
 import { findLevel } from "@/lib/level";
 import { searchLessons } from "@/lib/lessonSearch";
+import { finalTestDescription } from "@/lib/lessonPresentation";
 import { useUiLang } from "@/lib/uiLang";
 import { uiPt } from "@/lib/uiDictionary";
 
@@ -490,7 +491,7 @@ export function CurriculumPath({ reviewLevel }: { reviewLevel?: string | null } 
                   <span>Final Test</span>
                 </h3>
                 <p className="text-xs text-muted-foreground">
-                  <span>30 questions. Score 70% or more to move up to the next level.</span>
+                  <span>{t(finalTestDescription(path.level))}</span>
                 </p>
               </div>
               {path.finalTest.passed && (

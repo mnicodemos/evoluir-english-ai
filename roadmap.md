@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Corrigir os achados confirmados do teste A1–C2: vocabulário sem lições, senha, explicação dos cartões de escuta, avanço do quiz, janela do perfil, etiquetas e textos do C2/áudio; 52 testes aprovados; 10 palavras geradas/salvas, quiz 100%, Dashboard e checklist conferidos com conta temporária, perfil sem overflow em 1024×768 e 390×844.
+- [ ] Reproduzir a queda de sessão B2 e avaliar os pontos pedagógicos não confirmados — aguardando reprodução isolada com a conta afetada; nenhuma mudança especulativa em sessões, temas ou conteúdo existente.
+
 - [x] Criar a versão com luz azul da foto atual da EVO e alterná-la automaticamente no Dashboard conforme Dark/Soft, em mobile e desktop; troca real Dark → Soft → Dark verificada com dimensões preservadas e 8 testes aprovados.
 
 - [x] Restaurar Dark original (classic) e isolar Soft (google-dark): alternância autenticada Dark → Soft → Dark e recarregamento aprovados; login/home/toasts 926 e 390 px, dimensões do login idênticas; pop-ups verificados; 9 testes passaram.

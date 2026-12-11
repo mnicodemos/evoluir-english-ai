@@ -55,6 +55,8 @@ import { dailyWords } from "@/lib/vocabularyPlan.functions";
 import { vocabularySingleFlight } from "@/lib/vocabularySingleFlight";
 import { removeStorage, writeStorage } from "@/lib/safeStorage";
 import { announceStudyInteraction } from "@/lib/focusStudyOffer";
+import { lessonSkillLabel } from "@/lib/lessonPresentation";
+import { refreshLearningCompletion } from "@/lib/learningCompletionCache";
 
 const LESSON_TABS = new Set(["summary", "audio", "flashcards", "quiz"]);
 
@@ -245,6 +247,9 @@ function LessonPage() {
     queryClient.invalidateQueries({ queryKey: ["vocabulary"] });
     queryClient.invalidateQueries({ queryKey: ["lesson", lessonId] });
 
+    // Daily indicators and pedagogical cards use their own caches, not study-snapshot.
+    await refreshLearningCompletion(queryClient);
+
     showAppNotification({
       id: "learning-lesson-completed",
       title: t("Lesson completed"),
@@ -320,7 +325,7 @@ function LessonPage() {
         <header className="animate-rise">
           <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
             <span className="rounded-full bg-secondary px-2.5 py-1 capitalize text-foreground/70">
-              {lesson.category}
+              {t(lessonSkillLabel(lesson.skill, lesson.category))}
             </span>
             <span className="rounded-full bg-secondary px-2.5 py-1 capitalize text-foreground/70">
               {lesson.level}

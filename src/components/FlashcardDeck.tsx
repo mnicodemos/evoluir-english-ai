@@ -277,6 +277,12 @@ export function FlashcardDeck({
       </div>
 
       {flipped && (
+        <>
+        {isListenCard && !hasListened && (
+          <p className="text-center text-sm text-muted-foreground">
+            {t("Listen to the answer first to unlock Again, Hard and Easy.")}
+          </p>
+        )}
         <div className="grid grid-cols-3 gap-2">
           {(
             [
@@ -325,6 +331,7 @@ export function FlashcardDeck({
             </Button>
           ))}
         </div>
+        </>
       )}
     </div>
   );

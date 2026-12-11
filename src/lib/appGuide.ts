@@ -113,6 +113,7 @@ export const APP_GUIDE: GuideSection[] = [
       "After 21 of the 30 lessons, the Final Test opens; 70% moves you up a level.",
     ],
     more: [
+      "After choosing a quiz answer, use Next or a numbered tab. Listen cards unlock their ratings after you listen to the answer.",
       "Start here, on top of the path, has the presentation video of your level (Business English has its own).",
       "Extra videos (Premium), at the top of the path, go deeper into the lessons of each level. Shorts have their own page in the menu: quick vertical videos and Reels in a full-screen feed where you can like and comment.",
       "The search box above the units finds a lesson of your level by its name; locked lessons stay locked.",

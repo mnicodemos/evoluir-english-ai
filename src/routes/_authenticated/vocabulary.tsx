@@ -761,7 +761,7 @@ function VocabularyOnline() {
                     <div className="mt-5 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
                       <span>
                         {genError instanceof Error && genError.message
-                          ? genError.message
+                          ? t(genError.message)
                           : t("No new words available right now. Please try again later.")}
                       </span>
                       <Button variant="outline" size="sm" onClick={retryGeneration}>

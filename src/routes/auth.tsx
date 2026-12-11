@@ -10,6 +10,7 @@ import evoImage from "@/assets/evo-landing.webp";
 import { EvoAvatar } from "@/components/EvoAvatar";
 import { GOOGLE_SIGN_IN_ENABLED } from "@/lib/authProviders";
 import { authErrorMessage } from "@/lib/authErrors";
+import { validSignupPassword } from "@/lib/signupPassword";
 import { uiPt } from "@/lib/uiDictionary";
 import { useUiLang } from "@/lib/uiLang";
 import { useAppTheme } from "@/lib/appTheme";
@@ -54,6 +55,7 @@ function AuthPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [passwordError, setPasswordError] = useState(false);
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -76,6 +78,11 @@ function AuthPage() {
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!forgot && mode === "signup" && !validSignupPassword(password)) {
+      setPasswordError(true);
+      return;
+    }
+    setPasswordError(false);
     setLoading(true);
     try {
       if (forgot) {
@@ -112,6 +119,9 @@ function AuthPage() {
         navigate({ to: "/dashboard", replace: true });
       }
     } catch (err) {
+      if (mode === "signup" && !forgot && err && typeof err === "object" && "code" in err && err.code === "weak_password") {
+        setPasswordError(true);
+      }
       toast.error(authErrorMessage(err));
     } finally {
       setLoading(false);
@@ -380,12 +390,16 @@ function AuthPage() {
                           id="password"
                           type={showPassword ? "text" : "password"}
                           value={password}
-                          onChange={(e) => setPassword(e.target.value)}
+                          onChange={(e) => {
+                            setPassword(e.target.value);
+                            if (passwordError && validSignupPassword(e.target.value)) setPasswordError(false);
+                          }}
                           placeholder={t(mode === "signup" ? "Create a password" : "Your password")}
                           minLength={6}
                           required
                           autoComplete={mode === "signup" ? "new-password" : "current-password"}
-                          aria-describedby={mode === "signup" ? "password-hint" : undefined}
+                          aria-describedby={mode === "signup" ? (passwordError ? "password-hint password-error" : "password-hint") : undefined}
+                          aria-invalid={mode === "signup" && passwordError}
                           className="scroll-mt-20 pr-12"
                         />
                         <button
@@ -403,7 +417,12 @@ function AuthPage() {
                       </div>
                       {mode === "signup" && (
                         <p id="password-hint" className="text-xs text-muted-foreground">
-                          {t("At least 6 characters.")}
+                          {t("At least 6 characters, including letters and numbers.")}
+                        </p>
+                      )}
+                      {mode === "signup" && passwordError && (
+                        <p id="password-error" role="alert" className="text-xs text-destructive">
+                          {t("Use at least 6 characters, including letters and numbers.")}
                         </p>
                       )}
                     </div>
@@ -437,19 +456,19 @@ function AuthPage() {
                   )}
                   {mode === "signup" && !forgot ? (
                     <p className="text-center text-xs leading-relaxed text-muted-foreground">
-                      {t("Ao criar uma conta, você concorda com os")}{" "}
+                      {t("By creating an account, you agree to the")}{" "}
                       <Link
                         to="/terms"
                         className="font-medium text-foreground underline underline-offset-4"
                       >
-                        {t("Termos de Uso")}
+                        {t("Terms of Use")}
                       </Link>{" "}
-                      {t("e a")}{" "}
+                      {t("and the")}{" "}
                       <Link
                         to="/privacy"
                         className="font-medium text-foreground underline underline-offset-4"
                       >
-                        {t("Política de Privacidade")}
+                        {t("Privacy Policy")}
                       </Link>
                       .
                     </p>

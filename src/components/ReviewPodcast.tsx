@@ -293,7 +293,7 @@ export function LessonPodcast({
         <Headphones className="size-6 text-muted-foreground" aria-hidden="true" />
         <p className="text-sm text-muted-foreground">
           {t(
-            "The lesson audio could not be prepared right now. Read the summary below and continue the lesson.",
+            "The lesson audio could not be prepared right now. Open the Summary tab and continue the lesson.",
           )}
         </p>
         <div className="flex flex-wrap justify-center gap-2">

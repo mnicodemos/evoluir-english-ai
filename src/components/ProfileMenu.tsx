@@ -388,11 +388,10 @@ export function ProfileMenu({
         avatarPath = path;
       }
 
-      const fallbackName = user.email?.split("@")[0] ?? "";
       const { error } = await supabase
         .from("profiles")
         .update({
-          name: name.trim() || fallbackName,
+          ...(name.trim() ? { name: name.trim() } : {}),
           phone: phone.trim() || null,
           avatar_path: avatarPath,
         })
@@ -502,7 +501,7 @@ export function ProfileMenu({
           >
             {initials(name || profile?.name, profile?.email)}
           </ProfilePhoto>
-          <div className="min-w-0 space-y-2">
+          <div className="relative min-w-0 space-y-2">
             <Button asChild variant="outline" size="sm">
               <Label htmlFor="profile-photo" className="cursor-pointer">
                 <Camera className="size-4" />
@@ -513,7 +512,7 @@ export function ProfileMenu({
               id="profile-photo"
               type="file"
               accept="image/*"
-              className="sr-only"
+              className="hidden"
               onChange={handleAvatarChange}
             />
             {avatarFile && (
@@ -769,6 +768,8 @@ export function ProfileMenu({
       <Popover open={open} onOpenChange={setOpen}>
         {profileCard(<PopoverTrigger asChild>{triggerButton}</PopoverTrigger>)}
         <PopoverContent
+          collisionPadding={16}
+          sticky="always"
           side="top"
           align="start"
           sideOffset={8}
@@ -777,7 +778,7 @@ export function ProfileMenu({
           onClick={resetCloseTimer}
           // The gear toggles the popover itself; its click is not "outside".
           className={cn(
-            "dashboard-shell dark max-h-[calc(100dvh-2rem)] w-[min(21rem,calc(100vw-2rem))] space-y-4 overflow-y-auto p-5",
+            "dashboard-shell dark max-h-[min(calc(100dvh-2rem),var(--radix-popover-content-available-height))] w-[min(21rem,calc(100vw-2rem))] space-y-4 overflow-x-hidden overflow-y-auto p-5",
             graphitePanelClass,
           )}
         >

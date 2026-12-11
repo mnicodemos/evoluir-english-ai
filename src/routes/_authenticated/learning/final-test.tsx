@@ -13,7 +13,8 @@ import { useLearningPath, useOpenFinalTest } from "@/hooks/useCurriculum";
 import { completeLesson, useLesson } from "@/hooks/useLearning";
 import { useProfile } from "@/hooks/useProfile";
 import { useLogTimeOnExit, useTimeSpent } from "@/hooks/useTimeSpent";
-import { FINAL_TEST_PASS, FINAL_TEST_QUESTIONS, nextLevel } from "@/lib/level";
+import { FINAL_TEST_PASS, nextLevel } from "@/lib/level";
+import { finalTestDescription } from "@/lib/lessonPresentation";
 import { useUiLang } from "@/lib/uiLang";
 import { uiPt } from "@/lib/uiDictionary";
 import { persistQuizLegacy } from "@/lib/legacyActivity.functions";
@@ -146,8 +147,7 @@ function FinalTestPage() {
             <span>Final Test</span>
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-            <span>{FINAL_TEST_QUESTIONS}</span> <span>questions.</span> <span>Score</span>{" "}
-            <span>{FINAL_TEST_PASS}%</span> <span>or more to move up to the next level.</span>
+            {t(finalTestDescription(path.level))}
           </p>
         </header>
 
