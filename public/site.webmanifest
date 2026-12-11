@@ -33,6 +33,6 @@
     }
   ],
   "display": "standalone",
-  "background_color": "#f7f5ff",
-  "theme_color": "#f7f5ff"
+  "background_color": "#e8def8",
+  "theme_color": "#e8def8"
 }
