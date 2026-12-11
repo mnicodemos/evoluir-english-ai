@@ -137,7 +137,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         media: "(prefers-color-scheme: dark)",
       },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png?v=13" },
-      { rel: "manifest", href: "/site.webmanifest?v=14" },
+      { rel: "manifest", href: "/site.webmanifest?v=15" },
     ],
   }),
   shellComponent: RootShell,
