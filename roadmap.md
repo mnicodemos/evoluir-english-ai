@@ -1,11 +1,13 @@
 # Roadmap
 
+- [x] Restaurar Dark original (classic) e isolar Soft (google-dark): alternância autenticada Dark → Soft → Dark e recarregamento aprovados; login/home/toasts 926 e 390 px, dimensões do login idênticas; pop-ups verificados; 9 testes passaram.
+
 - [x] Estender o Soft à abertura, login e superfícies flutuantes; abertura/login e avisos verificados em 926/390 px, dimensões do login idênticas entre temas, pop-up de notificações e diálogo autenticado em grafite, 6 testes passaram e build OK; Dark preservado.
 
 - [x] Ajustar o Soft com referência nos apps Google em modo escuro: grafite neutro, superfícies cinza e azul discreto; cadastro verificado em 926/390 px com dimensões idênticas e Tema Dark preservado.
 
 - [x] Harmonizar apenas o Tema Soft com superfícies tonais e estados Material-inspired; cadastro 1440/926/390 px e onboarding autenticado mantêm dimensões, 6 testes de notificações passaram. Dashboard completo não verificado: conta temporária redireciona ao onboarding.
-- [x] Preservar integralmente o Tema Dark, incluindo a cor do título no celular; alterações novas limitadas a classic e public-soft-theme.
+- [x] Preservar integralmente o Tema Dark, incluindo a cor do título no celular; correção posterior: alterações Soft limitadas a google-dark e public-soft-theme.
 
 - [x] Corrigir o carregamento de Adventures: abertura autenticada, navegação interna e recarregamento mobile verificados; progresso preservado e testes de checkpoint aprovados.
 

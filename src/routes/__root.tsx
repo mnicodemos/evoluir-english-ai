@@ -166,7 +166,7 @@ function RootShell({ children }: { children: ReactNode }) {
                   document.documentElement.classList.add('dark');
                 }
                 var themeColor = document.querySelector('meta[name="theme-color"]');
-                if (themeColor) themeColor.setAttribute('content', '#202124');
+                if (themeColor) themeColor.setAttribute('content', theme === 'google-dark' ? '#202124' : '#02060a');
               })();
             `,
           }}

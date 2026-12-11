@@ -249,7 +249,7 @@ function CommercialLanding() {
   useEffect(() => bumpLandingStat("visit"), []);
   return (
     <div
-      className={`dashboard-shell brand-dashboard-theme public-entry-theme min-h-screen overflow-x-clip bg-background text-foreground ${isGoogleDark ? "dark" : "dark public-soft-theme"}`}
+      className={`dashboard-shell brand-dashboard-theme public-entry-theme min-h-screen overflow-x-clip bg-background text-foreground ${isGoogleDark ? "dark public-soft-theme" : "dark"}`}
     >
       <LaunchCampaignPopup />
       <header className="sticky top-0 z-50 border-b border-border/70 bg-background/90 backdrop-blur-xl">

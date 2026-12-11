@@ -9,6 +9,10 @@ type AppThemeContextValue = {
   setTheme: (theme: AppTheme) => void;
 };
 
+export function appThemeColor(theme: AppTheme) {
+  return theme === "google-dark" ? "#202124" : "#02060a";
+}
+
 const STORAGE_KEY = "evoluir-app-theme";
 const AppThemeContext = createContext<AppThemeContextValue | null>(null);
 
@@ -21,9 +25,7 @@ export function AppThemeProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.dataset["appTheme"] = theme;
-    if (theme === "classic") {
-      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", "#202124");
-    }
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", appThemeColor(theme));
     writeStorage(STORAGE_KEY, theme);
   }, [theme]);
 
