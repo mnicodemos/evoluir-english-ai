@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Harmonizar apenas o Tema Soft com superfícies tonais e estados Material-inspired, preservando dimensões; verificar cadastro desktop/mobile e independência do Tema Dark.
+
 - [x] Corrigir o carregamento de Adventures: abertura autenticada, navegação interna e recarregamento mobile verificados; progresso preservado e testes de checkpoint aprovados.
 
 - [x] Otimizar Continue evoluindo: histórico por nível separado, cache compartilhado por aluno; 44 testes e validação autenticada do card e Meu progresso passaram (recarregamento com cache: 2,64 s no ambiente local).

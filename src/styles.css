@@ -1264,6 +1264,115 @@ html[data-app-theme="google-dark"] .video-call-stage {
 }
 
 
+/* Soft uses Material-inspired tonal roles, not a Google certification.
+   Presentation only: never change layout, font metrics, spacing or dimensions.
+   Explicit theme scoping keeps Google Dark and its surfaces independent. */
+html[data-app-theme="classic"] .dashboard-shell {
+  --surface: #101918;
+  --surface-container-low: #17211f;
+  --surface-container: #1c2825;
+  --surface-container-high: #25322e;
+  --surface-container-highest: #303e39;
+  --on-surface: #e1ebe5;
+  --on-surface-variant: #bac9c1;
+  --outline-variant: #3e4d46;
+  --primary-container: #254e43;
+  --on-primary-container: #bceedd;
+  --inverse-surface: #dce6df;
+  --inverse-on-surface: #20332c;
+  --state-hover: 8%;
+  --state-pressed: 12%;
+  --background: var(--surface);
+  --foreground: var(--on-surface);
+  --card: var(--surface-container-low);
+  --card-foreground: var(--on-surface);
+  --popover: var(--surface-container-high);
+  --popover-foreground: var(--on-surface);
+  --primary: #87d6bd;
+  --primary-foreground: #00382a;
+  --dashboard-cyan: var(--primary);
+  --brand-green: var(--primary);
+  --success: var(--primary);
+  --success-foreground: var(--primary-foreground);
+  --secondary: var(--surface-container);
+  --secondary-foreground: var(--on-surface);
+  --muted: var(--surface-container);
+  --muted-foreground: var(--on-surface-variant);
+  --accent: var(--primary-container);
+  --accent-foreground: var(--on-primary-container);
+  --border: color-mix(in srgb, var(--outline-variant) 55%, transparent);
+  --input: var(--outline-variant);
+  --ring: var(--primary);
+  --sidebar: var(--surface);
+  --sidebar-foreground: var(--on-surface);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--primary-container);
+  --sidebar-accent-foreground: var(--on-primary-container);
+  --sidebar-ring: var(--primary);
+  --gradient-growth: linear-gradient(var(--primary), var(--primary));
+  --shadow-soft: 0 1px 3px rgb(0 0 0 / 12%);
+  --shadow-lift: 0 3px 12px rgb(0 0 0 / 18%);
+  --shadow-floating: 0 6px 20px rgb(0 0 0 / 24%);
+  color-scheme: dark;
+}
+
+html[data-app-theme="classic"] body {
+  background-color: #101918;
+}
+
+html[data-app-theme="classic"] .dashboard-shell .dashboard-tile {
+  background-color: var(--surface-container);
+}
+
+html[data-app-theme="classic"] .dashboard-shell .graphite-panel,
+html[data-app-theme="classic"] .graphite-panel.dashboard-shell.dark {
+  background-color: var(--surface-container-high) !important;
+  box-shadow: var(--shadow-floating) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html[data-app-theme="classic"] .dashboard-shell [data-sonner-toast] {
+  background-color: var(--surface-container-high) !important;
+  color: var(--on-surface) !important;
+  border-color: var(--outline-variant) !important;
+  box-shadow: var(--shadow-floating) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  --toast-text: var(--on-surface);
+  --toast-muted: var(--on-surface-variant);
+  --toast-tile: var(--surface-container-highest);
+  --toast-tile-border: var(--outline-variant);
+  --toast-hover: var(--surface-container-highest);
+}
+
+html[data-app-theme="classic"] .dashboard-shell [data-sonner-toast] [data-description] {
+  color: var(--on-surface-variant) !important;
+}
+
+html[data-app-theme="classic"] .dashboard-shell .mobile-bottom-nav {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* State layers affect paint only, including tablets with a secondary mouse.
+   Exclude stretched links: their cover must never become transformed. */
+@media (any-hover: hover) {
+  html[data-app-theme="classic"] .dashboard-shell :is(button, [role="tab"]):not(:disabled):hover {
+    background-image: linear-gradient(
+      color-mix(in srgb, currentColor var(--state-hover), transparent),
+      color-mix(in srgb, currentColor var(--state-hover), transparent)
+    );
+  }
+}
+html[data-app-theme="classic"] .dashboard-shell :is(button, [role="tab"]):not(:disabled):active {
+  background-image: linear-gradient(
+    color-mix(in srgb, currentColor var(--state-pressed), transparent),
+    color-mix(in srgb, currentColor var(--state-pressed), transparent)
+  );
+}
+
 /* Soft theme: blend the mobile bottom navigation into the page surface. */
 html:not([data-app-theme="google-dark"]) .dashboard-shell .mobile-bottom-nav {
   background-color: var(--background) !important;
@@ -1288,6 +1397,8 @@ html:not([data-app-theme="google-dark"]) .public-entry-theme.public-soft-theme [
   border-radius: 1.75rem;
   background: var(--card);
   box-shadow: var(--shadow-soft);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 html:not([data-app-theme="google-dark"]) .public-entry-theme.public-soft-theme :is(button, a[class*="bg-primary"]) {
   border-radius: 9999px;
@@ -1299,10 +1410,9 @@ html:not([data-app-theme="google-dark"]) .public-entry-theme.public-soft-theme :
   color: var(--foreground);
 }
 html:not([data-app-theme="google-dark"]) .public-entry-theme.public-soft-theme .text-gradient-growth {
-  background: linear-gradient(110deg, var(--primary), var(--accent), var(--success));
-  background-clip: text;
-  -webkit-background-clip: text;
-  color: transparent;
+  background: none;
+  color: var(--primary);
+  -webkit-text-fill-color: currentColor;
 }
 html:not([data-app-theme="google-dark"]) .public-entry-theme.public-soft-theme .surface-hero {
   background: radial-gradient(ellipse at 70% 30%, color-mix(in srgb, var(--primary) 18%, transparent) 0%, color-mix(in srgb, var(--accent) 12%, transparent) 45%, transparent 75%);
@@ -1320,7 +1430,7 @@ html:not([data-app-theme="google-dark"]) .public-entry-theme.public-soft-theme .
 @media (max-width: 639px) {
   .public-entry-theme .text-gradient-growth {
     background: none;
-    color: #00cdb3;
+    color: var(--primary);
     -webkit-text-fill-color: currentColor;
   }
 }
