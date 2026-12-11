@@ -1430,7 +1430,10 @@ html:not([data-app-theme="google-dark"]) .public-entry-theme.public-soft-theme .
 @media (max-width: 639px) {
   .public-entry-theme .text-gradient-growth {
     background: none;
-    color: var(--primary);
+    color: #00cdb3;
     -webkit-text-fill-color: currentColor;
+  }
+  html[data-app-theme="classic"] .public-entry-theme .text-gradient-growth {
+    color: var(--primary);
   }
 }

@@ -1,6 +1,7 @@
 # Roadmap
 
-- [ ] Harmonizar apenas o Tema Soft com superfícies tonais e estados Material-inspired, preservando dimensões; verificar cadastro desktop/mobile e independência do Tema Dark.
+- [x] Harmonizar apenas o Tema Soft com superfícies tonais e estados Material-inspired; cadastro 1440/926/390 px e onboarding autenticado mantêm dimensões, 6 testes de notificações passaram. Dashboard completo não verificado: conta temporária redireciona ao onboarding.
+- [x] Preservar integralmente o Tema Dark, incluindo a cor do título no celular; alterações novas limitadas a classic e public-soft-theme.
 
 - [x] Corrigir o carregamento de Adventures: abertura autenticada, navegação interna e recarregamento mobile verificados; progresso preservado e testes de checkpoint aprovados.
 
