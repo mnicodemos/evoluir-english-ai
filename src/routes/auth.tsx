@@ -1,7 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { Logo } from "@/components/Logo";
-import { BrandName } from "@/components/BrandName";
 import { Footer } from "@/components/Footer";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -13,6 +12,7 @@ import { GOOGLE_SIGN_IN_ENABLED } from "@/lib/authProviders";
 import { authErrorMessage } from "@/lib/authErrors";
 import { uiPt } from "@/lib/uiDictionary";
 import { useUiLang } from "@/lib/uiLang";
+import { useAppTheme } from "@/lib/appTheme";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -28,10 +28,10 @@ export const Route = createFileRoute("/auth")({
   validateSearch: searchSchema,
   head: () => ({
     meta: [
-      { title: "Entrar - Evoluir+ English AI" },
-      { name: "description", content: "Entre ou crie sua conta na Evoluir+ English AI." },
-      { property: "og:title", content: "Entrar - Evoluir+ English AI" },
-      { property: "og:description", content: "Entre ou crie sua conta na Evoluir+ English AI." },
+      { title: "Entrar | English AI" },
+      { name: "description", content: "Entre ou crie sua conta na English AI." },
+      { property: "og:title", content: "Entrar | English AI" },
+      { property: "og:description", content: "Entre ou crie sua conta na English AI." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "robots", content: "noindex, nofollow" },
@@ -44,6 +44,8 @@ function AuthPage() {
   const search = Route.useSearch();
   const navigate = useNavigate();
   const { lang } = useUiLang();
+  const { theme } = useAppTheme();
+  const isGoogleDark = theme === "google-dark";
   const t = (label: string) => (lang === "pt" ? (uiPt[label] ?? label) : label);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [mode, setMode] = useState<"signin" | "signup">(
@@ -71,16 +73,6 @@ function AuthPage() {
       if (data.session) navigate({ to: "/dashboard", replace: true });
     });
   }, [navigate]);
-
-  // Login page is always dark, regardless of the user's theme preference.
-  useEffect(() => {
-    const root = document.documentElement;
-    const wasDark = root.classList.contains("dark");
-    root.classList.add("dark");
-    return () => {
-      if (!wasDark) root.classList.remove("dark");
-    };
-  }, []);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -182,7 +174,7 @@ function AuthPage() {
   }
 
   return (
-    <div className="dashboard-shell brand-dashboard-theme dark flex min-h-dvh flex-col bg-background text-foreground">
+    <div className={`dashboard-shell brand-dashboard-theme public-entry-theme flex min-h-dvh flex-col bg-background text-foreground ${isGoogleDark ? "dark" : "public-soft-theme"}`}>
       <div className="relative grid flex-1 lg:grid-cols-2">
         {/* Melts into the footer's darker base instead of meeting it on a line. */}
         <div
@@ -205,7 +197,7 @@ function AuthPage() {
           </div>
           <Link to="/" className="relative flex items-center gap-2.5">
             <Logo className="size-10" />
-            <BrandName />
+            <span className="font-display font-semibold">English AI</span>
           </Link>
           <div className="relative mt-10 max-w-lg">
             <h2 className="text-3xl font-bold leading-tight text-foreground xl:text-4xl">
