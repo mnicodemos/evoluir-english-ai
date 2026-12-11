@@ -901,7 +901,7 @@ function Dashboard() {
                     {/* One glass capsule holds the streak, Weather talk and the bell,
                       like the desktop one (user request); the bell closes it in
                       its own grey circle. */}
-                    <div className="flex h-10 items-center gap-0 rounded-full border border-white/10 bg-white/[0.04] p-1 backdrop-blur-xl">
+                    <div className="flex h-10 items-center gap-0 rounded-full bg-transparent p-1">
                       <span className="shrink-0">
                         <JewelsPopover
                           translate={t}
