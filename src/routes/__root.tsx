@@ -102,14 +102,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       // Fallback title: the signed-in area renders in the browser only
       // (ssr: false), so its HTML would otherwise arrive without any title.
-      { title: "Evoluir+ English AI" },
+      { title: "English AI" },
       {
         name: "viewport",
         content:
           "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover",
       },
       { property: "og:type", content: "website" },
-      { property: "og:site_name", content: "Evoluir+ English AI" },
+      { property: "og:site_name", content: "English AI" },
       // The app's own dark background, so the phone's status bar blends in.
       { name: "theme-color", content: "#02060a" },
     ],
@@ -157,9 +157,17 @@ function RootShell({ children }: { children: ReactNode }) {
             __html: `
               (function () {
                 var path = window.location.pathname;
-                if (path === '/' || path === '/auth' || path.startsWith('/auth/')) {
-                  document.documentElement.classList.add('dark');
+                var isPublicEntry = path === '/' || path === '/auth' || path.startsWith('/auth/');
+                var storedTheme = null;
+                try { storedTheme = window.localStorage.getItem('evoluir-app-theme'); } catch (_) {}
+                var theme = storedTheme === 'google-dark' ? 'google-dark' : 'classic';
+                document.documentElement.dataset.appTheme = theme;
+                if (isPublicEntry) {
+                  document.documentElement.classList.toggle('dark', theme === 'google-dark');
                 }
+                var themeColor = document.querySelector('meta[name="theme-color"]');
+                if (themeColor && theme === 'classic') themeColor.setAttribute('content', '#f7f5ff');
+                else if (themeColor) themeColor.setAttribute('content', '#202124');
               })();
             `,
           }}
