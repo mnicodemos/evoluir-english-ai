@@ -1268,18 +1268,18 @@ html[data-app-theme="google-dark"] .video-call-stage {
    Presentation only: never change layout, font metrics, spacing or dimensions.
    Explicit theme scoping keeps Google Dark and its surfaces independent. */
 html[data-app-theme="classic"] .dashboard-shell {
-  --surface: #101918;
-  --surface-container-low: #17211f;
-  --surface-container: #1c2825;
-  --surface-container-high: #25322e;
-  --surface-container-highest: #303e39;
-  --on-surface: #e1ebe5;
-  --on-surface-variant: #bac9c1;
-  --outline-variant: #3e4d46;
-  --primary-container: #254e43;
-  --on-primary-container: #bceedd;
-  --inverse-surface: #dce6df;
-  --inverse-on-surface: #20332c;
+  --surface: #202124;
+  --surface-container-low: #26272b;
+  --surface-container: #2b2c31;
+  --surface-container-high: #303136;
+  --surface-container-highest: #393a40;
+  --on-surface: #e3e3e3;
+  --on-surface-variant: #c4c7c5;
+  --outline-variant: #444746;
+  --primary-container: #303e55;
+  --on-primary-container: #d3e3fd;
+  --inverse-surface: #e3e3e3;
+  --inverse-on-surface: #202124;
   --state-hover: 8%;
   --state-pressed: 12%;
   --background: var(--surface);
@@ -1288,8 +1288,8 @@ html[data-app-theme="classic"] .dashboard-shell {
   --card-foreground: var(--on-surface);
   --popover: var(--surface-container-high);
   --popover-foreground: var(--on-surface);
-  --primary: #87d6bd;
-  --primary-foreground: #00382a;
+  --primary: #a8c7fa;
+  --primary-foreground: #202124;
   --dashboard-cyan: var(--primary);
   --brand-green: var(--primary);
   --success: var(--primary);
@@ -1318,7 +1318,7 @@ html[data-app-theme="classic"] .dashboard-shell {
 }
 
 html[data-app-theme="classic"] body {
-  background-color: #101918;
+  background-color: #202124;
 }
 
 html[data-app-theme="classic"] .dashboard-shell .dashboard-tile {

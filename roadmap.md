@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Ajustar o Soft com referência nos apps Google em modo escuro: grafite neutro, superfícies cinza e azul discreto; cadastro verificado em 926/390 px com dimensões idênticas e Tema Dark preservado.
+
 - [x] Harmonizar apenas o Tema Soft com superfícies tonais e estados Material-inspired; cadastro 1440/926/390 px e onboarding autenticado mantêm dimensões, 6 testes de notificações passaram. Dashboard completo não verificado: conta temporária redireciona ao onboarding.
 - [x] Preservar integralmente o Tema Dark, incluindo a cor do título no celular; alterações novas limitadas a classic e public-soft-theme.
 
