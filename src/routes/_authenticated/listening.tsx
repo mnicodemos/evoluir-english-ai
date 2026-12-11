@@ -199,6 +199,9 @@ function ListeningPage() {
   const [playing, setPlaying] = useState(false);
   // Repeating is only possible after the sentence was heard (user request).
   const [heard, setHeard] = useState(false);
+  // The audio failed: the message stays on screen with a retry and the sentence
+  // to read, so the exercise never stops (owner report, 2026-12-11).
+  const [audioError, setAudioError] = useState<{ message: string; slow: boolean } | null>(null);
   // "REVEAL" shows up for 5 seconds after the audio ends, in case the student didn't catch the sentence.
   const [canReveal, setCanReveal] = useState(false);
   const [revealed, setRevealed] = useState(false);
@@ -393,6 +396,7 @@ function ListeningPage() {
   async function play(slow = false) {
     announceStudyInteraction(document.querySelector("main"), "listening");
     setPlaying(true);
+    setAudioError(null);
     try {
       // Lower levels practise word by word; from B1 the sentence stays whole,
       // just slower, so rhythm and intonation are preserved.
@@ -409,7 +413,10 @@ function ListeningPage() {
         });
       }
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Audio is unavailable right now.");
+      setAudioError({
+        message: error instanceof Error ? error.message : "Audio is unavailable right now.",
+        slow,
+      });
     } finally {
       setPlaying(false);
       setHeard(true);
@@ -429,6 +436,7 @@ function ListeningPage() {
   useEffect(() => {
     setShadowResult(null);
     setHeard(false);
+    setAudioError(null);
   }, [index, sentence]);
 
   async function persistSentenceCheckpoint(
@@ -778,6 +786,35 @@ function ListeningPage() {
                     </p>
                   )}
                 </div>
+
+                {audioError && checked === null ? (
+                  <div
+                    className="rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-center text-sm"
+                    role="alert"
+                  >
+                    <p className="text-destructive">
+                      <span>The audio could not be played.</span> <span>{audioError.message}</span>
+                    </p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      Try again, or read the sentence and repeat it out loud.
+                    </p>
+                    <div className="mt-2 flex flex-wrap justify-center gap-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={playing}
+                        onClick={() => void play(audioError.slow)}
+                      >
+                        <RotateCcw className="mr-2 size-4" /> Try the audio again
+                      </Button>
+                      {!revealed && (
+                        <Button size="sm" onClick={() => setRevealed(true)}>
+                          Show the sentence
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                ) : null}
 
                 {/* One slot per word: the length of the sentence before listening,
                     the words heard after a check, the full text when revealed. */}

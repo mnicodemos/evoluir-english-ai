@@ -11,6 +11,12 @@ import {
   releaseAbandonedAiUsage,
   reserveAiUsageWithWait,
 } from "@/lib/ai-usage.server";
+import {
+  base64PcmSeconds,
+  maxSpeechSeconds,
+  speechPlausibility,
+  ttsPrompt,
+} from "@/lib/speechPlausibility";
 import { readTtsCache, writeTtsCache } from "@/lib/tts-cache.server";
 import { ttsCacheKey } from "@/lib/ttsCacheKey";
 
@@ -27,7 +33,13 @@ const GEMINI_TTS_MODEL = "gemini-2.5-flash-preview-tts";
 
 const GEMINI_VOICES = { evo: "Kore", host: "Puck" } as const;
 
-const TTS_PROMPT_PREFIX = "Say clearly and naturally in English for a Brazilian learner:";
+/**
+ * Part of the shared cache's key only. The request itself is ttsPrompt (the
+ * text framed as a transcript to read, 2026-12-11); the key keeps this older
+ * wording so the audio already cached for everyone stays valid. A cached audio
+ * that is not a believable reading of its text is ignored and replaced.
+ */
+const TTS_CACHE_PROMPT_KEY = "Say clearly and naturally in English for a Brazilian learner:";
 
 export const Route = createFileRoute("/api/speech")({
   server: {
@@ -64,7 +76,7 @@ export const Route = createFileRoute("/api/speech")({
           return Response.json({ message: "Audio is not configured yet." }, { status: 500 });
         }
 
-        const prompt = `${TTS_PROMPT_PREFIX} ${parsed.data.text}`;
+        const prompt = ttsPrompt(parsed.data.text);
         const voiceName = GEMINI_VOICES[parsed.data.voice];
         // Shared cache only for audio the client already marks as reusable.
         const cacheKey = parsed.data.cacheable
@@ -72,7 +84,7 @@ export const Route = createFileRoute("/api/speech")({
               text: parsed.data.text,
               voice: voiceName,
               model: GEMINI_TTS_MODEL,
-              prompt: TTS_PROMPT_PREFIX,
+              prompt: TTS_CACHE_PROMPT_KEY,
             })
           : null;
         // Speed (user request: EVO starts speaking sooner): the limit reads start
@@ -87,7 +99,11 @@ export const Route = createFileRoute("/api/speech")({
         if (cacheKey) {
           const startedAt = Date.now();
           const cached = await readTtsCache(cacheKey);
-          if (cached) {
+          // An improvised answer cached before the transcript framing is not served.
+          if (
+            cached &&
+            speechPlausibility(parsed.data.text, base64PcmSeconds(cached)) === "ok"
+          ) {
             // Cache HIT: no provider call and no AI usage reservation.
             console.log(`[tts-cache] hit ${cacheKey.slice(0, 12)} ${Date.now() - startedAt}ms`);
             const encoder = new TextEncoder();
@@ -161,6 +177,9 @@ export const Route = createFileRoute("/api/speech")({
           return Response.json(
             {
               message: error instanceof Error ? error.message : "Audio is temporarily unavailable.",
+              // "concurrent_limit" and "rate_limit" pass in a few seconds; the
+              // browser asks again instead of pausing every voice request.
+              ...(error instanceof AiUsageError ? { code: error.code } : {}),
             },
             { status: error instanceof AiUsageError ? error.status : 503, headers },
           );
@@ -217,6 +236,10 @@ export const Route = createFileRoute("/api/speech")({
         // Gemini sends the token counts with the stream (the last event carries
         // the totals); they price the call (user request: measure TTS cost).
         let usage: GeminiUsageMetadata | undefined;
+        // Seconds of audio sent so far, against what a reading of this text can last.
+        let audioSeconds = 0;
+        const maxSeconds = maxSpeechSeconds(parsed.data.text);
+        let refused = false;
         let settled = false;
         // Closing the usage record exactly once keeps the "one request at a
         // time" guard from staying locked when the listener stops the audio.
@@ -236,6 +259,7 @@ export const Route = createFileRoute("/api/speech")({
           cancel?: () => Promise<void>;
         } = {
           transform(chunk, controller) {
+            if (refused) return;
             pending += decoder.decode(chunk, { stream: true });
             const events = pending.split(/\r?\n\r?\n/);
             pending = events.pop() ?? "";
@@ -257,6 +281,25 @@ export const Route = createFileRoute("/api/speech")({
                       // Time to the first sound: what the listener actually waits for.
                       if (!sentAudio) firstAudioAt = Date.now();
                       sentAudio = true;
+                      audioSeconds += base64PcmSeconds([audio]);
+                      if (audioSeconds > maxSeconds) {
+                        // The model is improvising instead of reading: stop it,
+                        // keep nothing and let the browser ask again.
+                        refused = true;
+                        upstreamController.abort();
+                        console.error("[speech] tts audio longer than its text allows; discarded");
+                        controller.enqueue(
+                          encoder.encode(
+                            `data: ${JSON.stringify({
+                              type: "speech.audio.error",
+                              message: "The voice did not read this line correctly.",
+                            })}\n\n`,
+                          ),
+                        );
+                        void settle(false, "runaway_audio", "Audio longer than its text allows");
+                        controller.terminate();
+                        return;
+                      }
                       audioChunks.push(audio);
                       controller.enqueue(
                         encoder.encode(
@@ -272,24 +315,31 @@ export const Route = createFileRoute("/api/speech")({
             }
           },
           async flush(controller) {
-            // Only a fully streamed, non-empty audio is stored (never errors or cancelled audio).
-            if (sentAudio && cacheKey) await writeTtsCache(cacheKey, audioChunks);
+            if (refused) return;
+            // A few words in place of a whole line are not its reading either.
+            const tooShort =
+              sentAudio && speechPlausibility(parsed.data.text, audioSeconds) === "too_short";
+            const good = sentAudio && !tooShort;
+            // Only a fully streamed, believable audio is stored (never errors or cancelled audio).
+            if (good && cacheKey) await writeTtsCache(cacheKey, audioChunks);
             controller.enqueue(
               encoder.encode(
                 `data: ${JSON.stringify(
-                  sentAudio
+                  good
                     ? { type: "speech.audio.done" }
                     : {
                         type: "speech.audio.error",
-                        message: "The audio service returned no sound.",
+                        message: tooShort
+                          ? "The voice did not read this line correctly."
+                          : "The audio service returned no sound.",
                       },
                 )}\n\n`,
               ),
             );
             await settle(
-              sentAudio,
-              sentAudio ? undefined : "empty_audio",
-              sentAudio ? undefined : "The audio service returned no sound.",
+              good,
+              good ? undefined : tooShort ? "short_audio" : "empty_audio",
+              good ? undefined : "The audio service returned no believable sound.",
             );
           },
           async cancel() {
@@ -299,6 +349,16 @@ export const Route = createFileRoute("/api/speech")({
           },
         };
         const stream = upstream.body.pipeThrough(new TransformStream(transformer));
+        // A listener who leaves before the stream is read never reaches cancel():
+        // the record stayed open for 30 s and held one of the two voice slots.
+        request.signal.addEventListener(
+          "abort",
+          () => {
+            upstreamController.abort();
+            void settle(sentAudio, sentAudio ? undefined : "cancelled", "Playback was stopped");
+          },
+          { once: true },
+        );
 
         return new Response(stream, {
           headers: {

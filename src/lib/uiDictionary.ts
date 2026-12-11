@@ -2615,6 +2615,26 @@ const baseUiPt: Record<string, string> = {
     "Toque em uma fala para ouvi-la novamente a partir dali.",
   "Listen to the podcast": "Ouvir o podcast",
   "Audio could not be played": "Não foi possível reproduzir o áudio",
+  "Preparing this line's audio…": "Preparando o áudio desta fala…",
+  "The audio of this line could not be played. Read it here and go on:":
+    "Não foi possível reproduzir o áudio desta fala. Leia aqui e siga em frente:",
+  "Try the audio again": "Tentar o áudio de novo",
+  "Continue without this audio": "Continuar sem este áudio",
+  "The audio could not be played.": "Não foi possível reproduzir o áudio.",
+  "Try again, or read the sentence and repeat it out loud.":
+    "Tente de novo ou leia a frase e repita em voz alta.",
+  "Show the sentence": "Mostrar a frase",
+  "The voice did not read this line correctly.": "A voz não leu esta fala corretamente.",
+  "The audio is unavailable right now. Please try again.":
+    "O áudio está indisponível agora. Tente de novo.",
+  "The audio service returned no sound.": "O serviço de voz não devolveu som.",
+  "The audio service returned no playable sound.": "O serviço de voz não devolveu som.",
+  "Audio generation failed. Please try again in a moment.":
+    "Não foi possível gerar o áudio. Tente de novo em instantes.",
+  "Your Google audio limit is busy. Please try again in a moment.":
+    "A voz está ocupada agora. Tente de novo em cerca de um minuto.",
+  "AI audio is temporarily busy.": "A voz está ocupada agora. Tente de novo em instantes.",
+  "Audio stopped arriving.": "O áudio parou de chegar.",
   "Your progress was not advanced. Press Continue to retry this line.":
     "Seu progresso não avançou. Pressione Continuar para tentar esta fala novamente.",
   Episode: "Episódio",

@@ -39,3 +39,6 @@
 
 - [x] Correções 1 a 6 e tema salvo na conta (11/12/2026): checklist do quiz na hora, EVO no nível C1/C2, transcrição oculta, "Agora não" por sessão, avisos de carregamento, textos e plano semanal; 1.167 testes e verificação no navegador com as contas de teste. Não publicado.
 - [ ] Medir e reduzir os tempos de 15 a 50 s de geração por IA (lição, leitura, palavras) — fora desta rodada
+
+- [x] Áudio do desafio e da Escuta (11/12/2026): a voz lê a fala em vez de respondê-la, áudio improvisado é recusado, nova tentativa sem repetir, alternativa em texto na lição e na Escuta; conferido no navegador com a conta C2. Não publicado.
+- [ ] Limite por minuto da voz do Google (429 após muitas falas novas seguidas) — depende do plano da chave do proprietário

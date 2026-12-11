@@ -20,7 +20,7 @@ import { Progress } from "@/components/ui/progress";
 import { listeningLevelConfig } from "@/lib/listeningLevels";
 import { loadLessonPodcast } from "@/lib/reviewPodcast.functions";
 import { afterPodcastLine, PODCAST_SPEAKERS, transcriptLineVisible } from "@/lib/reviewPodcast";
-import { prepareSpeech, speakEnglish, stopSpeaking } from "@/lib/speech";
+import { prepareSpeech, SpeechPartialError, speakEnglish, stopSpeaking } from "@/lib/speech";
 import { transcribeAudio } from "@/lib/transcribe";
 import {
   cancelVoiceRecording,
@@ -106,6 +106,10 @@ export function LessonPodcast({
   const [showText, setShowText] = useState(false);
   const [started, setStarted] = useState(() => progress > 0 || readPodcastPosition(lessonId) > 0);
   const [playbackError, setPlaybackError] = useState<string | null>(null);
+  // The line whose audio failed: its text is shown so the lesson never stops.
+  const [failedLine, setFailedLine] = useState<number | null>(null);
+  // Waiting for a line's first sound, so a silence is always explained.
+  const [waiting, setWaiting] = useState(false);
   const run = useRef(0);
   const listRef = useRef<HTMLOListElement>(null);
   const reported = useRef(progress);
@@ -157,6 +161,7 @@ export function LessonPodcast({
     const id = ++run.current;
     setStarted(true);
     setPlaybackError(null);
+    setFailedLine(null);
     setTurn(null);
     setSaid(null);
     setTurnError(null);
@@ -169,14 +174,15 @@ export function LessonPodcast({
       // The next line is prepared only once this one is playing (owner report,
       // 2026-10-30: the dialogue stalled). Asked before, it took the student's
       // one voice request first, and this line waited behind it.
-      const speakLine = () =>
-        speakEnglish(line.text, {
+      const speakLine = (text = line.text) =>
+        speakEnglish(text, {
           cache: "persistent",
           rate,
           voice: PODCAST_SPEAKERS[line.speaker].voice,
           // Only EVO's and Leo's voices: never the device's robotic one.
           browserFallback: false,
           onStart: () => {
+            if (run.current === id) setWaiting(false);
             if (!next || single || run.current !== id) return;
             prepareSpeech(next.text, {
               cache: "persistent",
@@ -185,25 +191,33 @@ export function LessonPodcast({
           },
         });
       try {
+        setWaiting(true);
         try {
           await speakLine();
-        } catch {
+        } catch (error) {
           // One more try after a short pause before the student sees an error.
+          // Only the part not heard yet is asked again, so a line whose first
+          // half already played (the challenge's question) is never repeated.
           if (run.current !== id) return;
+          setWaiting(true);
           await new Promise((resolve) => setTimeout(resolve, 2_000));
           if (run.current !== id) return;
-          await speakLine();
+          await speakLine(error instanceof SpeechPartialError ? error.remaining : line.text);
         }
       } catch (error) {
         if (run.current !== id) return;
+        setWaiting(false);
         setPlaybackError(
           error instanceof Error
             ? error.message
             : "This line could not be played. Check your connection and try again.",
         );
+        // The line's text takes the audio's place, with a retry beside it.
+        setFailedLine(index);
         setPlaying(false);
         return;
       }
+      setWaiting(false);
       if (run.current !== id) return;
       // The media step moves in quarters, so its saved progress is not written per line.
       const percent = Math.floor(((index + 1) / lines.length) * 4) * 25;
@@ -254,6 +268,37 @@ export function LessonPodcast({
     }
   }
 
+  /**
+   * Goes on after a line that could only be read: the line counts as done, and
+   * what would follow its audio still follows (Your turn after the challenge).
+   */
+  function continueWithoutAudio() {
+    const index = failedLine;
+    if (index === null) return;
+    const line = lines[index];
+    if (!line) return;
+    run.current += 1;
+    stopSpeaking();
+    setPlaybackError(null);
+    setFailedLine(null);
+    setWaiting(false);
+    const percent = Math.floor(((index + 1) / lines.length) * 4) * 25;
+    if (percent > reported.current) {
+      reported.current = percent;
+      onProgress(percent);
+    }
+    const hasNext = index + 1 < lines.length;
+    if (afterPodcastLine(line, hasNext, false).kind === "turn") {
+      setSaid(null);
+      setTurnError(null);
+      setTurn(index);
+      setPlaying(false);
+      return;
+    }
+    if (hasNext) void playFrom(index + 1);
+    else setPlaying(false);
+  }
+
   function continueAfterTurn() {
     if (turn === null) return;
     if (recording) {
@@ -267,6 +312,7 @@ export function LessonPodcast({
     run.current += 1;
     stopSpeaking();
     setPlaying(false);
+    setWaiting(false);
   }
 
   function toggleSlow() {
@@ -424,17 +470,38 @@ export function LessonPodcast({
         </div>
       </div>
 
-      {playbackError ? (
+      {playing && waiting ? (
+        <p className="flex items-center gap-2 text-xs text-muted-foreground" role="status">
+          <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+          {t("Preparing this line's audio…")}
+        </p>
+      ) : null}
+
+      {playbackError && failedLine !== null ? (
         <div
           className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm"
           role="alert"
         >
           <p className="text-destructive">
-            {t("Audio could not be played")}: {playbackError}
+            {t("The audio of this line could not be played. Read it here and go on:")}
           </p>
-          <p className="mt-1 text-muted-foreground">
-            {t("Your progress was not advanced. Press Continue to retry this line.")}
+          <p className="mt-2 rounded-lg bg-white/[0.05] px-3 py-2" translate="no" lang="en">
+            <span className="mr-2 text-[10px] font-semibold uppercase text-muted-foreground">
+              {lines[failedLine] ? PODCAST_SPEAKERS[lines[failedLine]!.speaker].name : ""}
+            </span>
+            {lines[failedLine]?.text}
           </p>
+          {lines[failedLine]?.pt ? (
+            <p className="mt-1 px-3 text-xs text-muted-foreground">{lines[failedLine]?.pt}</p>
+          ) : null}
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Button size="sm" variant="outline" onClick={() => void playFrom(failedLine)}>
+              <RotateCcw className="size-4" aria-hidden="true" /> {t("Try the audio again")}
+            </Button>
+            <Button size="sm" onClick={continueWithoutAudio}>
+              <Play className="size-4" aria-hidden="true" /> {t("Continue without this audio")}
+            </Button>
+          </div>
         </div>
       ) : null}
 

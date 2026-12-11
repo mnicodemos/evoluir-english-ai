@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { splitForFirstAudio } from "@/lib/speechChunks";
+import { SPEECH_SAMPLE_RATE, speechPlausibility } from "@/lib/speechPlausibility";
 
 const BROWSER_VOICE_PROFILE = {
   pitch: 1,
@@ -69,7 +70,11 @@ async function readPersistentSpeech(value: string): Promise<Float32Array | null>
   try {
     const cache = await caches.open(SPEECH_CACHE_NAME);
     const response = await cache.match(await speechCacheRequest(value));
-    return response ? pcmBytesToSamples(new Uint8Array(await response.arrayBuffer())) : null;
+    if (!response) return null;
+    const samples = pcmBytesToSamples(new Uint8Array(await response.arrayBuffer()));
+    // Audio saved before the voice was made to read its line word for word may
+    // be the model's own improvised answer: it is dropped and asked again.
+    return speechPlausibility(value, samples.length / SPEECH_SAMPLE_RATE) === "ok" ? samples : null;
   } catch {
     return null;
   }
@@ -144,6 +149,24 @@ class SpeechHttpError extends Error {
   constructor(
     message: string,
     readonly status: number,
+    /** The server's reason, e.g. "concurrent_limit" (another audio still closing). */
+    readonly code = "",
+  ) {
+    super(message);
+  }
+}
+
+/** Refusals that pass in a few seconds: the previous audio is closing. */
+const PASSING_REFUSALS = new Set(["concurrent_limit", "rate_limit"]);
+
+/**
+ * Part of a text was spoken and the rest could not be: `remaining` is what the
+ * listener has not heard yet, so a retry never repeats the part already played.
+ */
+export class SpeechPartialError extends Error {
+  constructor(
+    message: string,
+    readonly remaining: string,
   ) {
     super(message);
   }
@@ -155,6 +178,8 @@ async function requestSpeech(
   cacheMode: SpeechOptions["cache"] = "memory",
   signal?: AbortSignal,
   voice: SpeechVoice = "evo",
+  /** The audio streamed so far was refused and is being asked again: discard it. */
+  onReset?: () => void,
 ): Promise<Float32Array> {
   // Each voice keeps its own audio of the same text; EVO's keys stay as before.
   const storeKey = voice === "evo" ? value : `${voice}::${value}`;
@@ -199,19 +224,27 @@ async function requestSpeech(
       ...(signal ? { signal } : {}),
     });
     if (!response.ok || !response.body) {
-      const body = (await response.json().catch(() => null)) as { message?: string } | null;
+      const body = (await response.json().catch(() => null)) as {
+        message?: string;
+        code?: string;
+      } | null;
+      const passing = PASSING_REFUSALS.has(body?.code ?? "");
       // Only a real limit (429) pauses every voice request. A passing provider
       // error (5xx, about 1 in 40 in the Admin, 2026-10-30) used to block all
       // audio for a minute, so the lesson audio stalled or turned robotic; it is
       // now asked again once (below), and a Retry-After it sends is respected.
       const retryAfter = Number(response.headers.get("Retry-After"));
-      if (response.status === 429 || (response.status >= 500 && retryAfter > 0)) {
+      // A "one at a time" or "too quickly" refusal is about this one request:
+      // it is asked again below and never pauses every other voice request
+      // (it used to silence all audio for up to a minute, 2026-12-11).
+      if (!passing && (response.status === 429 || (response.status >= 500 && retryAfter > 0))) {
         const delayMs = Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1000 : 60_000;
         aiSpeechUnavailableUntil = Date.now() + delayMs;
       }
       throw new SpeechHttpError(
         body?.message ?? `Audio failed (${response.status}).`,
         response.status,
+        body?.code ?? "",
       );
     }
 
@@ -267,27 +300,35 @@ async function requestSpeech(
     try {
       first = await fetchOnce();
     } catch (error) {
-      // A passing provider error (5xx) is asked again once, after a pause.
+      // A passing provider error (5xx), or a refusal because the previous audio
+      // is still closing, is asked again once, after a pause.
+      const passing = error instanceof SpeechHttpError && PASSING_REFUSALS.has(error.code);
       if (
         !(error instanceof SpeechHttpError) ||
-        error.status < 500 ||
+        (error.status < 500 && !passing) ||
         signal?.aborted ||
         Date.now() < aiSpeechUnavailableUntil
       )
         throw error;
-      await new Promise((resolve) => setTimeout(resolve, 1_500));
+      await new Promise((resolve) => setTimeout(resolve, passing ? 2_500 : 1_500));
       if (signal?.aborted) throw error;
       first = await fetchOnce();
     }
     let { chunks, streamError } = first;
-    if (streamError && chunks.length === 0 && !signal?.aborted) {
+    // No sound, or audio the server refused as not being this text's reading.
+    if (streamError && !signal?.aborted) {
       // A short pause first, so the voice service's "too quickly" guard lets it through.
       await new Promise((resolve) => setTimeout(resolve, 1_500));
-      if (!signal?.aborted) ({ chunks, streamError } = await fetchOnce());
+      if (!signal?.aborted) {
+        if (chunks.length > 0) onReset?.();
+        ({ chunks, streamError } = await fetchOnce());
+      }
     }
     if (streamError) throw new Error(streamError);
 
     const samples = mergePcmChunks(chunks);
+    if (speechPlausibility(value, samples.length / SPEECH_SAMPLE_RATE) !== "ok")
+      throw new Error("The voice did not read this line correctly.");
     audioCache.set(cacheKey, samples);
     // Saved in the background so playback never waits on storage.
     if (cacheMode === "persistent") void writePersistentSpeech(storeKey, chunks);
@@ -491,6 +532,23 @@ export async function speakEnglish(text: string, options: SpeechOptions = {}): P
   let lastSource: AudioBufferSourceNode | undefined;
   let fallbackRemainder = "";
   let partialFailure: Error | null = null;
+  // The sources of the block being streamed, and where it started, so audio
+  // the server refuses mid-stream can be taken back before it is asked again.
+  let blockSources: AudioBufferSourceNode[] = [];
+  let blockStart = playhead;
+  const discardBlock = () => {
+    for (const source of blockSources) {
+      try {
+        source.stop();
+      } catch {
+        // Already finished.
+      }
+      activeSources.delete(source);
+    }
+    blockSources = [];
+    pendingByte = null;
+    playhead = Math.max(blockStart, context.currentTime + 0.02);
+  };
 
   const scheduleSamples = (floats: Float32Array) => {
     if (requestId !== playRequest || floats.length === 0) return;
@@ -508,6 +566,7 @@ export async function speakEnglish(text: string, options: SpeechOptions = {}): P
     source.start(playhead);
     playhead += decoded.duration / rate;
     activeSources.add(source);
+    blockSources.push(source);
     if (!scheduledAny) options.onStart?.();
     scheduledAny = true;
     lastSource = source;
@@ -536,6 +595,8 @@ export async function speakEnglish(text: string, options: SpeechOptions = {}): P
     for (let index = 0; index < blocks.length; index += 1) {
       const block = blocks[index]!;
       let streamedThisBlock = false;
+      blockSources = [];
+      blockStart = playhead;
       const onChunk = (chunk: Uint8Array) => {
         streamedThisBlock = true;
         scheduleChunk(chunk);
@@ -544,12 +605,22 @@ export async function speakEnglish(text: string, options: SpeechOptions = {}): P
       try {
         samples = prefetched
           ? await prefetched
-          : await requestSpeech(block, onChunk, cacheMode, controller.signal, options.voice);
+          : await requestSpeech(
+              block,
+              onChunk,
+              cacheMode,
+              controller.signal,
+              options.voice,
+              discardBlock,
+            );
       } catch (error) {
         if (requestId !== playRequest) return;
         if (scheduledAny && options.browserFallback === false) {
           // No robotic voice: fail once the queued audio ends, so the caller can retry.
-          partialFailure = error instanceof Error ? error : new Error("Audio stopped.");
+          partialFailure = new SpeechPartialError(
+            error instanceof Error ? error.message : "Audio stopped.",
+            blocks.slice(index).join(" "),
+          );
           break;
         }
         if (scheduledAny) {
@@ -561,7 +632,12 @@ export async function speakEnglish(text: string, options: SpeechOptions = {}): P
         }
         if (controller.signal.aborted) return;
         if (options.browserFallback === false) throw error;
-        return speakWithBrowser(value, rate);
+        try {
+          return await speakWithBrowser(value, rate);
+        } catch {
+          // Neither EVO's voice nor the device's own could play it.
+          throw new Error("The audio is unavailable right now. Please try again.");
+        }
       }
       if (requestId !== playRequest) return;
       // Prepare the next block while this one is already playing.
