@@ -1,5 +1,7 @@
 import type { QueryClient } from "@tanstack/react-query";
 
+import { forgetStoredNextStep } from "./learningCompletionCache";
+
 /**
  * Data that changes when the student finishes an activity (writing, talking,
  * quiz, unit/final test). Content catalogues (lessons, flashcards, vocabulary
@@ -56,7 +58,18 @@ export const LEVEL_REFRESH_KEYS = [
   ["minutes-by-day"],
 ] as const;
 
+/**
+ * Screens that are open refetch in place; the reads of screens that are not
+ * open are dropped, so those screens load what the database holds now instead
+ * of showing the earlier numbers first (owner report, 2026-12-11: XP, lessons
+ * and skills showed the old reading on the way back from an activity). The
+ * Dashboard's kept copy of EVO's next step predates the activity and goes too.
+ */
 function invalidateAll(queryClient: QueryClient, keys: ReadonlyArray<ReadonlyArray<string>>) {
+  forgetStoredNextStep();
+  for (const queryKey of keys) {
+    queryClient.removeQueries({ queryKey: [...queryKey], type: "inactive" });
+  }
   return Promise.all(
     keys.map((queryKey) => queryClient.invalidateQueries({ queryKey: [...queryKey] })),
   );

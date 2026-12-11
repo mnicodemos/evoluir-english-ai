@@ -71,7 +71,7 @@ export function FrequencyCalendar({ userId }: Props) {
         >
           <ChevronLeft className="size-4" />
         </Button>
-        <h3 className="text-xs font-medium capitalize sm:text-sm">{monthLabel}</h3>
+        <h3 className="text-xs font-medium first-letter:uppercase sm:text-sm">{monthLabel}</h3>
         <Button
           variant="ghost"
           size="icon"

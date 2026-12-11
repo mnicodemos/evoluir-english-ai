@@ -39,3 +39,10 @@ Não publicado. Testes: 1.167 aprovados (162 arquivos); compilação OK.
 
 ## Contas de teste alteradas pelos testes
 - A1: lição 1 concluída (quiz 100%), tema voltou para Dark.
+
+## Verificação no resto do app (mesmas regras)
+- Atualização após atividade: teste de unidade, Teste Final, correção de escrita e relatório da Fala com IA usam agora a mesma regra da lição (telas fechadas leem do banco ao abrir; a aberta atualiza no lugar).
+- Nível da conta: a Fala com IA espera o perfil antes de escrever a abertura (antes, ao abrir a tela direto, o nível caía em B1 para qualquer aluno). Conferido na conta A1: "Hello! Do you like to travel?".
+- Textos: Escrita ("Inglês do dia a dia", "Inglês profissional"), Premium ("2 meses grátis — R$ 66,66/mês"), Meu progresso ("Prática da lição", "Dezembro de 2026"), Life+ AI ("Sexta-feira, 11 de dezembro"), Laboratório de música (estilo e foco).
+- Conferidos e já corretos: Prática de escuta (a frase não aparece antes da tentativa), cartões de escuta (resposta oculta até tocar), convite de foco (um único ponto no app), tema (abertura, login, Dashboard e avisos leem o mesmo valor).
+- Não alterados, para decisão: "Inglês ao seu redor" (restaurante, farmácia, hotel conforme o local) e as categorias da Escrita ("Aeroporto, hotel, restaurante") continuam iguais para C1/C2; as meditações mostram o texto enquanto a voz lê; as demais telas (Escrita, Meus erros, Liga, Meu progresso, Life+ AI) mantêm seus carregamentos atuais.

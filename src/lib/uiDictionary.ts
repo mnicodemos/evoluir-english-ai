@@ -1511,8 +1511,8 @@ const baseUiPt: Record<string, string> = {
     "Tenha seu texto em inglês corrigido e avaliado na hora.",
   "Get your English text corrected, rewritten naturally and scored.":
     "Tenha seu texto em inglês corrigido, reescrito com naturalidade e avaliado.",
-  "Everyday English": "Everyday English",
-  "Professional English": "Professional English",
+  "Everyday English": "Inglês do dia a dia",
+  "Professional English": "Inglês profissional",
   "Travel English": "Inglês para viagens",
 
   // Vocabulary
@@ -2949,4 +2949,13 @@ export const uiPt: Record<string, string> = {
   "Loading your learning path…": "Carregando sua trilha…",
   "This lesson belongs to a level you have not reached yet.":
     "Esta lição é de um nível que você ainda não alcançou.",
+  "2 months free — R$ 66,66/month": "2 meses grátis — R$ 66,66/mês",
+  "Lesson practice": "Prática da lição",
+  "Listening practice": "Prática de escuta",
+  "Writing practice": "Prática de escrita",
+  "Acoustic": "Acústico",
+  "Everyday vocabulary": "Vocabulário do dia a dia",
+  "Pronunciation & rhythm": "Pronúncia e ritmo",
+  "Phrasal verbs & expressions": "Phrasal verbs e expressões",
+  "Grammar in context": "Gramática em contexto",
 };

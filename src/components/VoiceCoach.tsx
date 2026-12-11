@@ -224,7 +224,10 @@ export function VoiceCoach({
     saveCheckpoint,
   ]);
   useEffect(() => {
+    // The opener is written for the student's level, so it waits for the
+    // profile: before it loads the level would fall back to B1 for everyone.
     if (!checkpointReady || presentation === "call" || lessonTopic || started.current) return;
+    if (!profile) return;
     started.current = true;
     const businessPlay = findBusinessRolePlay(business);
     if (businessPlay) startRolePlay(businessPlay);
@@ -249,7 +252,7 @@ export function VoiceCoach({
     // Runs once per screen: `start` is recreated on every render, and the
     // `started` ref already guarantees a single opener.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lessonTopic, checkpointReady]);
+  }, [lessonTopic, checkpointReady, profile?.id]);
 
   async function beginCall() {
     if (callStartRequested.current) return;

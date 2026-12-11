@@ -18,7 +18,7 @@ export const LEARNING_COMPLETION_KEYS = [
 const NEXT_STEP_STORE_PREFIX = "evoluir-next-step:";
 
 /** The Dashboard's kept copy of EVO's next step, which predates this completion. */
-function forgetStoredNextStep() {
+export function forgetStoredNextStep() {
   try {
     const stale: string[] = [];
     for (let index = 0; index < window.localStorage.length; index += 1) {

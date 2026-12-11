@@ -208,7 +208,7 @@ export function LifeToday() {
         icon={CalendarCheck}
         accent="green"
         title={t("Today")}
-        subtitle={<span className="capitalize">{dateLine}</span>}
+        subtitle={<span className="inline-block first-letter:uppercase">{dateLine}</span>}
         meta={items.length ? `${doneCount}/${items.length}` : undefined}
       >
         {premium ? (
