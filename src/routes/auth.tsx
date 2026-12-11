@@ -232,7 +232,7 @@ function AuthPage() {
           <div className="relative w-full max-w-sm">
             <Link to="/" className="mb-6 flex items-center gap-2 lg:hidden">
               <Logo className="size-[1.5rem]" />
-              <BrandName />
+              <span className="font-display font-semibold">English AI</span>
             </Link>
             {/* Phones have no side panel, so EVO greets here. */}
             <div className="mb-6 flex items-center gap-3 lg:hidden">
