@@ -22,10 +22,10 @@ import { HomeVideo } from "@/components/home/HomeVideo";
 import evoImage from "@/assets/evo-landing.webp";
 import { BlackFridayBadge } from "@/components/home/BlackFridayBadge";
 import { LaunchCampaignBadge, LaunchCampaignPopup } from "@/components/home/LaunchCampaignPopup";
-import { BrandName } from "@/components/BrandName";
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
 import { bumpLandingStat } from "@/lib/landingStats";
+import { useAppTheme } from "@/lib/appTheme";
 import {
   BLACK_FRIDAY,
   blackFridayPhase,
@@ -36,7 +36,7 @@ import {
 
 const SITE_URL = "https://evoluirmaisenglishai.com/";
 const OG_IMAGE = `${SITE_URL}og-image.jpg`;
-const TITLE = "Evoluir+ English AI | Aprenda inglês com inteligência artificial";
+const TITLE = "English AI | Aprenda inglês com inteligência artificial";
 const DESCRIPTION =
   "App de inglês com IA: converse por voz com a EVO, tenha seus textos corrigidos na hora e siga uma trilha do A1 ao C2 com revisão dos seus próprios erros.";
 
@@ -244,9 +244,13 @@ function BlackFridayLandingOffer() {
 }
 
 function CommercialLanding() {
+  const { theme } = useAppTheme();
+  const isGoogleDark = theme === "google-dark";
   useEffect(() => bumpLandingStat("visit"), []);
   return (
-    <div className="dashboard-shell brand-dashboard-theme dark min-h-screen overflow-x-clip bg-background text-foreground">
+    <div
+      className={`dashboard-shell brand-dashboard-theme public-entry-theme min-h-screen overflow-x-clip bg-background text-foreground ${isGoogleDark ? "dark" : "public-soft-theme"}`}
+    >
       <LaunchCampaignPopup />
       <header className="sticky top-0 z-50 border-b border-border/70 bg-background/90 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
@@ -256,7 +260,9 @@ function CommercialLanding() {
             className="flex min-w-0 items-center gap-2.5"
           >
             <Logo className="size-10 shrink-0 lg:size-[3.32rem]" />
-            <BrandName className="truncate text-sm sm:text-base" />
+            <span className="truncate font-display text-sm font-semibold sm:text-base">
+              English AI
+            </span>
           </Link>
 
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
