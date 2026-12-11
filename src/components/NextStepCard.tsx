@@ -71,6 +71,9 @@ import { isExtraVideoDay } from "@/lib/extraVideoQuickWin";
 import { wordReviewTarget } from "@/lib/wordReview";
 import { weekXpRising } from "@/lib/weekXp";
 import { DoneSeal } from "@/components/DoneSeal";
+import { useAppTheme } from "@/lib/appTheme";
+import { dashboardEvoImageForTheme } from "@/lib/dashboardThemeImage";
+import softDashboardEvoAsset from "@/assets/evo-dashboard-soft-blue.webp.asset.json";
 
 /**
  * Adaptive next step. Everything shown here is decided server-side from the
@@ -165,7 +168,12 @@ export function NextStepCard({ compact = false }: { compact?: boolean }) {
   const { data: profile } = useProfile();
   const videoQuickWinDay = !!profile && profileIsPremium(profile) && isExtraVideoDay(studyToday());
   const { data: homeImages } = useHomeImages();
-  const desktopImage = homeImages?.desktop;
+  const { theme } = useAppTheme();
+  const desktopImage = dashboardEvoImageForTheme(
+    homeImages?.desktop,
+    theme,
+    softDashboardEvoAsset.url,
+  );
   const league = useWeeklyLeagueStanding(profile);
   const { data: todayActivities = [], isFetched: todayFetched } = useTodayActivities(profile?.id);
   const { data: studyPlan, isFetched: planFetched } = useQuery({

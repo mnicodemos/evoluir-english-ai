@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Criar a versão com luz azul da foto atual da EVO e alterná-la automaticamente no Dashboard conforme Dark/Soft, em mobile e desktop; troca real Dark → Soft → Dark verificada com dimensões preservadas e 8 testes aprovados.
+
 - [x] Restaurar Dark original (classic) e isolar Soft (google-dark): alternância autenticada Dark → Soft → Dark e recarregamento aprovados; login/home/toasts 926 e 390 px, dimensões do login idênticas; pop-ups verificados; 9 testes passaram.
 
 - [x] Estender o Soft à abertura, login e superfícies flutuantes; abertura/login e avisos verificados em 926/390 px, dimensões do login idênticas entre temas, pop-up de notificações e diálogo autenticado em grafite, 6 testes passaram e build OK; Dark preservado.
