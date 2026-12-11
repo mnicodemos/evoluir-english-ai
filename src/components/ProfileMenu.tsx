@@ -253,7 +253,6 @@ export function ProfileMenu({
   }, [open, resetCloseTimer]);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
-  const [bio, setBio] = useState("");
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [whatsAppCode, setWhatsAppCode] = useState<string | null>(null);
   const [whatsAppCodeExpiresAt, setWhatsAppCodeExpiresAt] = useState<string | null>(null);
@@ -335,7 +334,6 @@ export function ProfileMenu({
     if (!open) return;
     setName(profile?.name ?? "");
     setPhone(maskPhone(profile?.phone ?? ""));
-    setBio(profile?.bio ?? "");
     setAvatarFile(null);
     setWhatsAppCode(null);
     setWhatsAppCodeExpiresAt(null);
@@ -399,7 +397,6 @@ export function ProfileMenu({
         .update({
           name: name.trim() || fallbackName,
           phone: phone.trim() || null,
-          bio: bio.trim() || null,
           avatar_path: avatarPath,
         })
         .eq("id", user.id);
@@ -561,16 +558,6 @@ export function ProfileMenu({
           />
         </div>
 
-        <div className="space-y-2">
-          <Label htmlFor="profile-bio">{translate("Bio", lang)}</Label>
-          <Textarea
-            id="profile-bio"
-            value={bio}
-            maxLength={280}
-            rows={4}
-            onChange={(event) => setBio(event.target.value)}
-          />
-        </div>
       </div>
 
       {WHATSAPP_SECTION_VISIBLE ? (
