@@ -437,8 +437,8 @@ export function ProfileMenu({
         isMobileMenu
           ? "group h-auto w-full justify-start gap-2 rounded-lg px-1 py-0.5 text-sidebar-foreground hover:bg-sidebar-accent/60"
           : inCard
-          ? "group h-auto w-full justify-start gap-3 rounded-lg px-1.5 py-1.5 text-sidebar-foreground hover:bg-sidebar-accent/60"
-          : "size-10 rounded-lg p-0 text-sidebar-foreground/70",
+            ? "group h-auto w-full justify-start gap-3 rounded-lg px-1.5 py-1.5 text-sidebar-foreground hover:bg-sidebar-accent/60"
+            : "size-10 rounded-lg p-0 text-sidebar-foreground/70",
         className,
       )}
     >
@@ -453,10 +453,7 @@ export function ProfileMenu({
       {presentation !== "icon" && (
         <>
           <span
-            className={cn(
-              "min-w-0 flex-1 text-left",
-              isMobileMenu && "flex items-center gap-1.5",
-            )}
+            className={cn("min-w-0 flex-1 text-left", isMobileMenu && "flex items-center gap-1.5")}
           >
             <span
               className={cn(
@@ -464,10 +461,12 @@ export function ProfileMenu({
                 inCard ? "text-sm" : "text-xs",
               )}
             >
-              {displayName.split(/\s+/)[0]}
+              <span data-testid="profile-name">{displayName.split(/\s+/)[0]}</span>
             </span>
             {inCard && profileKnown && (
               <span
+                data-testid="profile-plan"
+                data-plan={isAdmin ? "admin" : profileIsPremium(profile) ? "premium" : "free"}
                 className={cn(
                   "inline-flex shrink-0 rounded-full px-1.5 py-0.5 text-[9px] font-bold leading-none",
                   isMobileMenu ? "mt-0" : "mt-1",

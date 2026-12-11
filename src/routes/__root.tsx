@@ -1,3 +1,4 @@
+import { installErrorToastLog } from "@/lib/studentErrorLog";
 import type { ErrorComponentProps } from "@tanstack/react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -188,6 +189,7 @@ function RootComponent() {
 
   useEffect(() => {
     initSentry();
+    installErrorToastLog();
 
     // Keep one app-wide listener for profile changes. Study-plan preferences are
     // consumed by several routes; updating only the profile cache in the editor

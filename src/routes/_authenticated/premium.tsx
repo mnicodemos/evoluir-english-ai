@@ -214,7 +214,11 @@ function Premium() {
           <Skeleton className="h-64 w-full" />
         </div>
       ) : (
-        <div className="space-y-8">
+        <div
+          className="space-y-8"
+          data-testid="premium-plan"
+          data-plan={isPremium ? "premium" : "free"}
+        >
           <PageHeader icon={Crown} accent="amber" eyebrow={<>Your plan</>} title={<>Premium</>} />
 
           <section className="card-soft p-6">

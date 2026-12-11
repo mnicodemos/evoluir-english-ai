@@ -251,7 +251,10 @@ function League() {
               </p>
             </div>
             <p className="text-sm">
-              <span>This week</span>: <span className="font-bold">{me?.xp ?? 0} XP</span>
+              <span>This week</span>:{" "}
+              <span data-testid="league-week-xp" className="font-bold">
+                {me?.xp ?? 0} XP
+              </span>
             </p>
             <p className="text-xs text-muted-foreground">
               {joined

@@ -35,6 +35,7 @@ import { AdminEnglishAdventuresAvatar } from "@/components/AdminEnglishAdventure
 import { AdminMusicLibrary } from "@/components/AdminMusicLibrary";
 import { AdminAdventureWelcomeAudio } from "@/components/AdminAdventureWelcomeAudio";
 import { AdminRecoveryPoints } from "@/components/AdminRecoveryPoints";
+import { AdminStudentErrors } from "@/components/AdminStudentErrors";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { isAdminUser, listRegisteredUsers } from "@/lib/admin.functions";
@@ -372,10 +373,14 @@ function AdminPage() {
             <TabsContent value="system" className="mt-4">
               <FolderTabs
                 tabs={[
+                  { value: "student-errors", label: "Erros dos alunos" },
                   { value: "recovery", label: t("Recovery points") },
                   { value: "sentry", label: t("Error monitoring") },
                 ]}
               >
+                <TabsContent value="student-errors">
+                  <AdminStudentErrors />
+                </TabsContent>
                 <TabsContent value="recovery">
                   <AdminRecoveryPoints />
                 </TabsContent>

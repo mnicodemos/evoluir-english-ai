@@ -1,3 +1,4 @@
+import { reportStudentError } from "@/lib/studentErrorLog";
 import { supabase } from "@/integrations/supabase/client";
 import { pronunciationSimilarity } from "@/lib/legacyScores";
 
@@ -36,7 +37,15 @@ export async function transcribeAudio(audio: Blob, signal?: AbortSignal): Promis
   try {
     return await transcribeOnce(audio, controller.signal);
   } catch (error) {
-    if (timedOut) throw new Error(TRANSCRIBE_TIMEOUT_MESSAGE);
+    if (timedOut) {
+      reportStudentError({
+        area: "Áudio (microfone)",
+        action: "Transcrever a fala",
+        cause: "Timed out waiting for the transcription.",
+        code: "client_timeout",
+      });
+      throw new Error(TRANSCRIBE_TIMEOUT_MESSAGE);
+    }
     throw error;
   } finally {
     clearTimeout(timer);
@@ -61,7 +70,14 @@ async function transcribeOnce(audio: Blob, signal: AbortSignal): Promise<string>
 
   if (!response.ok || !response.body) {
     const body = (await response.json().catch(() => null)) as { message?: string } | null;
-    throw new Error(body?.message ?? `Transcription failed (${response.status}).`);
+    const message = body?.message ?? `Transcription failed (${response.status}).`;
+    reportStudentError({
+      area: "Áudio (microfone)",
+      action: "Transcrever a fala",
+      cause: message,
+      status: response.status,
+    });
+    throw new Error(message);
   }
 
   let buffer = "";

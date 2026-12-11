@@ -83,7 +83,9 @@ function FinalTestPage() {
     });
 
     if (score < FINAL_TEST_PASS) {
-      queryClient.invalidateQueries({ queryKey: ["quiz-results"] });
+      // A failed attempt still saved its minutes and its result: the checklist,
+      // today's numbers and the Dashboard follow at once, without a reload.
+      await refreshAfterActivity(queryClient);
       toast.info(
         lang === "pt"
           ? `Você fez ${score}%. É necessário ${FINAL_TEST_PASS}% para avançar — revise e refaça o teste.`
@@ -110,6 +112,8 @@ function FinalTestPage() {
       const promotion = await promote({ data: { attemptKey } });
       if (!promotion.promoted) throw new Error(promotion.reason);
       await refreshAfterLevelChange(queryClient);
+      // The level reads above leave out the XP and today's numbers.
+      await refreshAfterActivity(queryClient);
       toast.success(
         lang === "pt"
           ? `Você passou com ${score}%! Seu nível agora é ${upcoming.label}.`

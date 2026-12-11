@@ -2,6 +2,7 @@ import { AlertCircle, CheckCircle2, Info, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { toast } from "sonner";
 
+import { reportStudentError } from "@/lib/studentErrorLog";
 import { cn } from "@/lib/utils";
 
 type AppNotificationVariant = "success" | "error" | "info";
@@ -149,6 +150,12 @@ function AppNotificationToast({
 
 export function showAppNotification(options: AppNotificationOptions) {
   const { id, duration = 5000 } = options;
+  if (options.variant === "error") {
+    reportStudentError({
+      action: "Aviso de erro na tela",
+      cause: [options.title, options.description].filter(Boolean).join(" · "),
+    });
+  }
   return toast.custom((toastId) => <AppNotificationToast {...options} toastId={toastId} />, {
     ...(id !== undefined ? { id } : {}),
     duration,

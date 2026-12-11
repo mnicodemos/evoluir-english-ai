@@ -82,7 +82,9 @@ function UnitTestPage() {
     });
 
     if (score < LESSON_QUIZ_PASS_SCORE) {
-      queryClient.invalidateQueries({ queryKey: ["quiz-results"] });
+      // A failed attempt still saved its minutes and its result: the checklist,
+      // today's numbers and the Dashboard follow at once, without a reload.
+      await refreshAfterActivity(queryClient);
       toast.info(
         lang === "pt"
           ? `Você fez ${score}%. É necessário ${LESSON_QUIZ_PASS_SCORE}% — revise a unidade e refaça o teste.`

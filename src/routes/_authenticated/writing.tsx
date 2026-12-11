@@ -445,10 +445,10 @@ function Writing() {
                     }
                   }}
                   onFocus={(event) => {
-                    window.setTimeout(
-                      () => event.currentTarget.scrollIntoView({ block: "center" }),
-                      150,
-                    );
+                    // Kept now: the event no longer names the field once the
+                    // timer runs, and reading it there threw an error.
+                    const field = event.currentTarget;
+                    window.setTimeout(() => field.scrollIntoView({ block: "center" }), 150);
                   }}
                   rows={9}
                   placeholder="Write your answer in English…"

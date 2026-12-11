@@ -206,7 +206,10 @@ export function CurriculumPath({ reviewLevel }: { reviewLevel?: string | null } 
               )}
               <span>{findLevel(path.level).label}</span>
             </h2>
-            <p className="shrink-0 text-xs font-semibold text-muted-foreground">
+            <p
+              data-testid="path-core-progress"
+              className="shrink-0 text-xs font-semibold text-muted-foreground"
+            >
               {path.coreCompleted}/{path.coreTotal} · {corePct}%
             </p>
           </div>
@@ -522,7 +525,6 @@ export function CurriculumPath({ reviewLevel }: { reviewLevel?: string | null } 
     </div>
   );
 }
-
 
 /**
  * "Unit 1 — First Contact": the word "Unit" is interface text and follows the

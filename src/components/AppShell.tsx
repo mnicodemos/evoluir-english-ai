@@ -176,6 +176,7 @@ function UtilityButtons({ compact = false }: { compact?: boolean }) {
         compact ? "h-6 rounded-md py-0" : "h-9 rounded-lg",
       )}
       onClick={toggleLang}
+      data-testid="ui-lang-toggle"
     >
       <span className="flex min-w-0 items-center justify-center gap-2 text-[11px] font-semibold tracking-tight">
         <span

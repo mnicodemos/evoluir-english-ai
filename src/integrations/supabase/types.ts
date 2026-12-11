@@ -2789,6 +2789,49 @@ export type Database = {
         }
         Relationships: []
       }
+      student_error_events: {
+        Row: {
+          action: string
+          area: string
+          cause: string
+          code: string | null
+          created_at: string
+          id: string
+          level: string | null
+          plan: string | null
+          screen: string
+          status: number | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          area: string
+          cause: string
+          code?: string | null
+          created_at?: string
+          id?: string
+          level?: string | null
+          plan?: string | null
+          screen: string
+          status?: number | null
+          user_id: string
+        }
+        Update: {
+          action?: string
+          area?: string
+          cause?: string
+          code?: string | null
+          created_at?: string
+          id?: string
+          level?: string | null
+          plan?: string | null
+          screen?: string
+          status?: number | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       study_days: {
         Row: {
           created_at: string

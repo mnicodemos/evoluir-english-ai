@@ -1,6 +1,38 @@
+import { toast } from "sonner";
+
 import { supabase } from "@/integrations/supabase/client";
 import { splitForFirstAudio } from "@/lib/speechChunks";
 import { SPEECH_SAMPLE_RATE, speechPlausibility } from "@/lib/speechPlausibility";
+import { readStorage } from "@/lib/safeStorage";
+import { reportStudentError } from "@/lib/studentErrorLog";
+import { VOICE_RATE_LIMIT_CODE } from "@/lib/studentErrors";
+import { SpeechBusyError, voiceBusyMessage, voiceBusyWaitSeconds } from "@/lib/voiceBusy";
+
+export { SpeechBusyError };
+
+/** The busy notice with the time left, in the language on screen. */
+function speechBusyError(): SpeechBusyError {
+  const seconds = voiceBusyWaitSeconds(aiSpeechUnavailableUntil, Date.now());
+  const lang = readStorage("evoluir-ui-lang") === "en" ? "en" : "pt";
+  return new SpeechBusyError(voiceBusyMessage(seconds, lang), seconds);
+}
+
+/**
+ * The device's own voice is reading in EVO's place because her voice reached
+ * its per-minute limit: say so once, with the wait, on whatever screen this is.
+ * The exercise goes on; nothing is blocked.
+ */
+function announceVoiceBusy(error: unknown) {
+  if (!(error instanceof SpeechBusyError)) return;
+  toast.info(error.message, { id: "voice-busy", duration: 8000 });
+}
+
+/** Seconds until new audio can be asked again; 0 when the voice is free. */
+export function speechBusySeconds(): number {
+  return Date.now() < aiSpeechUnavailableUntil
+    ? voiceBusyWaitSeconds(aiSpeechUnavailableUntil, Date.now())
+    : 0;
+}
 
 const BROWSER_VOICE_PROFILE = {
   pitch: 1,
@@ -201,7 +233,7 @@ async function requestSpeech(
   }
 
   if (Date.now() < aiSpeechUnavailableUntil) {
-    throw new Error("AI audio is temporarily busy.");
+    throw speechBusyError();
   }
 
   const existing = pendingAudio.get(cacheKey);
@@ -244,7 +276,18 @@ async function requestSpeech(
       // (it used to silence all audio for up to a minute, 2026-12-11).
       if (!passing && (response.status === 429 || (response.status >= 500 && retryAfter > 0))) {
         const delayMs = Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1000 : 60_000;
-        aiSpeechUnavailableUntil = Date.now() + delayMs;
+        aiSpeechUnavailableUntil = Date.now() + Math.min(delayMs, 60_000);
+        // Each time the limit is reached is recorded, so the owner can size
+        // the voice key's plan with data. Only new audio waits: audio already
+        // saved keeps playing and the screens show the text meanwhile.
+        reportStudentError({
+          area: "Voz",
+          action: "Limite por minuto da voz",
+          cause: body?.message ?? `Audio failed (${response.status}).`,
+          status: response.status,
+          code: VOICE_RATE_LIMIT_CODE,
+        });
+        throw speechBusyError();
       }
       throw new SpeechHttpError(
         body?.message ?? `Audio failed (${response.status}).`,
@@ -338,7 +381,22 @@ async function requestSpeech(
     // Saved in the background so playback never waits on storage.
     if (cacheMode === "persistent") void writePersistentSpeech(storeKey, chunks);
     return samples;
-  })();
+  })().catch((error: unknown) => {
+    // The cause the voice service returned, for the owner's error log. A
+    // request the student stopped is not a failure, and the busy limit was
+    // recorded when it was reached.
+    if (!signal?.aborted && !(error instanceof SpeechBusyError)) {
+      reportStudentError({
+        area: "Voz",
+        action: "Gerar áudio da voz",
+        cause: error instanceof Error ? error.message : "Audio failed.",
+        ...(error instanceof SpeechHttpError
+          ? { status: error.status, ...(error.code ? { code: error.code } : {}) }
+          : {}),
+      });
+    }
+    throw error;
+  });
 
   pendingAudio.set(cacheKey, request);
   try {
@@ -652,12 +710,14 @@ export async function speakEnglish(text: string, options: SpeechOptions = {}): P
           // Keep the episode complete by speaking the failed block and anything
           // after it with the browser voice once the queued audio has finished.
           fallbackRemainder = blocks.slice(index).join(" ");
+          announceVoiceBusy(error);
           break;
         }
         if (controller.signal.aborted) return;
         if (options.browserFallback === false) throw error;
         try {
           options.onFallback?.();
+          announceVoiceBusy(error);
           return await speakWithBrowser(value, rate);
         } catch {
           // Neither EVO's voice nor the device's own could play it.
