@@ -1,38 +1,43 @@
 import { useEffect } from "react";
 
+import symbolDark from "@/assets/evoluir-symbol-dark.webp";
 import symbolLight from "@/assets/evoluir-symbol-light.webp";
+import { useAppTheme } from "@/lib/appTheme";
 
-// The black logo screen is the app's splash only (product review, 2026-11-13):
-// once it has left once in this tab, page changes keep the menu and bars on
-// screen and show a quiet loader inside the page instead.
+// Once the first app load has completed, route changes use an inline loader.
 let appBooted = false;
 
 export function isAppBooted() {
   return appBooted;
 }
 
-/**
- * Full-screen splash for the first load of signed-in pages (owner request,
- * 2026-11-12): a black screen with the Evoluir+ symbol in the centre. After
- * the first load it renders `InlinePageLoader` instead.
- */
+/** Theme-aware splash for the first load of signed-in pages. */
 export function AppLoadingScreen() {
+  const { theme } = useAppTheme();
+  const isGoogleDark = theme === "google-dark";
   const booted = appBooted;
+
   useEffect(() => {
     return () => {
       appBooted = true;
     };
   }, []);
+
   if (booted) return <InlinePageLoader />;
+
   return (
     <div
-      className="dashboard-shell dark fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-background text-foreground"
+      className={
+        isGoogleDark
+          ? "dashboard-shell dark fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-background text-foreground"
+          : "dashboard-shell fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-[#f7f5ff] text-[#191a2c]"
+      }
       role="status"
       aria-busy="true"
       aria-label="Loading"
     >
       <img
-        src={symbolLight}
+        src={isGoogleDark ? symbolLight : symbolDark}
         alt="Evoluir+ English AI"
         width={255}
         height={512}
@@ -40,7 +45,8 @@ export function AppLoadingScreen() {
         className="h-24 w-auto animate-pulse"
       />
       <span className="font-display text-base font-semibold" translate="no">
-        Evoluir<span className="text-brand-green">+</span> English AI
+        Evoluir<span className={isGoogleDark ? "text-brand-green" : "text-[#6750a4]"}>+</span>{" "}
+        English AI
       </span>
     </div>
   );
