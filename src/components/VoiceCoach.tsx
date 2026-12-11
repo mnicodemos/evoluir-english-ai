@@ -729,7 +729,7 @@ export function VoiceCoach({
         </div>
       )}
 
-      <section className="card-soft flex h-[min(72dvh,54rem)] min-h-[20rem] flex-col overflow-hidden sm:min-h-[22rem]">
+      <section className="card-soft flex h-[min(64.8dvh,48.6rem)] min-h-[20rem] flex-col overflow-hidden sm:min-h-[22rem]">
         <Conversation>
           <ConversationContent className="gap-5 p-5">
             {messages.map((message, index) => (
