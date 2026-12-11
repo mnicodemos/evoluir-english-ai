@@ -1270,66 +1270,47 @@ html:not([data-app-theme="google-dark"]) .dashboard-shell .mobile-bottom-nav {
 }
 
 
-/* Public entry pages: Material 3 Expressive treatment for the Soft theme only. */
+/* Public entry pages: Material 3 Expressive shape and interaction language
+   for Soft, while preserving the existing Soft palette and page contrast. */
 html:not([data-app-theme="google-dark"]) .public-entry-theme.public-soft-theme {
-  color-scheme: light;
-  --background: #f7f5ff;
-  --foreground: #191a2c;
-  --card: #ffffff;
-  --card-foreground: #191a2c;
-  --popover: #ffffff;
-  --popover-foreground: #191a2c;
-  --primary: #6750a4;
-  --primary-foreground: #ffffff;
-  --secondary: #e9ddff;
-  --secondary-foreground: #35245f;
-  --muted: #efedf5;
-  --muted-foreground: #5f5b70;
-  --accent: #e8def8;
-  --accent-foreground: #35245f;
-  --border: #e5e0ef;
-  --input: #e5e0ef;
-  --ring: #6750a4;
-  background: #f7f5ff !important;
-  color: #191a2c;
+  color-scheme: inherit;
+  background: var(--background);
+  color: var(--foreground);
 }
 html:not([data-app-theme="google-dark"]) .public-entry-theme.public-soft-theme header {
-  border-color: #e5e0ef;
-  background: rgb(247 245 255 / 92%);
-  backdrop-filter: blur(20px);
+  border-color: var(--border);
+  background: color-mix(in srgb, var(--background) 94%, transparent);
+  backdrop-filter: none;
 }
 html:not([data-app-theme="google-dark"]) .public-entry-theme.public-soft-theme .card-soft,
 html:not([data-app-theme="google-dark"]) .public-entry-theme.public-soft-theme [class*="rounded-2xl"][class*="border"] {
-  border-color: #e8e2f3;
+  border-color: var(--border);
   border-radius: 1.75rem;
-  background: #ffffff;
-  box-shadow: 0 8px 28px rgb(44 32 82 / 7%);
+  background: var(--card);
+  box-shadow: var(--shadow-soft);
 }
 html:not([data-app-theme="google-dark"]) .public-entry-theme.public-soft-theme :is(button, a[class*="bg-primary"]) {
   border-radius: 9999px;
 }
 html:not([data-app-theme="google-dark"]) .public-entry-theme.public-soft-theme :is(input, textarea, select) {
   border-radius: 1rem;
-  border-color: #d8d0e8;
-  background: #ffffff;
-  color: #191a2c;
+  border-color: var(--input);
+  background: var(--background);
+  color: var(--foreground);
 }
 html:not([data-app-theme="google-dark"]) .public-entry-theme.public-soft-theme .text-gradient-growth {
-  background: linear-gradient(110deg, #6750a4, #8b5cf6 58%, #00796b);
+  background: linear-gradient(110deg, var(--primary), var(--accent), var(--success));
   background-clip: text;
   -webkit-background-clip: text;
   color: transparent;
 }
 html:not([data-app-theme="google-dark"]) .public-entry-theme.public-soft-theme .surface-hero {
-  background: radial-gradient(ellipse at 70% 30%, #e7ddff 0%, #f1edff 45%, transparent 75%);
-}
-html:not([data-app-theme="google-dark"]) .public-entry-theme.public-soft-theme [class*="to-[#0B0B0C]"] {
-  display: none;
+  background: radial-gradient(ellipse at 70% 30%, color-mix(in srgb, var(--primary) 18%, transparent) 0%, color-mix(in srgb, var(--accent) 12%, transparent) 45%, transparent 75%);
 }
 html:not([data-app-theme="google-dark"]) .public-entry-theme.public-soft-theme .text-success {
-  color: #087f70;
+  color: var(--success);
 }
 html:not([data-app-theme="google-dark"]) .public-entry-theme.public-soft-theme .bg-success\/10,
 html:not([data-app-theme="google-dark"]) .public-entry-theme.public-soft-theme .bg-success\/12 {
-  background-color: #d8f3eb;
+  background-color: color-mix(in srgb, var(--success) 12%, transparent);
 }
