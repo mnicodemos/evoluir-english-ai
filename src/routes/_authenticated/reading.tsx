@@ -26,6 +26,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { CopyButton, EmailButton, WhatsAppButton } from "@/components/ShareActions";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { LoadingNotice } from "@/components/LoadingNotice";
 import { useProfile } from "@/hooks/useProfile";
 import { useLogTimeOnExit, useTimeSpent } from "@/hooks/useTimeSpent";
 import {
@@ -442,8 +443,7 @@ function ReadingWeek({
       <h2 id="reading-week-title" className="text-xs font-semibold text-muted-foreground">
         <span>{t("Your reading week")}</span> <span>·</span>{" "}
         <span className="text-foreground">{doneCount}</span> <span>{t("of")}</span>{" "}
-        <span>{plannedCount}</span>
-        <span>{t("days")}</span>
+        <span>{plannedCount}</span> <span>{t("days")}</span>
       </h2>
       <ol className="mt-2 grid max-w-xl grid-cols-7 gap-1.5">
         {week.map((entry) => {
@@ -890,10 +890,9 @@ function ReadingPage() {
             <div className={cn("space-y-3", TEXT_AREA)}>
               <Skeleton className="h-8 w-2/3" />
               <Skeleton className="h-40 w-full" />
-              <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-                {choice ? t("EVO is writing your text…") : t("Preparing today's reading…")}
-              </p>
+              <LoadingNotice
+                label={choice ? t("EVO is writing your text…") : t("Preparing today's reading…")}
+              />
             </div>
           ) : (
             <>

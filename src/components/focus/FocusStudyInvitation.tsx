@@ -10,6 +10,8 @@ import { useFocusTimer } from "@/hooks/useFocusTimer";
 import {
   canStartOfferedFocus,
   createFocusOfferGate,
+  declineFocusInvitation,
+  focusInvitationDeclined,
   STUDY_STARTED_EVENT,
 } from "@/lib/focusStudyOffer";
 import { focusSetActivity, focusStart, getFocusSnapshot, openFocusWidget } from "@/lib/focusTimer";
@@ -46,7 +48,7 @@ export function FocusStudyInvitation() {
         pendingOffer.current = true;
         return;
       }
-      if (focusInvitation.data === false) {
+      if (focusInvitation.data === false || focusInvitationDeclined()) {
         pendingOffer.current = false;
         return;
       }
@@ -84,7 +86,7 @@ export function FocusStudyInvitation() {
             openFocusWidget();
           },
         },
-        cancel: { label: t("Not now"), onClick: () => undefined },
+        cancel: { label: t("Not now"), onClick: declineFocusInvitation },
       });
     };
     const handleSyncReady = (event: Event) => {

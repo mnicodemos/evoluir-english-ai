@@ -13,7 +13,7 @@ import {
   unitTestKey,
 } from "@/lib/curriculum";
 import { REVIEW_TEST_QUESTIONS, unitTestQuestionCount } from "@/lib/lessonPlanSizing";
-import { isReviewLevel } from "@/lib/level";
+import { isLevelAbove, isReviewLevel } from "@/lib/level";
 
 import {
   callContentAi,
@@ -73,6 +73,9 @@ export const openCurriculumLesson = createServerFn({ method: "POST" })
       .eq("id", userId)
       .maybeSingle();
     const reviewLevel = isReviewLevel(plan.level, owner?.max_level ?? owner?.level);
+    if (isLevelAbove(plan.level, owner?.max_level ?? owner?.level)) {
+      throw new Error("This lesson belongs to a level you have not reached yet.");
+    }
 
     if (plan.reviewUnits.length > 0 && !reviewLevel) {
       // A review lesson opens once every lesson of the units it reviews is done

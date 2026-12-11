@@ -20,6 +20,7 @@ import {
 } from "react";
 import { showAppNotification } from "@/components/ui/AppNotificationToast";
 import { useAppTheme } from "@/lib/appTheme";
+import { allowFocusInvitationAgain } from "@/lib/focusStudyOffer";
 
 import { AdminPanelButton } from "@/components/AdminPanelButton";
 import { Button } from "@/components/ui/button";
@@ -264,6 +265,8 @@ export function ProfileMenu({
   const updateFocusInvitation = useMutation({
     mutationFn: (enabled: boolean) => setFocusInvitationEnabled(profile!.id, enabled),
     onSuccess: (enabled) => {
+      // Switching it on by hand also lifts a "Not now" given in this session.
+      if (enabled) allowFocusInvitationAgain();
       queryClient.setQueryData(["focus-invitation-enabled", profile?.id], enabled);
     },
     onError: () => {
@@ -526,7 +529,17 @@ export function ProfileMenu({
           <select
             id="app-theme"
             value={theme}
-            onChange={(event) => setTheme(event.target.value as "classic" | "google-dark")}
+            onChange={(event) => {
+              void setTheme(event.target.value as "classic" | "google-dark").catch(() => {
+                showAppNotification({
+                  title:
+                    lang === "pt"
+                      ? "O tema foi aplicado, mas não foi salvo na sua conta. Tente novamente."
+                      : "The theme was applied, but could not be saved to your account. Try again.",
+                  variant: "error",
+                });
+              });
+            }}
             className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground outline-none focus:ring-1 focus:ring-ring"
           >
             <option value="classic">Tema Dark</option>
@@ -534,8 +547,8 @@ export function ProfileMenu({
           </select>
           <p className="text-xs leading-relaxed text-muted-foreground">
             {lang === "pt"
-              ? "A preferência é salva neste dispositivo. Os temas funcionam de forma independente."
-              : "Your preference is saved on this device. Both themes work independently."}
+              ? "A preferência é salva na sua conta e vale em qualquer aparelho ao entrar."
+              : "Your preference is saved to your account and applies on any device when you sign in."}
           </p>
         </section>
 

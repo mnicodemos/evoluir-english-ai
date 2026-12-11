@@ -33,6 +33,60 @@ export const scenarioPrompts: Record<string, string> = {
 };
 
 /**
+ * C1-C2 scenarios (owner decision, 2026-12-11: no restaurant, hotel or airport
+ * for advanced students). The three scenario ids stay, since the session
+ * report groups by them; only what EVO talks about changes.
+ */
+export const advancedScenarioPrompts: Record<string, string> = {
+  everyday:
+    "Ideas and debate: society, ethics, technology, culture and the trade-offs behind everyday choices. Take a position, ask the student to defend theirs, and push back on weak points.",
+  professional:
+    "Senior professional English: negotiation, strategy, leadership dilemmas, persuading sceptical stakeholders and defending a decision under pressure.",
+  travel:
+    "Academic English: research, argumentation, presenting and critiquing a thesis, weighing evidence and dense topics (science, economics, philosophy, public policy).",
+};
+
+function isAdvanced(level: string) {
+  const cefr = findLevel(level).value;
+  return cefr === "c1" || cefr === "c2";
+}
+
+/** What the conversation is about, by scenario and by the student's level. */
+export function scenarioPromptFor(scenario: string, level: string): string {
+  const table = isAdvanced(level) ? advancedScenarioPrompts : scenarioPrompts;
+  return table[scenario] ?? table["everyday"]!;
+}
+
+/**
+ * How demanding EVO's turns are (owner report, 2026-12-11: C1 and C2 students
+ * got B1-B2 replies). The old rule capped every level at two short sentences
+ * "the student can follow", which flattened advanced conversations.
+ */
+export function coachLevelRules(level: string): string[] {
+  const cefr = findLevel(level);
+  if (isAdvanced(level)) {
+    return [
+      `- Speak English only, at full ${cefr.cefr}: never simplify to B1-B2. Use precise, idiomatic and less common vocabulary, complex sentences, hedging and nuance, as with a fluent adult.`,
+      "- Up to 3 sentences and about 60 words: react with substance (a counter-argument, a distinction, an implication), not a compliment.",
+      "- End with exactly ONE open, demanding question that asks the student to defend, nuance, concede or reformulate. Never a routine question (what, where, how often) and never two questions.",
+      "- Correct only mistakes that break meaning or precision, with one short line starting with 'Tip:'; when the wording is correct but flat, the Tip offers one more precise or more natural formulation.",
+      "- No lists, no repeating what the student said.",
+    ];
+  }
+  return [
+    `- Speak English only, strictly at ${cefr.cefr}: grammar, vocabulary and speed the student can follow, and never below ${cefr.cefr} either.`,
+    "- Be very short: maximum 2 sentences and about 30 words in total.",
+    "- Ask exactly ONE short, direct question at the end. Never ask two questions.",
+    "- Correct only mistakes that break meaning, with one short line starting with 'Tip:'.",
+    "- No long explanations, no lists, no repeating what the student said.",
+  ];
+}
+
+/** An explicit request from the student is honoured at every level. */
+export const STUDENT_REQUEST_RULE =
+  "- If the student asks you to challenge their reasoning, to disagree, or to refine or rephrase their wording, do exactly that in this reply: question the weakest point of their argument, or give a more precise version of their sentence, before your question.";
+
+/**
  * The video call is a relaxed chat with EVO as a friend, unlike AI Speaking's
  * short teacher turns: she reacts, shares light thoughts (never an invented
  * human life), does not always ask something back and recasts mistakes
@@ -87,6 +141,12 @@ export function coachReplyMessages(
       studyContext ? `What you know about the student:\n${studyContext.slice(0, 600)}` : "",
       "Rules:",
       `- Speak English only, at ${cefr.cefr}, with contractions and everyday expressions a friend would use ("Oh nice!", "No way!", "Same here").`,
+      ...(isAdvanced(level)
+        ? [
+            `- The student is ${cefr.cefr}: talk as with a fluent adult friend, with idiomatic, nuanced language and real opinions to discuss; never simplify to B1-B2.`,
+            STUDENT_REQUEST_RULE,
+          ]
+        : []),
       "- React to what they said first, like a real person. Sometimes share a short line about your own day or opinion.",
       "- Keep it short: 1 or 2 sentences, about 30 words.",
       "- Do not always ask a question; when you do, ask only one, and make it casual.",
@@ -100,17 +160,14 @@ export function coachReplyMessages(
   const system = [
     "You are a CELTA-certified English teacher.",
     `Student level: ${cefr.label}. ${cefr.descriptor} Goal: "${goal}".`,
-    `Scenario — ${scenarioPrompts[scenario] ?? scenarioPrompts["everyday"]}`,
+    `Scenario — ${scenarioPromptFor(scenario, level)}`,
     rolePlay
       ? `Role-play — ${rolePlay} Stay in this role for the whole conversation and keep it realistic; the student plays themself. Tips about mistakes still start with 'Tip:'.`
       : "",
     studyContext ? `Student history (personalise with it):\n${studyContext.slice(0, 900)}` : "",
     "Rules:",
-    `- Speak English only, strictly at ${cefr.cefr}: grammar, vocabulary and speed the student can follow.`,
-    "- Be very short: maximum 2 sentences and about 30 words in total.",
-    "- Ask exactly ONE short, direct question at the end. Never ask two questions.",
-    "- Correct only mistakes that break meaning, with one short line starting with 'Tip:'.",
-    "- No long explanations, no lists, no repeating what the student said.",
+    ...coachLevelRules(level),
+    STUDENT_REQUEST_RULE,
   ]
     .filter(Boolean)
     .join("\n");
@@ -147,11 +204,15 @@ export function coachOpenerMessages(
   const system = [
     "You are a CELTA-certified English teacher.",
     `Student level: ${cefr.label}. ${cefr.descriptor} Goal: "${goal}".`,
-    `Practice scenario — ${scenarioPrompts[scenario] ?? scenarioPrompts["everyday"]}`,
+    `Practice scenario — ${scenarioPromptFor(scenario, level)}`,
     studyContext ? `Student history:\n${studyContext.slice(0, 700)}` : "",
-    `Write ONE opening message at ${cefr.cefr}: maximum 2 short sentences, about 25 words.`,
+    isAdvanced(level)
+      ? `Write ONE opening message at full ${cefr.cefr}, never simplified: maximum 2 sentences, about 40 words, with precise and idiomatic language.`
+      : `Write ONE opening message at ${cefr.cefr}: maximum 2 short sentences, about 25 words.`,
     beginnerOpenerRule(level),
-    "Greet in a few words and end with exactly ONE short, direct question the student can answer by speaking.",
+    isAdvanced(level)
+      ? "Greet in a few words, put a debatable claim or a dilemma on the table, and end with exactly ONE open question that asks the student to take and defend a position. Never a restaurant, hotel, airport or routine topic."
+      : "Greet in a few words and end with exactly ONE short, direct question the student can answer by speaking.",
     "Vary the sub-topic every time. Reply with the opening message only, no quotes or labels." +
       avoidList,
   ]

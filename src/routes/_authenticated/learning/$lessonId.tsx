@@ -48,7 +48,11 @@ import { hasLessonPodcast } from "@/lib/reviewPodcast";
 import { lessonChecklist } from "@/lib/lessonChecklist";
 import { buildLessonGuide } from "@/lib/lessonGuide";
 import { lessonVideoEmbedUrl, vimeoVideoId } from "@/lib/lessonVideoDisplay";
-import { finalizeLessonQuiz, lessonCompletionUnlocksVocabulary } from "@/lib/quizCompletion";
+import {
+  finalizeLessonQuiz,
+  LESSON_QUIZ_PASS_SCORE,
+  lessonCompletionUnlocksVocabulary,
+} from "@/lib/quizCompletion";
 import { uiPt } from "@/lib/uiDictionary";
 import { useUiLang } from "@/lib/uiLang";
 import { dailyWords } from "@/lib/vocabularyPlan.functions";
@@ -56,6 +60,7 @@ import { vocabularySingleFlight } from "@/lib/vocabularySingleFlight";
 import { removeStorage, writeStorage } from "@/lib/safeStorage";
 import { announceStudyInteraction } from "@/lib/focusStudyOffer";
 import { lessonSkillLabel } from "@/lib/lessonPresentation";
+import { LoadingNotice } from "@/components/LoadingNotice";
 import { refreshLearningCompletion } from "@/lib/learningCompletionCache";
 
 const LESSON_TABS = new Set(["summary", "audio", "flashcards", "quiz"]);
@@ -102,6 +107,11 @@ function LessonPage() {
   });
 
   const [videoProgress, setVideoProgress] = useState<number | null>(null);
+  // The quiz was just passed in this visit: the checklist turns at once,
+  // before the saved completion is read back (owner report, 2026-12-11: "Pass
+  // the quiz" stayed "still to do" until a reload).
+  const [passedNow, setPassedNow] = useState(false);
+  useEffect(() => setPassedNow(false), [lessonId]);
   const [lessonAudioImageFailed, setLessonAudioImageFailed] = useState(false);
   // Remember which tab the user was on so leaving mid-lesson brings them back.
   const [activeTab, setActiveTab] = usePersistentState<string>(`lesson-tab:${lessonId}`, "summary");
@@ -196,7 +206,7 @@ function LessonPage() {
     videoWatched: progress >= 100,
     cardsTotal: data?.flashcards.length ?? 0,
     cardsReviewed: reviewedCards,
-    quizPassed: !!data?.userLesson?.completed_at,
+    quizPassed: passedNow || !!data?.userLesson?.completed_at,
     quizOnly: isReviewUnit || !!repairPlan?.isReviewTest,
   });
 
@@ -211,6 +221,8 @@ function LessonPage() {
   async function finishLesson(score: number, attemptKey: string) {
     if (!profile) return;
     const wasAlreadyCompleted = !!data?.userLesson?.completed_at;
+    // The server already graded this attempt; show the pass while it is saved.
+    if (score >= LESSON_QUIZ_PASS_SCORE) setPassedNow(true);
     const result = await finalizeLessonQuiz(score, {
       persistLegacy: async () => {
         // Lessons do not feed the Your progress bars: each bar comes from its own
@@ -224,6 +236,7 @@ function LessonPage() {
       },
     }).catch(() => null);
     if (!result) {
+      setPassedNow(false);
       toast.error("The lesson could not be saved as completed. Open it again or redo the quiz.");
       return;
     }
@@ -236,6 +249,22 @@ function LessonPage() {
       toast.info("Score below 70%. Review the lesson and retake the quiz to complete it.");
       return;
     }
+    // The saved completion, written into this lesson's own read at once, then
+    // every other reader is refreshed from the database.
+    queryClient.setQueryData<typeof data>(["lesson", lessonId], (current) =>
+      current
+        ? {
+            ...current,
+            userLesson: {
+              lesson_id: lessonId,
+              video_progress: current.userLesson?.video_progress ?? 0,
+              progress: current.userLesson?.progress ?? 100,
+              ...current.userLesson,
+              completed_at: current.userLesson?.completed_at ?? new Date().toISOString(),
+            },
+          }
+        : current,
+    );
     queryClient.invalidateQueries({ queryKey: ["user-lessons"] });
     queryClient.invalidateQueries({ queryKey: ["quiz-results"] });
     queryClient.invalidateQueries({ queryKey: ["profile"] });
@@ -290,6 +319,7 @@ function LessonPage() {
       <AppShell>
         {isLoading ? (
           <div className="space-y-4">
+            <LoadingNotice label="Opening your lesson…" />
             <Skeleton className="h-8 w-64" />
             <Skeleton className="h-64 w-full" />
           </div>

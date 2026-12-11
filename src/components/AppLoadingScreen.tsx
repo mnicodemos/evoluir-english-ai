@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 
+import { LoadingNotice } from "@/components/LoadingNotice";
 import symbolLight from "@/assets/evoluir-symbol-light.webp";
 
 // Once the first app load has completed, route changes use an inline loader.
@@ -40,6 +41,10 @@ export function AppLoadingScreen() {
         Evoluir<span className="text-brand-green">+</span>{" "}
         English AI
       </span>
+      {/* A moving bar, so the first load never looks frozen. */}
+      <div className="h-1 w-32 overflow-hidden rounded-full bg-white/10" aria-hidden="true">
+        <div className="loading-notice-bar h-full w-1/3 rounded-full bg-brand-green" />
+      </div>
     </div>
   );
 }
@@ -47,13 +52,8 @@ export function AppLoadingScreen() {
 /** A thin loader inside the page area: menus and bars stay where they are. */
 export function InlinePageLoader() {
   return (
-    <div
-      role="status"
-      aria-busy="true"
-      aria-label="Loading"
-      className="flex min-h-[40vh] flex-1 items-center justify-center"
-    >
-      <span className="size-6 animate-spin rounded-full border-2 border-white/10 border-t-brand-green" />
+    <div className="flex min-h-[40vh] flex-1 items-center justify-center">
+      <LoadingNotice className="w-full max-w-xs" />
     </div>
   );
 }

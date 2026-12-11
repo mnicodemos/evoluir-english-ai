@@ -434,6 +434,27 @@
 /* Each page arrives with a short fade (user request: app feel). Opacity only:
    a transform on <main> would pin fixed-position children, like the video
    call screen, to the page instead of the screen. */
+@keyframes loading-notice-slide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+
+.loading-notice-bar {
+  animation: loading-notice-slide 1.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-notice-bar {
+    animation: none;
+    width: 100%;
+    opacity: 0.5;
+  }
+}
+
 @keyframes page-in {
   from {
     opacity: 0;

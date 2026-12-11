@@ -1,3 +1,4 @@
+import { useUiLang } from "@/lib/uiLang";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
@@ -66,6 +67,7 @@ const SKILL_LABELS: Record<string, string> = {
 };
 
 function StudyPlanPage() {
+  const { lang } = useUiLang();
   const { data: profile } = useProfile();
   const queryClient = useQueryClient();
 
@@ -167,7 +169,7 @@ function StudyPlanPage() {
           className="xl:col-span-2"
           title={<>Your study plan</>}
           description={
-            plan ? <>This week · {formatRange(plan.weekStart, plan.weekEnd)}</> : undefined
+            plan ? <>This week · {formatRange(plan.weekStart, plan.weekEnd, lang)}</> : undefined
           }
         />
 
@@ -357,12 +359,13 @@ const STATUS_TEXT: Record<StudyPlanDay["status"], string> = {
   today: "Today",
   missed: "Missed",
   upcoming: "Upcoming",
+  before_start: "Before you joined",
 };
 
 /** "Oct 5 – Oct 11" from two YYYY-MM-DD dates (calendar dates, no time zone shift). */
-function formatRange(start: string, end: string) {
+function formatRange(start: string, end: string, lang: "en" | "pt") {
   const fmt = (date: string) =>
-    new Date(`${date}T12:00:00Z`).toLocaleDateString("en-US", {
+    new Date(`${date}T12:00:00Z`).toLocaleDateString(lang === "pt" ? "pt-BR" : "en-US", {
       month: "short",
       day: "numeric",
       timeZone: "UTC",

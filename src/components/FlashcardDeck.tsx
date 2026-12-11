@@ -11,7 +11,7 @@ import {
   type UserFlashcard,
 } from "@/hooks/useLearning";
 import { usePersistentState } from "@/hooks/usePersistentState";
-import { reversedCard, sessionCardState } from "@/lib/flashcards";
+import { cardTranslationLine, reversedCard, sessionCardState } from "@/lib/flashcards";
 import { speakEnglish } from "@/lib/speech";
 import { useUiLang } from "@/lib/uiLang";
 import { uiPt } from "@/lib/uiDictionary";
@@ -229,7 +229,7 @@ export function FlashcardDeck({
               {/* The meaning in Portuguese (owner request, 2026-10-30: it was stored but never shown). */}
               {!reversed && card.translation?.trim() ? (
                 <p className="text-sm font-medium text-black/70" translate="no">
-                  {card.translation}
+                  {cardTranslationLine(card, answerText)}
                 </p>
               ) : null}
               {card.example && card.example !== answerText && (

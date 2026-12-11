@@ -16,7 +16,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { UiLangProvider, useUiLang } from "@/lib/uiLang";
 import { uiPt } from "@/lib/uiDictionary";
-import { AppThemeProvider } from "@/lib/appTheme";
+import { AppThemeProvider, appThemeBootstrapScript } from "@/lib/appTheme";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { initSentry, setSentryUser } from "../lib/sentry";
@@ -154,21 +154,7 @@ function RootShell({ children }: { children: ReactNode }) {
         <HeadContent />
         <script
           dangerouslySetInnerHTML={{
-            __html: `
-              (function () {
-                var path = window.location.pathname;
-                var isPublicEntry = path === '/' || path === '/auth' || path.startsWith('/auth/');
-                var storedTheme = null;
-                try { storedTheme = window.localStorage.getItem('evoluir-app-theme'); } catch (_) {}
-                var theme = storedTheme === 'google-dark' ? 'google-dark' : 'classic';
-                document.documentElement.dataset.appTheme = theme;
-                if (isPublicEntry) {
-                  document.documentElement.classList.add('dark');
-                }
-                var themeColor = document.querySelector('meta[name="theme-color"]');
-                if (themeColor) themeColor.setAttribute('content', theme === 'google-dark' ? '#202124' : '#02060a');
-              })();
-            `,
+            __html: appThemeBootstrapScript(),
           }}
         />
       </head>

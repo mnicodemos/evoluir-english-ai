@@ -73,3 +73,44 @@ export function isFlashcardReviewed(
 ): boolean {
   return (state?.times_reviewed ?? 0) > 0;
 }
+
+
+function sameText(a: string, b: string) {
+  const fold = (value: string) =>
+    value
+      .trim()
+      .toLowerCase()
+      .replace(/[.!?…]+$/u, "");
+  return fold(a) === fold(b);
+}
+
+/**
+ * The Portuguese line on a card's back. The stored translation is of the
+ * card's word; when the back shows a whole sentence instead (a listen card:
+ * "Good morning. My name is Ana."), a bare "Bom dia" under it read as an
+ * incomplete translation of the sentence (owner report, 2026-12-11), so the
+ * line names the word it translates.
+ */
+export function cardTranslationLine(
+  card: Pick<Flashcard, "word" | "translation">,
+  answerText: string,
+): string {
+  const translation = card.translation?.trim() ?? "";
+  if (!translation) return "";
+  const word = card.word?.trim() ?? "";
+  return word && !sameText(word, answerText) ? `${word} = ${translation}` : translation;
+}
+
+/**
+ * What a card means, for the lesson guide: its definition, never its own word
+ * repeated (owner report, 2026-12-11: a C1 card read "proxy: Proxy", since a
+ * question card's answer is the word itself).
+ */
+export function cardMeaning(card: {
+  word: string;
+  definition?: string | null | undefined;
+  answer?: string | null | undefined;
+}): string {
+  const candidates = [card.answer, card.definition].map((value) => String(value ?? "").trim());
+  return candidates.find((value) => value && !sameText(value, card.word)) ?? "";
+}

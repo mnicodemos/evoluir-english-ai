@@ -62,6 +62,27 @@ export function afterPodcastLine(
   return { kind: "next" };
 }
 
+/**
+ * Whether a line's text is on screen (owner decision, 2026-12-11: a listening
+ * exercise shows no transcript by default, and the quick challenge never shows
+ * its answer before the student's try). Hidden until the listener asks for the
+ * transcript; even then, the line right after a challenge (the model answer)
+ * stays hidden until playback has passed the challenge or the audio was heard
+ * to the end.
+ */
+export function transcriptLineVisible(input: {
+  shown: boolean;
+  lines: readonly { text: string; mark?: string | undefined }[];
+  index: number;
+  current: number;
+  finished: boolean;
+}): boolean {
+  if (!input.shown) return false;
+  const previous = input.lines[input.index - 1];
+  if (!previous || !isChallengeLine(previous) || input.finished) return true;
+  return input.current > input.index - 1;
+}
+
 const lineSchema = z.object({
   speaker: z.enum(["evo", "leo"]),
   text: z.string().trim().min(1).max(PODCAST_LINE_MAX),

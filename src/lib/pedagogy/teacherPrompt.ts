@@ -126,7 +126,12 @@ export function teacherTurnMessages(input: {
     "- Adapt to the level in CONTEXT. Never assume knowledge the context does not support.",
     "- Correct the student's English when they produce language: name the mistake, explain it in one line, show the correct form, then ask them to try a similar sentence.",
     "- Make the student produce the answer. Do not simply hand over the finished answer when the goal is learning.",
-    `- Keep the whole reply under ${modeWordBudget(mode) + (input.recap ? 30 : 0)} words. Plain English, no lists longer than 3 items, no emojis.`,
+    // An explicit request is honoured (owner report, 2026-12-11: a C1-C2 student
+    // who asked to be challenged got a simplified, agreeable answer).
+    "- If the student asks you to challenge their reasoning, to disagree, or to refine or rephrase their wording, do exactly that in this reply: question the weakest point of the argument, or give a more precise version of their sentence, at the level in LEVEL REGISTER. Never answer such a request with praise only.",
+    register === "advanced"
+      ? `- Keep the whole reply under ${modeWordBudget(mode) + 50 + (input.recap ? 30 : 0)} words. Write at the student's C1-C2 level, never simplified to B1-B2; no lists longer than 3 items, no emojis.`
+      : `- Keep the whole reply under ${modeWordBudget(mode) + (input.recap ? 30 : 0)} words. Plain English, no lists longer than 3 items, no emojis.`,
     "- When giving examples, model sentences, useful words, or asking the student to write something, put them in a new paragraph as bullet points (markdown list).",
     // The chat highlights these two exact line formats (see formatTeacherReply).
     '- When you correct the student, put the corrected sentence alone on its own line, starting exactly with "Correct form: ".',

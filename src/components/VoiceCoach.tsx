@@ -708,7 +708,7 @@ export function VoiceCoach({
             <span className="shrink-0 text-xs text-muted-foreground">
               Or practise a real situation:
             </span>
-            {rolePlaysForGoal(profile?.goal).map((play, index) => (
+            {rolePlaysForGoal(profile?.goal, cefrLevel).map((play, index) => (
               <button
                 key={play.id}
                 type="button"

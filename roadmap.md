@@ -27,7 +27,7 @@
 
 - [x] Unificar os Toasts com a referência do Vocabulary, mantendo mensagens e ações
 
-- [ ] Oferecer Focus no início de uma interação de estudo, com escolha do aluno e sem convites repetidos no dia
+- [x] Oferecer Focus no início de uma interação de estudo, com escolha do aluno; "Agora não" vale pela sessão
 
 - [x] Arredondar a imagem desktop da EVO como Why this matters, sem mudar tamanho ou posição
 - [x] ~~Formatar Your trail como o selo B2~~ → substituído por botão secundário "Ver sua trilha →" (36px), com um só destaque no card Progresso de hoje
@@ -36,3 +36,6 @@
 - [ ] Testar "Marcar como lida" no aparelho (aguardando Marcelo)
 - [ ] Teste end-to-end do push diário; revisar fallback de alguns níveis
 - [x] Vocabulary: dismiss pronunciation toast on mic/speaker tap
+
+- [x] Correções 1 a 6 e tema salvo na conta (11/12/2026): checklist do quiz na hora, EVO no nível C1/C2, transcrição oculta, "Agora não" por sessão, avisos de carregamento, textos e plano semanal; 1.167 testes e verificação no navegador com as contas de teste. Não publicado.
+- [ ] Medir e reduzir os tempos de 15 a 50 s de geração por IA (lição, leitura, palavras) — fora desta rodada

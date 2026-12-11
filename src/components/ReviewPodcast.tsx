@@ -1,6 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
+  Eye,
+  EyeOff,
   Headphones,
   Languages,
   Loader2,
@@ -17,7 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { listeningLevelConfig } from "@/lib/listeningLevels";
 import { loadLessonPodcast } from "@/lib/reviewPodcast.functions";
-import { afterPodcastLine, PODCAST_SPEAKERS } from "@/lib/reviewPodcast";
+import { afterPodcastLine, PODCAST_SPEAKERS, transcriptLineVisible } from "@/lib/reviewPodcast";
 import { prepareSpeech, speakEnglish, stopSpeaking } from "@/lib/speech";
 import { transcribeAudio } from "@/lib/transcribe";
 import {
@@ -99,6 +101,10 @@ export function LessonPodcast({
   const [current, setCurrent] = useState(() => readPodcastPosition(lessonId));
   const [playing, setPlaying] = useState(false);
   const [showPt, setShowPt] = useState(false);
+  // A listening exercise: the transcript stays hidden until the student has
+  // listened and asks for it (owner decision, 2026-12-11).
+  const [showText, setShowText] = useState(false);
+  const [started, setStarted] = useState(() => progress > 0 || readPodcastPosition(lessonId) > 0);
   const [playbackError, setPlaybackError] = useState<string | null>(null);
   const run = useRef(0);
   const listRef = useRef<HTMLOListElement>(null);
@@ -149,6 +155,7 @@ export function LessonPodcast({
   /** Plays from a line to the end, or only that line (single, the ↻ button). */
   async function playFrom(start: number, single = false) {
     const id = ++run.current;
+    setStarted(true);
     setPlaybackError(null);
     setTurn(null);
     setSaid(null);
@@ -337,7 +344,29 @@ export function LessonPodcast({
             className="shrink-0 whitespace-nowrap px-3"
             size="sm"
             variant="outline"
-            onClick={() => setShowPt((value) => !value)}
+            disabled={!started}
+            title={started ? undefined : t("Listen first, then show the text")}
+            onClick={() => setShowText((value) => !value)}
+            aria-pressed={showText}
+          >
+            {showText ? (
+              <EyeOff className="size-4 shrink-0" aria-hidden="true" />
+            ) : (
+              <Eye className="size-4 shrink-0" aria-hidden="true" />
+            )}
+            {showText ? t("Hide transcript") : t("Show transcript")}
+          </Button>
+          <Button
+            className="shrink-0 whitespace-nowrap px-3"
+            size="sm"
+            variant="outline"
+            disabled={!started}
+            title={started ? undefined : t("Listen first, then show the text")}
+            onClick={() => {
+              // The translation sits under each line, so it brings the text with it.
+              if (!showPt) setShowText(true);
+              setShowPt((value) => !value);
+            }}
             aria-pressed={showPt}
           >
             <Languages className="size-4 shrink-0" aria-hidden="true" />
@@ -477,11 +506,20 @@ export function LessonPodcast({
         className={cn("max-h-80 space-y-2 overflow-y-auto pr-1", compact && "max-h-64 space-y-1.5")}
         translate="no"
       >
-        {lines.map((line, index) => (
+        {lines.map((line, index) => {
+          const visible = transcriptLineVisible({
+            shown: showText,
+            lines,
+            index,
+            current,
+            finished: progress >= 100,
+          });
+          return (
           <li key={index} className="flex items-start gap-1">
             <button
               type="button"
               onClick={() => void playFrom(index)}
+              aria-label={visible ? undefined : `${t("Play line")} ${index + 1}`}
               className={cn(
                 "flex min-w-0 flex-1 gap-3 rounded-lg p-2 text-left transition-colors",
                 index === current && (playing || current > 0 || turn !== null)
@@ -497,21 +535,31 @@ export function LessonPodcast({
               >
                 {PODCAST_SPEAKERS[line.speaker].name}
               </span>
-              <span className="min-w-0 space-y-0.5">
-                {line.mark === "mistake" || line.mark === "correction" ? (
-                  <span
-                    className={cn(
-                      "inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold ring-1 ring-inset",
-                      MARK_TONE[line.mark],
-                    )}
-                    translate="yes"
-                  >
-                    {line.mark === "mistake" ? t("Common mistake") : t("Correction")}
-                  </span>
-                ) : null}
-                <span className="block text-sm leading-relaxed">{line.text}</span>
-                {showPt && <span className="block text-xs text-muted-foreground">{line.pt}</span>}
-              </span>
+              {visible ? (
+                <span className="min-w-0 space-y-0.5">
+                  {line.mark === "mistake" || line.mark === "correction" ? (
+                    <span
+                      className={cn(
+                        "inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold ring-1 ring-inset",
+                        MARK_TONE[line.mark],
+                      )}
+                      translate="yes"
+                    >
+                      {line.mark === "mistake" ? t("Common mistake") : t("Correction")}
+                    </span>
+                  ) : null}
+                  <span className="block text-sm leading-relaxed">{line.text}</span>
+                  {showPt && <span className="block text-xs text-muted-foreground">{line.pt}</span>}
+                </span>
+              ) : (
+                <span
+                  className="min-w-0 self-center text-xs text-muted-foreground"
+                  translate="yes"
+                  aria-hidden="true"
+                >
+                  {showText ? t("The answer appears after your try") : t("Listen to this line")}
+                </span>
+              )}
             </button>
             {/* Hear only this line again (owner request, 2026-10-30). */}
             <button
@@ -524,7 +572,8 @@ export function LessonPodcast({
               <RotateCcw className="size-3.5" aria-hidden="true" />
             </button>
           </li>
-        ))}
+          );
+        })}
       </ol>
     </section>
   );

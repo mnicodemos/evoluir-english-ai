@@ -60,3 +60,17 @@ describe("Focus study invitation", () => {
     expect(isStudyInteraction(target(true, false))).toBe(true);
   });
 });
+
+describe("Not now silences the Focus invitation for the session", () => {
+  it("stays declined on every screen until the student switches it on again", async () => {
+    const { allowFocusInvitationAgain, declineFocusInvitation, focusInvitationDeclined } =
+      await import("./focusStudyOffer");
+    expect(focusInvitationDeclined()).toBe(false);
+    declineFocusInvitation();
+    expect(focusInvitationDeclined()).toBe(true);
+    // No account in the key: a sign-out and another sign-in keep it declined.
+    expect(focusInvitationDeclined()).toBe(true);
+    allowFocusInvitationAgain();
+    expect(focusInvitationDeclined()).toBe(false);
+  });
+});

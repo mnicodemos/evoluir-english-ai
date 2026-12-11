@@ -49,7 +49,7 @@ export async function loadStudyPlanFor(userId: string): Promise<StudyPlanResult>
 
   const { data: profile } = await supabaseAdmin
     .from("profiles")
-    .select("level, goal, daily_minutes, study_focus, study_days_per_week, study_days")
+    .select("level, goal, daily_minutes, study_focus, study_days_per_week, study_days, created_at")
     .eq("id", userId)
     .maybeSingle();
 
@@ -205,6 +205,7 @@ export async function loadStudyPlanFor(userId: string): Promise<StudyPlanResult>
       needs,
       today: studyToday(),
       practice,
+      startDate: profile?.created_at ? studyToday(new Date(profile.created_at)) : null,
     }),
   };
 }

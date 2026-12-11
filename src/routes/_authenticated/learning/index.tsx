@@ -1,3 +1,4 @@
+import { LoadingNotice } from "@/components/LoadingNotice";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Check, GraduationCap, RotateCcw } from "lucide-react";
 
@@ -135,8 +136,11 @@ function LearningCenter() {
           />
         )}
 
-        {isLoading ? (
+        {/* Until the profile is read there is no level to show: never another
+            level's path with a working Start button (owner report, 2026-12-11). */}
+        {isLoading || !profile ? (
           <div className="space-y-4">
+            <LoadingNotice label="Loading your learning path…" />
             <Skeleton className="h-28 w-full" />
             <Skeleton className="h-28 w-full" />
           </div>

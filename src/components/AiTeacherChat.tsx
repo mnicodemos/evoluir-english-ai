@@ -1,3 +1,4 @@
+import { LoadingNotice } from "@/components/LoadingNotice";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import {
@@ -326,7 +327,13 @@ export function AiTeacherChat({ lessonId }: { lessonId?: string }) {
       )}
 
       {/* Outside the scrolling chat, so the greeting never scrolls out of view. */}
-      {messages.length === 0 && (
+      {/* The saved conversation is still being read: say so instead of showing
+          the first-visit greeting, which made the history look gone for a
+          moment on every reload (owner report, 2026-12-11). */}
+      {messages.length === 0 && session.isPending && (
+        <LoadingNotice label={t("Loading your conversation…")} />
+      )}
+      {messages.length === 0 && !session.isPending && (
         <EvoGuide
           title={t("Hi! I'm EVO. I'm here to help you practise and develop your English.")}
           image="avatar"
@@ -336,7 +343,7 @@ export function AiTeacherChat({ lessonId }: { lessonId?: string }) {
       <div className="card-soft flex min-h-[16rem] flex-1 flex-col overflow-hidden p-0 sm:h-[min(62dvh,42rem)] sm:min-h-[22.5rem] sm:flex-none">
         <Conversation className="flex-1">
           <ConversationContent className="gap-6 p-4">
-            {messages.length === 0 && (
+            {messages.length === 0 && !session.isPending && (
               <div className="flex flex-col gap-4">
                 <div className="grid gap-2 sm:grid-cols-2">
                   {suggestions.map((suggestion) => (

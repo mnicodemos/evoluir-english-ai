@@ -129,3 +129,45 @@ export async function setReactivationEmailEnabled(
   if (result.error) throw result.error;
   return enabled;
 }
+
+const APP_THEME_KEY = "app_theme";
+
+/** The theme saved in the student's account, or null when none was chosen yet. */
+export async function getAppThemePreference(
+  userId: string,
+): Promise<"classic" | "google-dark" | null> {
+  const { data, error } = await supabase
+    .from("learning_profile")
+    .select("learning_preferences")
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (error) throw error;
+  const saved = asPreferences(data?.learning_preferences)[APP_THEME_KEY];
+  return saved === "classic" || saved === "google-dark" ? saved : null;
+}
+
+/** Saves the theme to the account without changing other learning preferences. */
+export async function setAppThemePreference(
+  userId: string,
+  theme: "classic" | "google-dark",
+): Promise<void> {
+  const { data, error } = await supabase
+    .from("learning_profile")
+    .select("learning_preferences")
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (error) throw error;
+  const learningPreferences = {
+    ...asPreferences(data?.learning_preferences),
+    [APP_THEME_KEY]: theme,
+  };
+  const result = data
+    ? await supabase
+        .from("learning_profile")
+        .update({ learning_preferences: learningPreferences })
+        .eq("user_id", userId)
+    : await supabase
+        .from("learning_profile")
+        .insert({ user_id: userId, learning_preferences: learningPreferences });
+  if (result.error) throw result.error;
+}

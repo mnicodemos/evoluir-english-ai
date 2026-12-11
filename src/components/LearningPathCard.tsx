@@ -274,7 +274,7 @@ export function CurriculumPath({ reviewLevel }: { reviewLevel?: string | null } 
                 disabled={busy || open.isPending}
               >
                 {busy ? <Loader2 className="size-4 animate-spin" /> : <Play className="size-4" />}
-                <span>{review && !next.started ? t("Start lesson") : t("Continue lesson")}</span>
+                <span>{next.started ? t("Continue lesson") : t("Start lesson")}</span>
               </Button>
             </section>
           );
@@ -349,7 +349,7 @@ export function CurriculumPath({ reviewLevel }: { reviewLevel?: string | null } 
                 <div className="flex min-h-12 items-center gap-3 lg:min-h-10 lg:shrink-0">
                   <Lock className="size-4 shrink-0 text-muted-foreground" />
                   <span className="min-w-0 flex-1 truncate text-sm lg:flex-none text-muted-foreground">
-                    {unit.title}
+                    <UnitTitle title={unit.title} />
                   </span>
                 </div>
                 <p
@@ -431,7 +431,7 @@ export function CurriculumPath({ reviewLevel }: { reviewLevel?: string | null } 
                     <Lock className="size-4 shrink-0 text-muted-foreground" />
                   )}
                   <span className="min-w-0 w-0 flex-1 truncate text-sm font-medium text-muted-foreground">
-                    {unit.title}
+                    <UnitTitle title={unit.title} />
                   </span>
                   {!allDone || review ? (
                     <span className="shrink-0 text-xs text-muted-foreground">
@@ -455,7 +455,9 @@ export function CurriculumPath({ reviewLevel }: { reviewLevel?: string | null } 
               ) : (
                 <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
                   <div className="min-w-0">
-                    <h3 className="font-semibold">{unit.title}</h3>
+                    <h3 className="font-semibold">
+                      <UnitTitle title={unit.title} />
+                    </h3>
                     {unit.unit === 6 && (
                       <p className="text-xs text-muted-foreground">
                         Optional review · does not block the Final Test
@@ -518,5 +520,21 @@ export function CurriculumPath({ reviewLevel }: { reviewLevel?: string | null } 
         )}
       </div>
     </div>
+  );
+}
+
+
+/**
+ * "Unit 1 — First Contact": the word "Unit" is interface text and follows the
+ * language on screen, while the unit's name stays as written (owner report,
+ * 2026-12-11: units 1-5 read "Unit" beside "Unidade 6" in Portuguese).
+ */
+function UnitTitle({ title }: { title: string }) {
+  const match = /^Unit (\d+) — (.+)$/.exec(title);
+  if (!match) return <>{title}</>;
+  return (
+    <>
+      <span>Unit</span> {match[1]} — <span>{match[2]}</span>
+    </>
   );
 }

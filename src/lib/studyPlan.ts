@@ -132,10 +132,17 @@ export type StudyPlanInput = {
   today?: string;
   /** Practice done this week; it marks the plan days of the same skill as done. */
   practice?: PlanPractice[];
+  /** The day the account was created (YYYY-MM-DD, São Paulo); earlier plan days are never missed. */
+  startDate?: string | null;
 };
 
-/** done = practised this week · today · missed = earlier this week, not done · upcoming. */
-export type PlanDayStatus = "done" | "today" | "missed" | "upcoming";
+/**
+ * done = practised this week · today · missed = earlier this week, not done ·
+ * upcoming · before_start = a plan day earlier than the day the account was
+ * created (owner report, 2026-12-11: a student who joined on Thursday saw
+ * Monday and Wednesday as "Missed").
+ */
+export type PlanDayStatus = "done" | "today" | "missed" | "upcoming" | "before_start";
 
 export type StudyPlanDay = {
   day: string;
@@ -356,7 +363,14 @@ export function buildStudyPlan(input: StudyPlanInput): StudyPlan {
       lessonId: lesson?.id ?? null,
       level: lesson ? lesson.level : input.level,
       completed: false,
-      status: date === today ? "today" : date < today ? "missed" : "upcoming",
+      status:
+        date === today
+          ? "today"
+          : date < today
+            ? input.startDate && date < input.startDate
+              ? "before_start"
+              : "missed"
+            : "upcoming",
     };
   });
 

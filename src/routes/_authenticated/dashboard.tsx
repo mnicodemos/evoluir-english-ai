@@ -1130,10 +1130,10 @@ function Dashboard() {
                                 : "text-muted-foreground/50";
                             const sr =
                               card.state === "done"
-                                ? "Done today."
+                                ? t("Done today.")
                                 : card.state === "attention"
-                                  ? "Needs attention."
-                                  : "Nothing yet.";
+                                  ? t("Needs attention.")
+                                  : t("Nothing yet.");
                             const valueClass =
                               card.state === "attention"
                                 ? "text-warning"

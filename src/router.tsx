@@ -1,5 +1,6 @@
 import { QueryClient } from "@tanstack/react-query";
 import { createRouter } from "@tanstack/react-router";
+import { InlinePageLoader } from "./components/AppLoadingScreen";
 import { routeTree } from "./routeTree.gen";
 
 export const getRouter = () => {
@@ -22,6 +23,12 @@ export const getRouter = () => {
     context: { queryClient },
     scrollRestoration: true,
     defaultPreloadStaleTime: 0,
+    // A page that is not ready within a moment shows a loading line in its own
+    // place (owner report, 2026-12-11: the previous screen stayed up as if it
+    // were the new one). Kept on screen long enough not to flicker.
+    defaultPendingComponent: InlinePageLoader,
+    defaultPendingMs: 200,
+    defaultPendingMinMs: 300,
   });
 
   return router;

@@ -44,3 +44,39 @@ export function createFocusOfferGate(read = readStorage, write = writeStorage) {
     return true;
   };
 }
+
+const FOCUS_DECLINED_KEY = "evoluir-focus-invitation-declined";
+let declinedInMemory = false;
+
+/**
+ * "Not now" silences the invitation for the rest of this browser session
+ * (owner decision, 2026-12-11): on every screen and for whoever signs in next
+ * in the same session, so it is not tied to an account. A new session, or the
+ * student switching the invitation on by hand in the profile, offers it again.
+ */
+export function declineFocusInvitation() {
+  declinedInMemory = true;
+  try {
+    window.sessionStorage.setItem(FOCUS_DECLINED_KEY, "1");
+  } catch {
+    // storage unavailable: the in-memory flag still covers this page load
+  }
+}
+
+export function focusInvitationDeclined() {
+  if (declinedInMemory) return true;
+  try {
+    return window.sessionStorage.getItem(FOCUS_DECLINED_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+export function allowFocusInvitationAgain() {
+  declinedInMemory = false;
+  try {
+    window.sessionStorage.removeItem(FOCUS_DECLINED_KEY);
+  } catch {
+    // storage unavailable
+  }
+}

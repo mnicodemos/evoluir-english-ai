@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { findCurriculumLesson } from "./curriculum";
 import {
   afterPodcastLine,
+  transcriptLineVisible,
   diagnoseReviewPodcast,
   hasLessonPodcast,
   isChallengeLine,
@@ -210,5 +211,34 @@ describe("lesson audio pauses", () => {
     expect(afterPodcastLine(line, true, true)).toEqual({ kind: "pause", ms: 11 * 450 });
     expect(shadowPauseMs("Hi")).toBe(1_800);
     expect(shadowPauseMs(Array(40).fill("word").join(" "))).toBe(9_000);
+  });
+});
+
+
+describe("lesson audio transcript", () => {
+  const lines = [
+    { text: "Let's talk about routines." },
+    { text: "What time do you get up? Pause and answer out loud.", mark: "challenge" },
+    { text: "I get up at seven." },
+    { text: "Great. See you next time." },
+  ];
+  const at = (index: number, current: number, shown = true, finished = false) =>
+    transcriptLineVisible({ shown, lines, index, current, finished });
+
+  it("hides every line until the listener asks for the transcript", () => {
+    expect(lines.map((_, index) => at(index, 3, false, true))).toEqual([false, false, false, false]);
+  });
+
+  it("keeps the model answer hidden until playback has passed the challenge", () => {
+    expect(at(0, 0)).toBe(true);
+    expect(at(1, 1)).toBe(true);
+    // Waiting on "Your turn": the answer is the next line and stays hidden.
+    expect(at(2, 1)).toBe(false);
+    expect(at(3, 1)).toBe(true);
+    expect(at(2, 2)).toBe(true);
+  });
+
+  it("shows the answer once the audio was heard to the end", () => {
+    expect(at(2, 0, true, true)).toBe(true);
   });
 });

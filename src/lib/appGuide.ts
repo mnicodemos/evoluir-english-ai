@@ -108,7 +108,7 @@ export const APP_GUIDE: GuideSection[] = [
     what: "The lessons of your level, in order, from the first unit to the Final Test.",
     steps: [
       "Open the next lesson: listen to the lesson audio, read the summary and review the cards, rating each one Again, Hard or Easy (a missed card comes back in the same round).",
-      "Every lesson has its Lesson audio: EVO and Leo talk about the topic, and you can follow every line with its translation. At the challenge, answer out loud before hearing EVO's model answer, and use ↻ or Repeat after to practise each line.",
+      "Every lesson has its Lesson audio: EVO and Leo talk about the topic. Listen first; the transcript and its translation stay hidden until you ask for them. At the challenge, answer out loud before hearing EVO's model answer, and use ↻ or Repeat after to practise each line.",
       "Answer the quiz: 70% or more completes the lesson. After checking it, each answer explains why; at A1-A2 the explanation also shows in Portuguese.",
       "After 21 of the 30 lessons, the Final Test opens; 70% moves you up a level.",
     ],
@@ -278,7 +278,7 @@ export const APP_GUIDE: GuideSection[] = [
     ],
     more: [
       "Give a goal a deadline and milestones to see how far you are.",
-      "When you start interacting with study content, the app offers Focus once a day on this device. Choose Start Focus or Not now; the timer never starts on its own.",
+      "When you start interacting with study content, the app offers Focus. Choose Start Focus or Not now; the timer never starts on its own, and after Not now the invitation stays away until your next session.",
       "Change a goal, task or habit with its pencil (Edit).",
       "Tick a habit like Study English automatically on your English study days, so it keeps the same run as your streak.",
       "Stuck between options? Open Decisions: list the options and the criteria that matter, give each a weight and a score, and see the best option, test other weights in What if?, ask EVO for an analysis and turn your choice into a goal.",

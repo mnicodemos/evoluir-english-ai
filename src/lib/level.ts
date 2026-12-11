@@ -103,6 +103,19 @@ export function isReviewLevel(
 }
 
 /**
+ * A level the student has not reached yet. Its lessons never open (owner
+ * report, 2026-12-11: before the profile loaded, the path showed another
+ * level's first lesson, and the server opened it for an A1 student).
+ */
+export function isLevelAbove(
+  level: string | null | undefined,
+  highest: string | null | undefined,
+): boolean {
+  if (!level || !highest) return false;
+  return LEVELS.indexOf(findLevel(level)) > LEVELS.indexOf(findLevel(highest));
+}
+
+/**
  * The level whose weekly league a student plays in: the highest level reached
  * (max_level), so reviewing an earlier level never moves them to an easier
  * league. Mirrors coalesce(max_level, level) in weekly_league().

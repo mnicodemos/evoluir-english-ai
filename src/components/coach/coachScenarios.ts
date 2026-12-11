@@ -79,14 +79,48 @@ const BEGINNER_FALLBACK_OPENERS: Record<(typeof scenarios)[number]["id"], readon
   ],
 };
 
-/** The fixed openers that fit the student's level: simple ones for A1-A2. */
+/**
+ * Fixed openers for C1-C2 (owner decision, 2026-12-11: advanced students get
+ * debate, argumentation, academic work and dense topics, never a restaurant,
+ * hotel or airport). Same three scenario ids, another subject matter.
+ */
+const ADVANCED_FALLBACK_OPENERS: Record<(typeof scenarios)[number]["id"], readonly string[]> = {
+  everyday: [
+    "Let's debate. Some argue that convenience has quietly eroded our patience. Where do you stand, and why?",
+    "Here's a claim to test: social media has made us better informed but worse at disagreeing. Do you buy that?",
+    "A dilemma for you: should cities ban cars from their centres, even if local businesses suffer? Defend your view.",
+    "People often say talent is overrated and discipline is what counts. How far would you go along with that?",
+    "Let's argue it out: is it ever right to break a promise for someone's own good? Make your case.",
+    "Remote friendships are just as deep as face-to-face ones, or so some claim. What would you push back on?",
+  ],
+  professional: [
+    "You must cut a project your team loves to protect the budget. How would you justify the decision to them?",
+    "A key client demands a deadline you believe is unrealistic. Walk me through how you would negotiate it.",
+    "Your board is sceptical about investing in AI this year. What argument would you lead with to win them over?",
+    "Two senior colleagues disagree publicly and it is hurting the team. How would you handle it, and at what cost?",
+    "Some leaders say transparency should have limits. Where would you draw the line in a restructuring, and why?",
+    "You inherited a strategy you think is flawed. How do you challenge it without undermining your predecessor?",
+  ],
+  travel: [
+    "Let's go academic. Is peer review still the best safeguard of research quality, or has it become a bottleneck?",
+    "Suppose you had to defend a thesis that economic growth and sustainability are compatible. What is your core argument?",
+    "A study finds a correlation and the press reports it as a cause. How would you critique that reasoning?",
+    "Should universities prioritise research that has no obvious application? Argue for or against.",
+    "Imagine presenting a paper to a hostile audience. Which objection to your own field worries you most, and why?",
+    "Some claim that data without theory tells us nothing. To what extent do you agree?",
+  ],
+};
+
+/** The fixed openers that fit the student's level: simple for A1-A2, dense for C1-C2. */
 export function fallbackOpenersFor(
   scenarioId: (typeof scenarios)[number]["id"],
   level: string | null | undefined,
 ): readonly string[] {
-  const beginner = level === "a1" || level === "a2";
+  const code = (level ?? "").trim().toLowerCase();
   const scenario = scenarios.find((item) => item.id === scenarioId) ?? scenarios[0];
-  return beginner ? BEGINNER_FALLBACK_OPENERS[scenario.id] : scenario.fallbackOpeners;
+  if (code === "a1" || code === "a2") return BEGINNER_FALLBACK_OPENERS[scenario.id];
+  if (code === "c1" || code === "c2") return ADVANCED_FALLBACK_OPENERS[scenario.id];
+  return scenario.fallbackOpeners;
 }
 
 export const OPENERS_STORAGE_KEY = "ai-talking-openers-v2";
@@ -181,8 +215,80 @@ export const rolePlays: RolePlay[] = [
   },
 ];
 
+/**
+ * Real situations for C1-C2 (owner decision, 2026-12-11): debate,
+ * argumentation and academic or senior professional work instead of the
+ * service encounters above, which a fluent student gets through in two lines.
+ */
+export const advancedRolePlays: RolePlay[] = [
+  {
+    id: "formal-debate",
+    label: "Formal debate",
+    scenario: "everyday",
+    goals: ["conversation", "certification"],
+    role: "You are the opposing speaker in a formal debate. Take the side against the student's position, rebut their weakest point each turn and demand evidence, in demanding C1-C2 English.",
+    opener:
+      "Welcome to tonight's debate. The motion is: technology has done more to divide society than to unite it. Are you for or against, and what is your opening argument?",
+  },
+  {
+    id: "thesis-defence",
+    label: "Thesis defence",
+    scenario: "travel",
+    goals: ["certification", "study"],
+    role: "You are a rigorous examiner at the student's thesis defence. Probe the methodology, the evidence and the limits of the conclusions, one hard question at a time.",
+    opener:
+      "Good afternoon. Before we go into detail, summarise the central claim of your research and tell us why it matters.",
+  },
+  {
+    id: "negotiation",
+    label: "High-stakes negotiation",
+    scenario: "professional",
+    goals: ["work", "interview"],
+    role: "You are the tough counterpart in a contract negotiation. You have your own constraints, concede nothing for free and ask the student to justify every term.",
+    opener:
+      "Thanks for making the time. Frankly, your proposal is well above what we budgeted. What makes you confident it is worth the premium?",
+  },
+  {
+    id: "panel-discussion",
+    label: "Panel discussion",
+    scenario: "professional",
+    goals: ["work", "conversation"],
+    role: "You are the moderator of an expert panel. Put contested claims to the student, bring in an opposing expert view and ask them to respond to it precisely.",
+    opener:
+      "Welcome to the panel. Let me start with a provocation: most corporate sustainability pledges are little more than marketing. How would you respond?",
+  },
+  {
+    id: "academic-seminar",
+    label: "Academic seminar",
+    scenario: "travel",
+    goals: ["study", "certification"],
+    role: "You are a professor leading a graduate seminar. Ask the student to analyse an argument, weigh the evidence and consider the strongest objection to their reading.",
+    opener:
+      "Let's begin. It is often argued that free markets and equality pull in opposite directions. Which assumption behind that claim would you question first?",
+  },
+  {
+    id: "job-interview-senior",
+    label: "Senior job interview",
+    scenario: "professional",
+    goals: ["interview", "work"],
+    role: "You are a senior executive interviewing the student for a leadership role. Ask about hard decisions, failures and trade-offs, and follow up on vague answers.",
+    opener:
+      "Thank you for coming in. Tell me about a decision you made that was unpopular at the time, and how you defended it.",
+  },
+];
+
+/** The situations offered at a level: service encounters up to B2, dense ones from C1. */
+export function rolePlaysForLevel(level: string | null | undefined): RolePlay[] {
+  const code = (level ?? "").trim().toLowerCase();
+  return code === "c1" || code === "c2" ? advancedRolePlays : rolePlays;
+}
+
 /** Role-plays ordered so the ones matching the study plan goal come first. */
-export function rolePlaysForGoal(goal: string | null | undefined): RolePlay[] {
-  const matching = rolePlays.filter((play) => goal && play.goals.includes(goal));
-  return [...matching, ...rolePlays.filter((play) => !matching.includes(play))];
+export function rolePlaysForGoal(
+  goal: string | null | undefined,
+  level?: string | null,
+): RolePlay[] {
+  const pool = rolePlaysForLevel(level);
+  const matching = pool.filter((play) => goal && play.goals.includes(goal));
+  return [...matching, ...pool.filter((play) => !matching.includes(play))];
 }

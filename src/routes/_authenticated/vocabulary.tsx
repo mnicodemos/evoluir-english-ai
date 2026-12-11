@@ -33,6 +33,7 @@ import { ClockHands, DoneSeal } from "@/components/DoneSeal";
 import { Button } from "@/components/ui/button";
 
 import { Skeleton } from "@/components/ui/skeleton";
+import { LoadingNotice } from "@/components/LoadingNotice";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useFlashcardsDue } from "@/hooks/useFlashcardsDue";
 import { useLessonRound } from "@/hooks/useLessonRound";
@@ -726,6 +727,7 @@ function VocabularyOnline() {
           />
         ) : isLoading ? (
           <div className="mt-7 space-y-4">
+            <LoadingNotice label="Loading your words…" />
             <Skeleton className="h-40 w-full" />
             <Skeleton className="h-40 w-full" />
           </div>
@@ -748,6 +750,7 @@ function VocabularyOnline() {
             <TabsContent value="today">
               {dailyLoading ? (
                 <div className="mt-5 space-y-4">
+                  <LoadingNotice label="Loading your words…" />
                   <Skeleton className="h-40 w-full" />
                   <Skeleton className="h-40 w-full" />
                 </div>

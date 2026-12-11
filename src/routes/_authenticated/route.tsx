@@ -7,9 +7,9 @@ import { AppShellHost } from "@/components/AppShell";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
-  // Splash only on the first load; later page changes wait quietly (500 ms)
-  // with the current page still on screen.
-  pendingMs: 500,
+  // Splash only on the first load; later page changes show the page loader
+  // after a moment instead of leaving the previous page up.
+  pendingMs: 200,
   pendingMinMs: 0,
   pendingComponent: () => <AppLoadingScreen />,
   head: () => ({

@@ -22,8 +22,8 @@ export const appGuidePt: Record<string, string> = {
     "As lições do seu nível, em ordem, da primeira unidade até o Teste Final.",
   "Open the next lesson: listen to the lesson audio, read the summary and review the cards, rating each one Again, Hard or Easy (a missed card comes back in the same round).":
     "Abra a próxima lição: ouça o áudio da aula, leia o resumo e revise os cartões, dando a cada um Errei, Difícil ou Fácil (o cartão errado volta na mesma rodada).",
-  "Every lesson has its Lesson audio: EVO and Leo talk about the topic, and you can follow every line with its translation. At the challenge, answer out loud before hearing EVO's model answer, and use ↻ or Repeat after to practise each line.":
-    "Toda lição tem o seu Áudio da aula: a EVO e o Leo conversam sobre o tema, e você acompanha cada fala com a tradução. No desafio, responda em voz alta antes de ouvir a resposta modelo da EVO, e use ↻ ou Repetir depois para treinar cada fala.",
+  "Every lesson has its Lesson audio: EVO and Leo talk about the topic. Listen first; the transcript and its translation stay hidden until you ask for them. At the challenge, answer out loud before hearing EVO's model answer, and use ↻ or Repeat after to practise each line.":
+    "Toda lição tem seu Áudio da lição: a EVO e o Leo conversam sobre o tema. Ouça primeiro; a transcrição e a tradução ficam ocultas até você pedir. No desafio, responda em voz alta antes de ouvir a resposta modelo da EVO, e use ↻ ou Repetir depois para praticar cada fala.",
   "Answer the quiz: 70% or more completes the lesson. After checking it, each answer explains why; at A1-A2 the explanation also shows in Portuguese.":
     "Responda ao quiz: 70% ou mais conclui a lição. Depois da correção, cada resposta explica o porquê; no A1-A2 a explicação aparece também em português.",
   "After 21 of the 30 lessons, the Final Test opens; 70% moves you up a level.":
@@ -126,8 +126,8 @@ export const appGuidePt: Record<string, string> = {
     "O sininho da Home lista o que ainda está aberto hoje: seu plano, as revisões, a leitura do dia, os passos das metas, os hábitos e, quando liberar, a Prova Final.",
   "Use Focus for blocks of 15, 25 or 50 minutes, with two minutes of English in each break.":
     "Use o Foco em blocos de 15, 25 ou 50 minutos, com dois minutos de inglês em cada pausa.",
-  "When you start interacting with study content, the app offers Focus once a day on this device. Choose Start Focus or Not now; the timer never starts on its own.":
-    "Ao começar a interagir com o conteúdo de estudo, o app oferece o Focus uma vez por dia neste dispositivo. Escolha Iniciar Focus ou Agora não; o cronômetro nunca começa sozinho.",
+  "When you start interacting with study content, the app offers Focus. Choose Start Focus or Not now; the timer never starts on its own, and after Not now the invitation stays away until your next session.":
+    "Ao começar a interagir com o conteúdo de estudo, o app oferece o Focus. Escolha Iniciar Focus ou Agora não; o cronômetro nunca começa sozinho e, depois de Agora não, o convite só volta na próxima sessão.",
   "Add 1 to 3 goals: EVO gives you one small step for each goal every day.":
     "Adicione de 1 a 3 metas: a EVO dá um pequeno passo para cada meta todo dia.",
   "Give a goal a deadline and milestones to see how far you are.":

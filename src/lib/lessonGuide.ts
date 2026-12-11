@@ -7,6 +7,8 @@
  * not leak the quiz answers.
  */
 
+import { cardMeaning } from "@/lib/flashcards";
+
 export type GuideCard = {
   word: string;
   definition?: string | null;
@@ -96,7 +98,7 @@ export function buildLessonGuide(
   const attention = unique([
     ...cardList
       .filter((card) => String(card.difficulty) === "hard")
-      .map((card) => `${card.word}: ${String(card.answer || card.definition || "").trim()}`.trim())
+      .map((card) => `${card.word}: ${cardMeaning(card)}`.trim())
       .filter((item) => item.length > 4),
     SKILL_ATTENTION[String(lesson.skill ?? "")] ?? SKILL_ATTENTION["grammar"]!,
   ]).slice(0, 3);
@@ -104,7 +106,12 @@ export function buildLessonGuide(
   const quick = unique(
     cardList
       .map((card) => {
-        const meaning = String(card.definition || card.answer || "").trim();
+        const meaning = cardMeaning({
+          word: card.word,
+          // The definition first here: the quick list explains each word.
+          answer: card.definition,
+          definition: card.answer,
+        });
         return meaning ? `${card.word} — ${meaning}` : card.word;
       })
       .filter(Boolean),
