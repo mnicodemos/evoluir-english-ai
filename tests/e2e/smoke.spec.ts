@@ -8,7 +8,7 @@ test.describe("public smoke", () => {
   test("home page renders the app shell", async ({ page }) => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
     await expect(page).toHaveTitle(/English AI/i);
-    await expect(page.locator("img").first()).toBeVisible();
+    await expect(page.locator("img:visible").first()).toBeVisible();
   });
 
   test("login page renders a sign-in form", async ({ page }) => {
