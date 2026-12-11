@@ -248,7 +248,9 @@ function CommercialLanding() {
   const isGoogleDark = theme === "google-dark";
   useEffect(() => bumpLandingStat("visit"), []);
   return (
-    <div className={`dashboard-shell brand-dashboard-theme public-entry-theme min-h-screen overflow-x-clip bg-background text-foreground ${isGoogleDark ? "dark" : "public-soft-theme"}`}>
+    <div
+      className={`dashboard-shell brand-dashboard-theme public-entry-theme min-h-screen overflow-x-clip bg-background text-foreground ${isGoogleDark ? "dark" : "public-soft-theme"}`}
+    >
       <LaunchCampaignPopup />
       <header className="sticky top-0 z-50 border-b border-border/70 bg-background/90 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
@@ -258,7 +260,9 @@ function CommercialLanding() {
             className="flex min-w-0 items-center gap-2.5"
           >
             <Logo className="size-10 shrink-0 lg:size-[3.32rem]" />
-            <span className="truncate font-display text-sm font-semibold sm:text-base">English AI</span>
+            <span className="truncate font-display text-sm font-semibold sm:text-base">
+              English AI
+            </span>
           </Link>
 
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
