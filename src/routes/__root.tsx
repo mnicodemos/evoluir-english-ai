@@ -163,11 +163,10 @@ function RootShell({ children }: { children: ReactNode }) {
                 var theme = storedTheme === 'google-dark' ? 'google-dark' : 'classic';
                 document.documentElement.dataset.appTheme = theme;
                 if (isPublicEntry) {
-                  document.documentElement.classList.toggle('dark', theme === 'google-dark');
+                  document.documentElement.classList.add('dark');
                 }
                 var themeColor = document.querySelector('meta[name="theme-color"]');
-                if (themeColor && theme === 'classic') themeColor.setAttribute('content', '#f7f5ff');
-                else if (themeColor) themeColor.setAttribute('content', '#202124');
+                if (themeColor) themeColor.setAttribute('content', '#202124');
               })();
             `,
           }}

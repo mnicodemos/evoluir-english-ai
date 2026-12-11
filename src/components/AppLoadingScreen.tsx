@@ -1,8 +1,6 @@
 import { useEffect } from "react";
 
-import symbolDark from "@/assets/evoluir-symbol-dark.webp";
 import symbolLight from "@/assets/evoluir-symbol-light.webp";
-import { useAppTheme } from "@/lib/appTheme";
 
 // Once the first app load has completed, route changes use an inline loader.
 let appBooted = false;
@@ -13,8 +11,6 @@ export function isAppBooted() {
 
 /** Theme-aware splash for the first load of signed-in pages. */
 export function AppLoadingScreen() {
-  const { theme } = useAppTheme();
-  const isGoogleDark = theme === "google-dark";
   const booted = appBooted;
 
   useEffect(() => {
@@ -27,17 +23,13 @@ export function AppLoadingScreen() {
 
   return (
     <div
-      className={
-        isGoogleDark
-          ? "dashboard-shell dark fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-background text-foreground"
-          : "dashboard-shell fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-[#f7f5ff] text-[#191a2c]"
-      }
+      className="dashboard-shell dark fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-background text-foreground"
       role="status"
       aria-busy="true"
       aria-label="Loading"
     >
       <img
-        src={isGoogleDark ? symbolLight : symbolDark}
+        src={symbolLight}
         alt="Evoluir+ English AI"
         width={255}
         height={512}
@@ -45,7 +37,7 @@ export function AppLoadingScreen() {
         className="h-24 w-auto animate-pulse"
       />
       <span className="font-display text-base font-semibold" translate="no">
-        Evoluir<span className={isGoogleDark ? "text-brand-green" : "text-[#6750a4]"}>+</span>{" "}
+        Evoluir<span className="text-brand-green">+</span>{" "}
         English AI
       </span>
     </div>

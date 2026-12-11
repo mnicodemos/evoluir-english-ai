@@ -1267,6 +1267,7 @@ html[data-app-theme="google-dark"] .video-call-stage {
 /* Soft uses Material-inspired tonal roles, not a Google certification.
    Presentation only: never change layout, font metrics, spacing or dimensions.
    Explicit theme scoping keeps Google Dark and its surfaces independent. */
+html[data-app-theme="classic"],
 html[data-app-theme="classic"] .dashboard-shell {
   --surface: #202124;
   --surface-container-low: #26272b;
@@ -1325,9 +1326,10 @@ html[data-app-theme="classic"] .dashboard-shell .dashboard-tile {
   background-color: var(--surface-container);
 }
 
-html[data-app-theme="classic"] .dashboard-shell .graphite-panel,
+html[data-app-theme="classic"] .graphite-panel,
 html[data-app-theme="classic"] .graphite-panel.dashboard-shell.dark {
   background-color: var(--surface-container-high) !important;
+  color: var(--on-surface) !important;
   box-shadow: var(--shadow-floating) !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
@@ -1349,6 +1351,26 @@ html[data-app-theme="classic"] .dashboard-shell [data-sonner-toast] {
 
 html[data-app-theme="classic"] .dashboard-shell [data-sonner-toast] [data-description] {
   color: var(--on-surface-variant) !important;
+}
+
+/* Portals inherit Soft roles from html, even outside the page's shell. */
+html[data-app-theme="classic"] :is([role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [data-radix-popper-content-wrapper] > :not(.graphite-panel)) {
+  background-color: var(--surface-container-high);
+  color: var(--on-surface);
+  box-shadow: var(--shadow-floating);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* Custom Vocabulary and app notifications share the same tonal text roles. */
+html[data-app-theme="classic"] [data-sonner-toast] .pronunciation-hud {
+  color: var(--on-surface);
+}
+html[data-app-theme="classic"] [data-sonner-toast] .pronunciation-hud :is(.text-slate-300, .text-slate-400) {
+  color: var(--on-surface-variant);
+}
+html[data-app-theme="classic"] [data-sonner-toast] .pronunciation-hud .text-slate-100 {
+  color: var(--on-surface);
 }
 
 html[data-app-theme="classic"] .dashboard-shell .mobile-bottom-nav {
@@ -1382,7 +1404,7 @@ html:not([data-app-theme="google-dark"]) .dashboard-shell .mobile-bottom-nav {
 /* Public entry pages: Material 3 Expressive shape and interaction language
    for Soft, while preserving the existing Soft palette and page contrast. */
 html:not([data-app-theme="google-dark"]) .public-entry-theme.public-soft-theme {
-  color-scheme: inherit;
+  color-scheme: dark;
   background: var(--background);
   color: var(--foreground);
 }
@@ -1423,6 +1445,15 @@ html:not([data-app-theme="google-dark"]) .public-entry-theme.public-soft-theme .
 html:not([data-app-theme="google-dark"]) .public-entry-theme.public-soft-theme .bg-success\/10,
 html:not([data-app-theme="google-dark"]) .public-entry-theme.public-soft-theme .bg-success\/12 {
   background-color: color-mix(in srgb, var(--success) 12%, transparent);
+}
+
+/* Replace legacy turquoise lighting and black fades on public Soft screens.
+   Paint only: every original element keeps its dimensions and placement. */
+html[data-app-theme="classic"] .public-entry-theme [class*="bg-[radial-gradient"] {
+  background-image: radial-gradient(ellipse at 60% 45%, color-mix(in srgb, var(--primary) 8%, transparent), transparent 75%);
+}
+html[data-app-theme="classic"] .public-entry-theme [class*="to-[#0B0B0C]"] {
+  --tw-gradient-to: var(--background);
 }
 
 /* Keep the mobile landing hero highlight crisp: no fading gradient or shadow-like

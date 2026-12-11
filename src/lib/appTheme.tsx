@@ -21,6 +21,9 @@ export function AppThemeProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.dataset["appTheme"] = theme;
+    if (theme === "classic") {
+      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", "#202124");
+    }
     writeStorage(STORAGE_KEY, theme);
   }, [theme]);
 
