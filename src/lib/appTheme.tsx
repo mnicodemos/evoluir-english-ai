@@ -78,6 +78,9 @@ export function appThemeBootstrapScript() {
   `;
 }
 
+/** Waits before each read of the account's theme: at once, then two retries. */
+const THEME_READ_RETRY_MS = [0, 800, 2500] as const;
+
 const AppThemeContext = createContext<AppThemeContextValue | null>(null);
 
 function readDeviceTheme(): AppTheme | null {
@@ -95,6 +98,8 @@ export function AppThemeProvider({ children }: { children: ReactNode }) {
     () => readDeviceTheme() ?? DEFAULT_APP_THEME,
   );
   const userId = useRef<string | null>(null);
+  /** A signed-in account whose theme could not be read yet. */
+  const pendingUser = useRef<string | null>(null);
 
   useEffect(() => {
     paintTheme(theme);
@@ -109,6 +114,7 @@ export function AppThemeProvider({ children }: { children: ReactNode }) {
         // Signed out: the default theme, and nothing kept for the next person
         // who uses this device.
         userId.current = null;
+        pendingUser.current = null;
         removeStorage(APP_THEME_STORAGE_KEY);
         setThemeState(DEFAULT_APP_THEME);
         return;
@@ -116,14 +122,32 @@ export function AppThemeProvider({ children }: { children: ReactNode }) {
       if (userId.current === nextUserId) return;
       userId.current = nextUserId;
       const device = readDeviceTheme();
-      let account: AppTheme | null;
-      try {
-        account = await getAppThemePreference(nextUserId);
-      } catch {
-        // The account could not be read: keep what this device already shows.
-        return;
+      // The account's theme is read again a few times before giving up: one
+      // failed read right after sign-in used to leave the default theme on for
+      // the whole visit (test report, 2026-12-11: accounts with Soft saved
+      // opened in Dark).
+      let account: AppTheme | null = null;
+      let read = false;
+      for (const waitMs of THEME_READ_RETRY_MS) {
+        if (waitMs > 0) await new Promise((resolve) => window.setTimeout(resolve, waitMs));
+        if (!active || userId.current !== nextUserId) return;
+        try {
+          account = await getAppThemePreference(nextUserId);
+          read = true;
+          break;
+        } catch {
+          // Try again below.
+        }
       }
       if (!active || userId.current !== nextUserId) return;
+      if (!read) {
+        // Still unreadable: keep what this device shows and let the next
+        // sign-in event or tab focus ask again.
+        userId.current = null;
+        pendingUser.current = nextUserId;
+        return;
+      }
+      pendingUser.current = null;
       const resolved = resolveAppTheme({ signedIn: true, account, device });
       writeStorage(APP_THEME_STORAGE_KEY, resolved.theme);
       setThemeState(resolved.theme);
@@ -139,15 +163,23 @@ export function AppThemeProvider({ children }: { children: ReactNode }) {
       const nextUserId = session?.user.id ?? null;
       window.setTimeout(() => void follow(nextUserId), 0);
     });
+    // Coming back to the tab asks again for a theme that could not be read.
+    const retryPending = () => {
+      if (document.visibilityState === "visible" && pendingUser.current) {
+        void follow(pendingUser.current);
+      }
+    };
+    document.addEventListener("visibilitychange", retryPending);
     return () => {
       active = false;
+      document.removeEventListener("visibilitychange", retryPending);
       data.subscription.unsubscribe();
     };
   }, []);
 
   const setTheme = useCallback(async (next: AppTheme) => {
     setThemeState(next);
-    const current = userId.current;
+    const current = userId.current ?? pendingUser.current;
     if (!current) return;
     writeStorage(APP_THEME_STORAGE_KEY, next);
     await setAppThemePreference(current, next);

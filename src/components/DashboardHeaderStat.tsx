@@ -146,7 +146,10 @@ export function DashboardHeaderStat({
             {value}
           </span>
         ) : (
-          <span className="mt-0.5 line-clamp-2 break-words font-display text-lg font-bold leading-tight text-foreground">
+          // Whole words only: a narrow cell wrapped "Your wee/k"
+          // mid-word (test report, 2026-12-11); below xl the text is a step
+          // smaller so a long word still fits its line.
+          <span className="mt-0.5 line-clamp-2 font-display text-[15px] font-bold leading-tight text-foreground xl:text-lg">
             {value}
           </span>
         )}

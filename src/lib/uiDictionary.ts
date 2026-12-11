@@ -2980,4 +2980,41 @@ export const uiPt: Record<string, string> = {
   "Pronunciation & rhythm": "Pronúncia e ritmo",
   "Phrasal verbs & expressions": "Phrasal verbs e expressões",
   "Grammar in context": "Gramática em contexto",
+  // Test report fixes, 2026-12-11.
+  "Playing…":
+    "Tocando…",
+  "Saving your answer…":
+    "Salvando sua resposta…",
+  "EVO's voice did not play. Read her message above, or tap the speaker to try again.":
+    "A voz da EVO não tocou. Leia a mensagem dela acima ou toque no alto-falante para tentar de novo.",
+  "EVO's voice is busy, so your device's voice is reading. Tap the speaker to hear EVO again.":
+    "A voz da EVO está ocupada, então a voz do seu aparelho está lendo. Toque no alto-falante para ouvir a EVO de novo.",
+  "Your browser is holding the sound. Tap the speaker button to hear it.":
+    "Seu navegador está segurando o som. Toque no botão do alto-falante para ouvir.",
+  "A word moves to Learned after you remember it again in its next reviews (1, 3 and 7 days). A pronunciation of 70% or more moves it at once.":
+    "A palavra vai para Aprendidas depois que você lembra dela de novo nas próximas revisões (1, 3 e 7 dias). Uma pronúncia de 70% ou mais leva a palavra na hora.",
+  "Your skills are strong. Keep this one sharp.":
+    "Suas habilidades estão fortes. Mantenha esta em dia.",
+  "AI Teacher: up to":
+    "Professor de IA: até",
+  "messages a day":
+    "mensagens por dia",
+  "AI Speaking and video calls: up to":
+    "Fala com IA e videochamadas: até",
+  "replies from EVO a day":
+    "respostas da EVO por dia",
+  "Writing: up to":
+    "Escrita: até",
+  "corrections a day":
+    "correções por dia",
+  "Each day, up to":
+    "Por dia, até",
+  "AI Teacher messages,":
+    "mensagens ao Professor de IA,",
+  "replies from EVO and":
+    "respostas da EVO e",
+  "Writing corrections":
+    "correções de Escrita",
+  "Your conversation is back where you stopped. Tap the speaker to hear EVO's last message, or the microphone to answer.":
+    "Sua conversa voltou de onde você parou. Toque no alto-falante para ouvir a última mensagem da EVO ou no microfone para responder.",
 };

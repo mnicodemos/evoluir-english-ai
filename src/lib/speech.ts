@@ -26,6 +26,11 @@ export type SpeechOptions = {
   browserFallback?: boolean;
   /** Called once, when the first sound of this text is scheduled to play. */
   onStart?: () => void;
+  /**
+   * Called when EVO's voice is unavailable and the device's own voice reads
+   * the text (or its remainder) instead, so the screen can say so.
+   */
+  onFallback?: () => void;
   /** EVO (default) or Leo, her co-host in the review podcasts. */
   voice?: SpeechVoice;
 };
@@ -345,6 +350,8 @@ async function requestSpeech(
 
 /** Extra time allowed after the expected end before the voice is treated as finished. */
 export const PLAYBACK_END_GRACE_MS = 2_500;
+/** How long a blocked audio output is given to wake up before the voice call fails. */
+export const AUDIO_RESUME_WAIT_MS = 1_500;
 /** A stalled audio stream is dropped after this long without new sound. */
 export const SPEECH_STALL_MS = 20_000;
 
@@ -517,7 +524,24 @@ export async function speakEnglish(text: string, options: SpeechOptions = {}): P
   const AudioContextClass = window.AudioContext;
   if (!AudioContextClass) return speakWithBrowser(value, rate);
   audioContext ??= new AudioContextClass({ sampleRate: 24000 });
-  if (audioContext.state === "suspended") await audioContext.resume();
+  if (audioContext.state === "suspended") {
+    // A browser that blocks sound until the page is tapped leaves resume()
+    // waiting forever: the voice then "played" in silence with no message
+    // (test report, 2026-12-11). Give it a moment, then say what to do.
+    const resumed = audioContext.resume().then(
+      () => true,
+      () => false,
+    );
+    const ok = await Promise.race([
+      resumed,
+      new Promise<boolean>((resolve) =>
+        window.setTimeout(() => resolve(false), AUDIO_RESUME_WAIT_MS),
+      ),
+    ]);
+    if (!ok && audioContext.state === "suspended") {
+      throw new Error("Your browser is holding the sound. Tap the speaker button to hear it.");
+    }
+  }
   const context = audioContext;
   const requestId = ++playRequest;
   stopCurrentAudio();
@@ -633,6 +657,7 @@ export async function speakEnglish(text: string, options: SpeechOptions = {}): P
         if (controller.signal.aborted) return;
         if (options.browserFallback === false) throw error;
         try {
+          options.onFallback?.();
           return await speakWithBrowser(value, rate);
         } catch {
           // Neither EVO's voice nor the device's own could play it.
@@ -659,11 +684,15 @@ export async function speakEnglish(text: string, options: SpeechOptions = {}): P
       () =>
         requestId !== playRequest ||
         !activeSources.has(finalSource) ||
-        context.currentTime >= playhead + 0.25,
+        context.currentTime >= playhead + 0.1,
       remainingMs + PLAYBACK_END_GRACE_MS,
+      // Checked often, so what waits for the end of the voice (a listen card's
+      // rating buttons) opens right after it.
+      80,
     );
     if (partialFailure && requestId === playRequest) throw partialFailure;
     if (fallbackRemainder && requestId === playRequest) {
+      options.onFallback?.();
       await speakWithBrowser(fallbackRemainder, rate);
     }
   } finally {

@@ -9,7 +9,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { callGateway } from "./ai-gateway.server";
 import { getCurriculum } from "./curriculum";
 import { studyToday } from "./today";
-import { vocabularySourcePrompt } from "./vocabularyPrompt";
+import { vocabularyLevelRule, vocabularySourcePrompt } from "./vocabularyPrompt";
 import {
   lessonBatchKey,
   ownedWordSet,
@@ -206,6 +206,7 @@ async function buildDailyWords(
           content:
             "You are a CELTA English teacher choosing daily vocabulary for a Brazilian learner. " +
             source +
+            vocabularyLevelRule(data.level) +
             "Never pick a word the user lists as already known. " +
             'Reply with strict JSON: {"words":[{"word":"","translation":"Brazilian Portuguese","meaning":"short definition in simple English",' +
             '"pronunciation":"simple phonetic hint","example":"natural English sentence using the word",' +

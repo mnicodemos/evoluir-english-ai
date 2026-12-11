@@ -416,7 +416,11 @@ export function ProfileMenu({
       }),
   });
 
-  const displayName = profile?.name || profile?.email || "User";
+  // Nothing made up while the account loads: no "User" name and no plan badge
+  // until the real ones are known (test report, 2026-12-11: "User / Free"
+  // flashed on every reload, even for Premium accounts).
+  const profileKnown = !!profile;
+  const displayName = profile ? profile.name || profile.email || "User" : "";
   const photo = avatarPreview ?? avatarUrl ?? undefined;
 
   // Desktop sidebar and phone menu share one profile card (user request).
@@ -462,7 +466,7 @@ export function ProfileMenu({
             >
               {displayName.split(/\s+/)[0]}
             </span>
-            {inCard && (
+            {inCard && profileKnown && (
               <span
                 className={cn(
                   "inline-flex shrink-0 rounded-full px-1.5 py-0.5 text-[9px] font-bold leading-none",

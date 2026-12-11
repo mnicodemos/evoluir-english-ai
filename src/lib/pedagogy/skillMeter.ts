@@ -42,6 +42,33 @@ export function onCardSkills<T extends { skill: string }>(skills: readonly T[]):
   return skills.filter((item) => (SKILL_METER_SKILLS as readonly string[]).includes(item.skill));
 }
 
+/**
+ * The skills EVO's priority is chosen from: the card's measured skills plus,
+ * once the student has any measurement, the card skills never measured, as
+ * unmeasured candidates. Without them a student measured only in Grammar at
+ * 100% was told Grammar was the "lowest score" while Listening, Speaking and
+ * Writing had no data (test report, 2026-12-11). A brand-new student (nothing
+ * measured) still gets an empty list, so the first conversation stays first.
+ */
+export function priorityCandidates<
+  T extends { skill: string; score: number | null; confidence: number | null; cefrLevel: string },
+>(
+  skills: readonly T[],
+): { skill: string; score: number | null; confidence: number | null; cefrLevel: string }[] {
+  const onCard = onCardSkills(skills);
+  if (onCard.length === 0) return [];
+  const measured = new Set(onCard.map((item) => item.skill));
+  return [
+    ...onCard,
+    ...SKILL_METER_SKILLS.filter((skill) => !measured.has(skill)).map((skill) => ({
+      skill,
+      score: null,
+      confidence: null,
+      cefrLevel: "insufficient_evidence",
+    })),
+  ];
+}
+
 export const SKILL_STRONG_AT = 85;
 export const SKILL_ON_TRACK_AT = 65;
 

@@ -478,8 +478,18 @@ function AppShellContent({
   // Keep the browser tab synchronized with the current page and sidebar naming.
   useEffect(() => {
     const pageTitle = browserTitleForPath(location.pathname, translate);
-    document.title =
+    const title =
       pageTitle === "Evoluir+ English AI" ? pageTitle : `${pageTitle} | Evoluir+ English AI`;
+    const apply = () => {
+      if (document.title !== title) document.title = title;
+    };
+    apply();
+    // A page's own English title arrives after this effect when its code loads
+    // late, and used to replace the translated one (test report, 2026-12-11:
+    // "My Study Plan", "Learning Center", "Lesson" on a Portuguese screen).
+    const observer = new MutationObserver(apply);
+    observer.observe(document.head, { childList: true, subtree: true, characterData: true });
+    return () => observer.disconnect();
   }, [location.pathname, lang]);
 
   // Mobile swipe between the four destinations already shown in the bottom bar.

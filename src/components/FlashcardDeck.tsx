@@ -1,5 +1,5 @@
-import { Check, Headphones, RotateCcw, Volume2, X } from "lucide-react";
-import { useState } from "react";
+import { Check, Headphones, Loader2, RotateCcw, Volume2, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -12,7 +12,7 @@ import {
 } from "@/hooks/useLearning";
 import { usePersistentState } from "@/hooks/usePersistentState";
 import { cardTranslationLine, reversedCard, sessionCardState } from "@/lib/flashcards";
-import { speakEnglish } from "@/lib/speech";
+import { speakEnglish, stopSpeaking } from "@/lib/speech";
 import { useUiLang } from "@/lib/uiLang";
 import { uiPt } from "@/lib/uiDictionary";
 import { cn } from "@/lib/utils";
@@ -53,29 +53,50 @@ export function FlashcardDeck({
   // Cards answered with Again, shown again at the end of this session.
   const [again, setAgain] = useState<string[]>([]);
   const [flipped, setFlipped] = useState(false);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [hasListened, setHasListened] = useState(false);
+  // What was heard, is playing or failed belongs to one card: an audio still
+  // playing when the student moves on must never unlock, or lock, the next
+  // card (test report, 2026-12-11: some listen cards opened already unlocked
+  // and others kept their button disabled with no explanation).
+  const [playingCard, setPlayingCard] = useState<string | null>(null);
+  const [listenedCard, setListenedCard] = useState<string | null>(null);
   // The audio failed: the card is rated from its written answer instead of
   // staying locked (audit of every voice screen, 2026-12-11).
-  const [audioFailed, setAudioFailed] = useState(false);
+  const [failedCard, setFailedCard] = useState<string | null>(null);
+  const playToken = useRef(0);
   const [feedback, setFeedback] = useState<Rating | null>(null);
   const { lang } = useUiLang();
   const t = (text: string) => (lang === "pt" ? (uiPt[text] ?? text) : text);
 
   const { index, relearning, card, position } = sessionCardState(cards, saved, again);
 
+  const cardId = card?.id ?? null;
+  const isPlaying = playingCard !== null && playingCard === cardId;
+  const hasListened = listenedCard !== null && listenedCard === cardId;
+  const audioFailed = failedCard !== null && failedCard === cardId;
+
+  // A new card starts silent: whatever the last card was playing stops.
+  useEffect(() => {
+    playToken.current += 1;
+    setPlayingCard(null);
+    return () => stopSpeaking();
+  }, [cardId]);
+
   async function speak(text: string) {
-    if (isPlaying) return;
-    setIsPlaying(true);
+    if (!cardId || isPlaying) return;
+    const token = ++playToken.current;
+    const forCard = cardId;
+    setPlayingCard(forCard);
+    setFailedCard(null);
     try {
       await speakEnglish(text, { cache: "persistent" });
-      setHasListened(true);
-      setAudioFailed(false);
+      if (token !== playToken.current) return;
+      setListenedCard(forCard);
     } catch (error) {
-      setAudioFailed(true);
+      if (token !== playToken.current) return;
+      setFailedCard(forCard);
       toast.error(error instanceof Error ? error.message : t("Could not play this audio."));
     } finally {
-      setIsPlaying(false);
+      if (token === playToken.current) setPlayingCard(null);
     }
   }
 
@@ -104,8 +125,8 @@ export function FlashcardDeck({
     }
     await new Promise((resolve) => window.setTimeout(resolve, 450));
     setFlipped(false);
-    setHasListened(false);
-    setAudioFailed(false);
+    setListenedCard(null);
+    setFailedCard(null);
     setFeedback(null);
     if (relearning) {
       // Remembered: it leaves the queue; missed again: it goes to the back.
@@ -128,8 +149,8 @@ export function FlashcardDeck({
     setSaved({ index: 0, done: false });
     setAgain([]);
     setFlipped(false);
-    setHasListened(false);
-    setAudioFailed(false);
+    setListenedCard(null);
+    setFailedCard(null);
     setFeedback(null);
   }
 
@@ -254,7 +275,12 @@ export function FlashcardDeck({
                     aria-label={t("Listen to the answer")}
                     className="border-2 border-black/20 bg-white text-black hover:bg-black/5"
                   >
-                    <Volume2 className="size-4" /> {t("Listen")}
+                    {isPlaying ? (
+                      <Loader2 className="size-4 animate-spin" />
+                    ) : (
+                      <Volume2 className="size-4" />
+                    )}{" "}
+                    {isPlaying ? t("Playing…") : hasListened ? t("Listen again") : t("Listen")}
                   </Button>
                 ) : (
                   // Every card can be heard (owner request, 2026-10-30).
@@ -265,7 +291,12 @@ export function FlashcardDeck({
                     aria-label={t("Hear the word")}
                     className="border-2 border-black/20 bg-white text-black hover:bg-black/5"
                   >
-                    <Volume2 className="size-4" /> {t("Hear the word")}
+                    {isPlaying ? (
+                      <Loader2 className="size-4 animate-spin" />
+                    ) : (
+                      <Volume2 className="size-4" />
+                    )}{" "}
+                    {isPlaying ? t("Playing…") : t("Hear the word")}
                   </Button>
                 )}
                 <Button
@@ -285,13 +316,23 @@ export function FlashcardDeck({
 
       {flipped && (
         <>
-        {isListenCard && !hasListened && (
-          <p className="text-center text-sm text-muted-foreground">
-            {audioFailed
-              ? t("The audio did not play. Read the answer and rate the card, or try the audio again.")
-              : t("Listen to the answer first to unlock Again, Hard and Easy.")}
+        {feedback ? (
+          <p
+            className="flex items-center justify-center gap-2 text-center text-sm text-muted-foreground"
+            aria-live="polite"
+          >
+            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+            {t("Saving your answer…")}
           </p>
-        )}
+        ) : audioFailed ? (
+          <p className="text-center text-sm text-muted-foreground" role="status">
+            {t("The audio did not play. Read the answer and rate the card, or try the audio again.")}
+          </p>
+        ) : isListenCard && !hasListened ? (
+          <p className="text-center text-sm text-muted-foreground" role="status">
+            {t("Listen to the answer first to unlock Again, Hard and Easy.")}
+          </p>
+        ) : null}
         <div className="grid grid-cols-3 gap-2">
           {(
             [

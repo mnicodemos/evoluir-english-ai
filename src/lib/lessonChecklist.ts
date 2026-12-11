@@ -28,10 +28,13 @@ export type LessonChecklistItem = {
   done: boolean;
 };
 
-/** Reviewing most of the deck is enough — students rarely rate every card. */
+/**
+ * Done only once every card was rated (owner decision, 2026-12-11: the step
+ * ticked at 60% of the deck, which read as a mistake with cards still open).
+ */
 export function flashcardsDone(total: number, reviewed: number) {
   if (total === 0) return true;
-  return reviewed >= Math.max(1, Math.ceil(total * 0.6));
+  return reviewed >= total;
 }
 
 export function lessonChecklist(input: LessonChecklistInput) {

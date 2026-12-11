@@ -18,6 +18,17 @@ export function useUiLang() {
 const ATTRS = ["placeholder", "aria-label", "title"] as const;
 
 /**
+ * True while `current` is still the saved English text or its Portuguese
+ * translation, so the saved original still belongs to what is on screen.
+ */
+export function isTranslationOf(original: string, current: string) {
+  if (current === original) return true;
+  const key = original.trim();
+  const hit = uiPt[key];
+  return !!hit && current === original.replace(key, hit);
+}
+
+/**
  * Translates only known interface strings (exact match). Lesson content,
  * practice sentences and AI generated text stay as written: they are not in
  * the dictionary, and content containers carry translate="no" so a lesson
@@ -53,7 +64,15 @@ export function UiLangProvider({ children }: { children: ReactNode }) {
 
     function translateText(node: Text) {
       if (node.parentElement?.closest('[translate="no"]')) return;
-      const current = node.nodeValue ?? "";
+      let current = node.nodeValue ?? "";
+      // React may have rewritten this node since it was translated (a label
+      // that went from "Free" to "Premium" once the profile loaded). The saved
+      // original then belongs to the old text and must never be put back
+      // (test report, 2026-12-11: the Premium badge read Free after PT -> EN).
+      const saved = originals.current.get(node);
+      if (saved !== undefined && !isTranslationOf(saved, current)) {
+        originals.current.delete(node);
+      }
       const key = current.trim();
       if (!key) return;
       if (lang === "pt") {
@@ -64,7 +83,11 @@ export function UiLangProvider({ children }: { children: ReactNode }) {
         }
       } else {
         const original = originals.current.get(node);
-        if (original !== undefined && original !== current) node.nodeValue = original;
+        if (original !== undefined && original !== current) {
+          node.nodeValue = original;
+          current = original;
+        }
+        originals.current.delete(node);
       }
     }
 
@@ -74,21 +97,24 @@ export function UiLangProvider({ children }: { children: ReactNode }) {
         const current = el.getAttribute(attr);
         if (!current) continue;
         const key = current.trim();
+        const saved = attrOriginals.current.get(el);
+        // Same rule as text: an attribute React changed keeps its new value.
+        if (saved?.[attr] !== undefined && !isTranslationOf(saved[attr], current)) {
+          delete saved[attr];
+        }
         if (lang === "pt") {
           const hit = uiPt[key];
           if (hit && hit !== key) {
-            const saved = attrOriginals.current.get(el) ?? {};
-            if (saved[attr] === undefined) {
-              saved[attr] = current;
-              attrOriginals.current.set(el, saved);
+            const next = attrOriginals.current.get(el) ?? {};
+            if (next[attr] === undefined) {
+              next[attr] = current;
+              attrOriginals.current.set(el, next);
             }
             el.setAttribute(attr, hit);
           }
-        } else {
-          const saved = attrOriginals.current.get(el);
-          if (saved?.[attr] !== undefined && saved[attr] !== current) {
-            el.setAttribute(attr, saved[attr]);
-          }
+        } else if (saved?.[attr] !== undefined) {
+          if (saved[attr] !== current) el.setAttribute(attr, saved[attr]);
+          delete saved[attr];
         }
       }
     }

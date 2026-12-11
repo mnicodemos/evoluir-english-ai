@@ -867,6 +867,13 @@ function VocabularyOnline() {
                             />
                             <span>{t("Done today")}</span> <span>({doneToday.length})</span>
                           </summary>
+                          {/* Why "I know it" does not raise Learned at once (test
+                              report, 2026-12-11: it read as a counter not updating). */}
+                          <p className="mt-2 text-xs text-muted-foreground">
+                            {t(
+                              "A word moves to Learned after you remember it again in its next reviews (1, 3 and 7 days). A pronunciation of 70% or more moves it at once.",
+                            )}
+                          </p>
                           <VocabularyWordList items={doneToday} highlightKnown {...listProps} />
                         </details>
                       )}

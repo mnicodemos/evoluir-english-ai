@@ -19,6 +19,9 @@ export type Word = {
   difficulty: string;
 };
 
+/** The AI's difficulty tag, shown in the language on screen (it was raw "easy"). */
+const DIFFICULTY_LABEL: Record<string, string> = { easy: "Easy", medium: "Medium", hard: "Hard" };
+
 /** State and actions the page shares with every word list. */
 export type VocabularyListContext = {
   t: (text: string) => string;
@@ -115,7 +118,7 @@ export function WordCard({
             </span>
           )}
           <span className="rounded-full border border-border/60 bg-secondary/70 px-2.5 py-1 text-[10px] font-medium uppercase tracking-wide text-secondary-foreground">
-            {w.difficulty}
+            {t(DIFFICULTY_LABEL[w.difficulty?.toLowerCase() ?? ""] ?? w.difficulty)}
           </span>
           <Button
             variant="ghost"

@@ -63,6 +63,13 @@ import { isWeatherCondition, weatherRolePlay } from "@/lib/weatherTalk";
 type ChatMessage = { role: "user" | "assistant"; content: string };
 type VoiceState = "idle" | "recording" | "sending" | "transcribing" | "thinking" | "speaking";
 
+const VOICE_NOTICE_FAILED =
+  "EVO's voice did not play. Read her message above, or tap the speaker to try again.";
+const VOICE_NOTICE_DEVICE =
+  "EVO's voice is busy, so your device's voice is reading. Tap the speaker to hear EVO again.";
+const VOICE_NOTICE_RESUMED =
+  "Your conversation is back where you stopped. Tap the speaker to hear EVO's last message, or the microphone to answer.";
+
 export function VoiceCoach({
   lessonTopic,
   weather,
@@ -113,6 +120,10 @@ export function VoiceCoach({
     title: presentation === "call" ? "Video call with EVO" : "Speaking practice",
   });
   const [voiceState, setVoiceState] = useState<VoiceState>("idle");
+  // Why EVO's voice was not heard, shown under the conversation with what to
+  // do next (test report, 2026-12-11: the opener and Replay were silent with
+  // no message). Her words are always on screen as text.
+  const [voiceNotice, setVoiceNotice] = useState<"failed" | "device" | "resumed" | null>(null);
   const [report, setReport] = useState<ConversationReport | null>(null);
   const [finishing, setFinishing] = useState(false);
   const [sessionFinished, setSessionFinished] = useState(false);
@@ -160,6 +171,10 @@ export function VoiceCoach({
           setScenario(checkpoint.scenario);
           setMessages(checkpoint.messages);
           setVoiceState("idle");
+          // A conversation picked up again shows EVO's last message without
+          // sound; the status line says how to hear it (test report,
+          // 2026-12-11: the opening read as "no audio, no message").
+          setVoiceNotice("resumed");
           started.current = true;
         }
       })
@@ -295,9 +310,14 @@ export function VoiceCoach({
 
   async function playResponse(text: string) {
     setVoiceState("speaking");
+    setVoiceNotice(null);
     try {
-      await speakEnglish(text, { cache: "persistent" });
+      await speakEnglish(text, {
+        cache: "persistent",
+        onFallback: () => setVoiceNotice("device"),
+      });
     } catch (error) {
+      setVoiceNotice("failed");
       toast.error(error instanceof Error ? error.message : "The response could not be played.");
     } finally {
       if (mounted.current) setVoiceState((current) => (current === "speaking" ? "idle" : current));
@@ -333,9 +353,17 @@ export function VoiceCoach({
         if (!mounted.current || generation !== sessionGeneration.current) return;
         setVoiceState("speaking");
         // Persistent cache: the same sentence is never generated twice, even after a reload.
-        await speakEnglish(text, { cache: "persistent", onStart: recordFirstSound });
+        await speakEnglish(text, {
+          cache: "persistent",
+          onStart: () => {
+            setVoiceNotice(null);
+            recordFirstSound();
+          },
+          onFallback: () => setVoiceNotice("device"),
+        });
       })
       .catch((error: unknown) => {
+        setVoiceNotice("failed");
         toast.error(error instanceof Error ? error.message : "The response could not be played.");
       });
   }
@@ -618,8 +646,16 @@ export function VoiceCoach({
           : voiceState === "thinking"
             ? "Preparing a reply…"
             : voiceState === "speaking"
-              ? "EVO is speaking… tap the microphone to answer now"
-              : "Tap the microphone and speak in English";
+              ? voiceNotice === "device"
+                ? VOICE_NOTICE_DEVICE
+                : "EVO is speaking… tap the microphone to answer now"
+              : voiceNotice === "failed"
+                ? VOICE_NOTICE_FAILED
+                : voiceNotice === "device"
+                  ? VOICE_NOTICE_DEVICE
+                  : voiceNotice === "resumed"
+                    ? VOICE_NOTICE_RESUMED
+                    : "Tap the microphone and speak in English";
 
   if (presentation === "call") {
     const lastAssistant = [...messages].reverse().find((message) => message.role === "assistant");

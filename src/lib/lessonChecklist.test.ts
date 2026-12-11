@@ -46,9 +46,10 @@ describe("lesson checklist", () => {
     expect(state.pending).not.toContain("video");
   });
 
-  it("accepts most of the deck as reviewed", () => {
-    expect(flashcardsDone(10, 6)).toBe(true);
-    expect(flashcardsDone(10, 5)).toBe(false);
+  it("is done only once every card was rated", () => {
+    expect(flashcardsDone(3, 2)).toBe(false);
+    expect(flashcardsDone(10, 7)).toBe(false);
+    expect(flashcardsDone(10, 10)).toBe(true);
     expect(flashcardsDone(0, 0)).toBe(true);
   });
 

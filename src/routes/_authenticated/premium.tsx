@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
+import { getPlanLimits } from "@/lib/planLimits.functions";
 import { useServerFn } from "@tanstack/react-start";
 import { Check, Crown, ExternalLink, Loader2, Sparkles, Tag } from "lucide-react";
 import { useState } from "react";
@@ -68,10 +69,14 @@ const premiumPerks = [
 
 const freePerks = [
   "Every lesson of your level, with video, flashcards and quiz",
-  "AI Teacher, AI Speaking and video calls, with a daily limit",
-  "Writing corrections, with a daily limit",
   "Vocabulary, Listening and My mistakes",
   "Goals and the calm breathing meditation",
+];
+
+// Shown only while the real numbers (ai_limits) are loading or unreadable.
+const freeLimitFallback = [
+  "AI Teacher, AI Speaking and video calls, with a daily limit",
+  "Writing corrections, with a daily limit",
 ];
 
 const plans = [
@@ -125,6 +130,13 @@ function Premium() {
   const [selected, setSelected] = useState<"monthly" | "yearly">("monthly");
   const [starting, setStarting] = useState(false);
   const [opening, setOpening] = useState(false);
+  const fetchPlanLimits = useServerFn(getPlanLimits);
+  const { data: planLimitsData } = useQuery({
+    queryKey: ["plan-limits"],
+    queryFn: () => fetchPlanLimits(),
+    staleTime: 10 * 60 * 1000,
+  });
+  const planLimits = planLimitsData?.limits ?? null;
   const startCheckout = useServerFn(createStripeCheckoutSession);
   const openPortal = useServerFn(createStripePortalSession);
 
@@ -419,9 +431,42 @@ function Premium() {
                     <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
                       {freePerks.map((f) => (
                         <li key={f} className="flex items-center gap-2">
-                          <Check className="size-4" /> {f}
+                          <Check className="size-4 shrink-0" /> {f}
                         </li>
                       ))}
+                      {/* The daily limits in numbers, as the server enforces them
+                          (test report, 2026-12-11: "with a daily limit" named none). */}
+                      {planLimits ? (
+                        <>
+                          <li className="flex items-center gap-2">
+                            <Check className="size-4 shrink-0" />
+                            <span>
+                              <span>AI Teacher: up to</span> {planLimits.teacher.free}{" "}
+                              <span>messages a day</span>
+                            </span>
+                          </li>
+                          <li className="flex items-center gap-2">
+                            <Check className="size-4 shrink-0" />
+                            <span>
+                              <span>AI Speaking and video calls: up to</span>{" "}
+                              {planLimits.talking.free} <span>replies from EVO a day</span>
+                            </span>
+                          </li>
+                          <li className="flex items-center gap-2">
+                            <Check className="size-4 shrink-0" />
+                            <span>
+                              <span>Writing: up to</span> {planLimits.writing.free}{" "}
+                              <span>corrections a day</span>
+                            </span>
+                          </li>
+                        </>
+                      ) : (
+                        freeLimitFallback.map((f) => (
+                          <li key={f} className="flex items-center gap-2">
+                            <Check className="size-4 shrink-0" /> {f}
+                          </li>
+                        ))
+                      )}
                     </ul>
                   </div>
                   <div>
@@ -432,6 +477,17 @@ function Premium() {
                           <Check className="size-4 text-[oklch(0.6_0.14_158)]" /> {f}
                         </li>
                       ))}
+                      {planLimits && (
+                        <li className="flex items-center gap-2">
+                          <Check className="size-4 shrink-0 text-[oklch(0.6_0.14_158)]" />
+                          <span>
+                            <span>Each day, up to</span> {planLimits.teacher.premium}{" "}
+                            <span>AI Teacher messages,</span> {planLimits.talking.premium}{" "}
+                            <span>replies from EVO and</span> {planLimits.writing.premium}{" "}
+                            <span>Writing corrections</span>
+                          </span>
+                        </li>
+                      )}
                     </ul>
                   </div>
                 </div>

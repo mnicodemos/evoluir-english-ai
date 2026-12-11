@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from "react";
 export function usePersistentState<T>(key: string | null, initial: T) {
   const [value, setValue] = useState<T>(initial);
   const loadedFor = useRef<string | null>(null);
+  const initialRef = useRef(initial);
 
   useEffect(() => {
     if (!key || typeof window === "undefined") return;
@@ -15,9 +16,12 @@ export function usePersistentState<T>(key: string | null, initial: T) {
     loadedFor.current = key;
     try {
       const raw = window.localStorage.getItem(key);
-      if (raw !== null) setValue(JSON.parse(raw) as T);
+      // A new key with nothing saved starts from `initial`, never from the
+      // previous key's value (test report, 2026-12-11: after a quiz, the next
+      // lesson opened on its Quiz tab).
+      setValue(raw !== null ? (JSON.parse(raw) as T) : initialRef.current);
     } catch {
-      /* ignore unreadable drafts */
+      setValue(initialRef.current);
     }
   }, [key]);
 

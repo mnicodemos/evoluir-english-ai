@@ -1,3 +1,4 @@
+import { SKILL_STRONG_AT } from "@/lib/pedagogy/skillMeter";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
@@ -834,7 +835,11 @@ export function NextStepCard({ compact = false }: { compact?: boolean }) {
               }
             >
               {data.reason === "lowest_score"
-                ? t("Lowest skill score.")
+                ? // A strong score is never called "lowest" beside its own 100%
+                  // (test report, 2026-12-11).
+                  (data.insight?.score ?? 0) >= SKILL_STRONG_AT
+                  ? t("Your skills are strong. Keep this one sharp.")
+                  : t("Lowest skill score.")
                 : tNextStepReason(NEXT_STEP_REASON_TEXT[data.reason])}
             </p>
             <p className="mt-1 line-clamp-2 text-xs text-sidebar-foreground/85 sm:mt-1 sm:line-clamp-1 sm:text-sm">

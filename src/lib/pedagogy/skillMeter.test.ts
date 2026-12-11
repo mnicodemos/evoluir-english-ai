@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { onCardSkills, skillMeterRows } from "./skillMeter";
+import { buildNextStep } from "./nextStep";
+import { onCardSkills, priorityCandidates, skillMeterRows } from "./skillMeter";
 
 describe("skill meter", () => {
   it("shows the five card skills in order, unmeasured when there is no evidence", () => {
@@ -82,5 +83,34 @@ describe("priority candidates", () => {
       "reading",
       "grammar",
     ]);
+  });
+
+  it("adds the card skills never measured once something is measured", () => {
+    const measured = [
+      { skill: "grammar", score: 99, confidence: 0.92, cefrLevel: "A2" },
+      { skill: "vocabulary", score: 100, confidence: 0.8, cefrLevel: "A2" },
+    ];
+    const candidates = priorityCandidates(measured);
+    expect(candidates.map((item) => item.skill).sort()).toEqual([
+      "grammar",
+      "listening",
+      "reading",
+      "speaking",
+      "writing",
+    ]);
+    // Grammar at 99% is never the priority while other skills have no data.
+    const step = buildNextStep({
+      skills: candidates,
+      currentLevel: "A2",
+      recurringErrors: [],
+      recentlyPractised: ["grammar"],
+      lessonBySkill: {},
+    });
+    expect(step.prioritySkill).not.toBe("grammar");
+    expect(step.reason).toBe("not_measured_yet");
+  });
+
+  it("stays empty for a student with nothing measured", () => {
+    expect(priorityCandidates([])).toEqual([]);
   });
 });

@@ -25,7 +25,7 @@ import {
   type NextStep,
   type SkillSnapshot,
 } from "./nextStep";
-import { onCardSkills } from "./skillMeter";
+import { priorityCandidates } from "./skillMeter";
 import { deriveSkillQuests } from "./skillQuest";
 import { withConversationChallenge } from "./conversationChallenge";
 import { buildSmartReviewList } from "./smartReviewUx";
@@ -176,7 +176,7 @@ export const loadNextStep = createServerFn({ method: "POST" })
       : [];
 
     const step = buildNextStep({
-      skills: onCardSkills(snapshots),
+      skills: priorityCandidates(snapshots),
       currentLevel: level,
       recurringErrors: (learning.data?.common_errors ?? []).slice(-5),
       recentlyPractised,
