@@ -419,6 +419,7 @@ export function ProfileMenu({
 
   // Desktop sidebar and phone menu share one profile card (user request).
   const inCard = presentation !== "icon";
+  const isMobileMenu = presentation === "mobile-menu";
 
   // The button that opens the profile (the card's top row, or an icon).
   const triggerButton = (
@@ -427,7 +428,9 @@ export function ProfileMenu({
       size={presentation === "icon" ? "icon" : "default"}
       aria-label={translate("Edit profile", lang)}
       className={cn(
-        inCard
+        isMobileMenu
+          ? "group h-auto w-full justify-start gap-2 rounded-lg px-1 py-0.5 text-sidebar-foreground hover:bg-sidebar-accent/60"
+          : inCard
           ? "group h-auto w-full justify-start gap-3 rounded-lg px-1.5 py-1.5 text-sidebar-foreground hover:bg-sidebar-accent/60"
           : "size-10 rounded-lg p-0 text-sidebar-foreground/70",
         className,
@@ -436,14 +439,19 @@ export function ProfileMenu({
       <ProfilePhoto
         src={photo}
         alt={displayName}
-        className={inCard ? "size-10" : "size-8"}
+        className={isMobileMenu ? "size-7" : inCard ? "size-10" : "size-8"}
         fallbackClassName="text-[11px]"
       >
         {profile ? initials(profile.name, profile.email) : <UserRound className="size-4" />}
       </ProfilePhoto>
       {presentation !== "icon" && (
         <>
-          <span className="min-w-0 flex-1 text-left">
+          <span
+            className={cn(
+              "min-w-0 flex-1 text-left",
+              isMobileMenu && "flex items-center gap-1.5",
+            )}
+          >
             <span
               className={cn(
                 "block truncate font-semibold text-sidebar-foreground",
@@ -455,7 +463,8 @@ export function ProfileMenu({
             {inCard && (
               <span
                 className={cn(
-                  "mt-1 inline-flex rounded-full px-1.5 py-0.5 text-[9px] font-bold leading-none",
+                  "inline-flex shrink-0 rounded-full px-1.5 py-0.5 text-[9px] font-bold leading-none",
+                  isMobileMenu ? "mt-0" : "mt-1",
                   isAdmin
                     ? "bg-primary text-primary-foreground"
                     : profileIsPremium(profile)
@@ -735,9 +744,21 @@ export function ProfileMenu({
   // The photo/name row is the only profile entry point; language is the only
   // control in the lower row.
   const profileCard = (trigger: ReactNode) => (
-    <div className="rounded-xl border border-sidebar-border/70 bg-sidebar-accent/45 p-2 shadow-sm">
+    <div
+      className={cn(
+        "rounded-xl border border-sidebar-border/70 bg-sidebar-accent/45 shadow-sm",
+        isMobileMenu ? "mt-1.5 px-2 py-1" : "p-2",
+      )}
+    >
       {trigger}
-      <div className="mt-1.5 border-t border-sidebar-border/60 pt-1.5">{toolbar}</div>
+      <div
+        className={cn(
+          "border-t border-sidebar-border/60",
+          isMobileMenu ? "mt-1 pt-1" : "mt-1.5 pt-1.5",
+        )}
+      >
+        {toolbar}
+      </div>
     </div>
   );
 

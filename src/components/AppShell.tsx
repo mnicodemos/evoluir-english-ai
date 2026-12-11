@@ -157,7 +157,7 @@ function browserTitleForPath(pathname: string, translate: (label: string) => str
 
 // Translation and notification controls moved here from the dashboard reflection
 // block: one home in the sidebar (desktop) and the sheet menu (mobile).
-function UtilityButtons() {
+function UtilityButtons({ compact = false }: { compact?: boolean }) {
   const { lang, setLang } = useUiLang();
   const t = (label: string) => (lang === "pt" ? (uiPt[label] ?? label) : label);
 
@@ -171,7 +171,10 @@ function UtilityButtons() {
       variant="ghost"
       aria-label={`${t("Change language")}: ${lang === "pt" ? "Português" : "English"}`}
       title={lang === "pt" ? "Português" : "English"}
-      className="h-9 w-full min-w-0 justify-center rounded-lg px-1 text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground"
+      className={cn(
+        "w-full min-w-0 justify-center px-1 text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground",
+        compact ? "h-6 rounded-md py-0" : "h-9 rounded-lg",
+      )}
       onClick={toggleLang}
     >
       <span className="flex min-w-0 items-center justify-center gap-2 text-[11px] font-semibold tracking-tight">
@@ -275,27 +278,27 @@ export function MobileNavigationMenu({
         // a lighter dim so the page shows through.
         overlayClassName="bg-black/30"
         className={cn(
-          "dashboard-shell dark flex w-[min(15.5rem,78vw)] flex-col gap-0 p-4 text-sidebar-foreground",
+          "dashboard-shell dark flex w-[min(15.5rem,78vw)] flex-col gap-0 px-4 py-3 text-sidebar-foreground",
           graphitePanelClass,
           "rounded-none border-y-0 border-l-0",
         )}
       >
         {/* No divider or extra gap under the logo (user request, 2026-10-23: the
             empty band pushed the items down). */}
-        <SheetHeader className="pb-1 text-left">
+        <SheetHeader className="pb-0.5 text-left">
           <SheetTitle className="flex items-center gap-2 text-sidebar-foreground">
             <Logo className="size-[3.32rem] shrink-0" />
             <span className="font-display text-base font-semibold">English AI</span>
           </SheetTitle>
         </SheetHeader>
-        <nav className="grid gap-1 overflow-y-auto pb-3 pt-1">
+        <nav className="grid gap-0.5 overflow-y-auto pb-1.5 pt-0.5">
           {visibleMobileSheetNav.map((item) => {
             return (
               <div key={item.to}>
                 <SheetClose asChild>
                   <Link
                     to={item.to}
-                    className="grid min-h-11 grid-cols-[2rem_minmax(0,1fr)] items-center gap-2 rounded-lg px-2.5 text-sm font-medium transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground"
+                    className="grid min-h-10 grid-cols-[2rem_minmax(0,1fr)] items-center gap-2 rounded-lg px-2.5 text-sm font-medium transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground"
                     activeProps={{ className: "bg-sidebar-accent text-brand-green" }}
                     inactiveProps={{
                       className: lifeTabOpen(pathname, item.to)
@@ -311,11 +314,11 @@ export function MobileNavigationMenu({
             );
           })}
         </nav>
-        <div className="mt-auto border-t border-sidebar-border pt-3">
+        <div className="mt-auto border-t border-sidebar-border pt-2">
           <SheetClose asChild>
             <Link
               to="/help"
-              className="flex h-11 w-full min-w-0 items-center gap-2 rounded-lg px-2 text-sm transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground"
+              className="flex h-10 w-full min-w-0 items-center gap-2 rounded-lg px-2 text-sm transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground"
               activeProps={{ className: "bg-sidebar-accent text-brand-green" }}
               inactiveProps={{
                 className:
@@ -331,7 +334,7 @@ export function MobileNavigationMenu({
           <SheetClose asChild>
             <Link
               to="/premium"
-              className="flex h-11 w-full min-w-0 items-center gap-2 rounded-lg px-2 text-sm transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground"
+              className="flex h-10 w-full min-w-0 items-center gap-2 rounded-lg px-2 text-sm transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground"
               activeProps={{ className: "text-brand-green" }}
               inactiveProps={{ className: "text-sidebar-foreground/70" }}
             >
@@ -342,7 +345,7 @@ export function MobileNavigationMenu({
           <SheetClose asChild>
             <Link
               to="/referral"
-              className="flex h-11 w-full min-w-0 items-center gap-2 rounded-lg px-2 text-sm transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground"
+              className="flex h-10 w-full min-w-0 items-center gap-2 rounded-lg px-2 text-sm transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground"
               activeProps={{ className: "text-brand-green" }}
               inactiveProps={{ className: "text-sidebar-foreground/70" }}
             >
@@ -353,7 +356,7 @@ export function MobileNavigationMenu({
           <SheetClose asChild>
             <Button
               variant="ghost"
-              className="h-11 w-full justify-start gap-2 rounded-lg px-2 text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground"
+              className="h-10 w-full justify-start gap-2 rounded-lg px-2 text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground"
               onClick={signOut}
             >
               <LogOut className="size-5 text-rose-400" />
@@ -363,9 +366,8 @@ export function MobileNavigationMenu({
           {/* The same profile card as the desktop sidebar (user request); the
               menu stays open behind the profile dialog. */}
           <ProfileMenu
-            className="mt-2"
             presentation="mobile-menu"
-            toolbar={<UtilityButtons />}
+            toolbar={<UtilityButtons compact />}
             onAdminNavigate={() => setOpen(false)}
           />
         </div>
