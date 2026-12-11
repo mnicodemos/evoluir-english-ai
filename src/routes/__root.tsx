@@ -137,7 +137,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         media: "(prefers-color-scheme: dark)",
       },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png?v=13" },
-      { rel: "manifest", href: "/site.webmanifest?v=16" },
+      { rel: "manifest", href: "/site.webmanifest?v=17" },
     ],
   }),
   shellComponent: RootShell,
@@ -150,7 +150,7 @@ function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="pt-BR">
       <head>
-        <style>{`html { background-color: #1c1b1f; transition: background-color 180ms ease-out; } body { background-color: transparent; }`}</style>
+        <style>{`html { background-color: #000000; transition: background-color 180ms ease-out; } body { background-color: transparent; }`}</style>
         <HeadContent />
         <script
           dangerouslySetInnerHTML={{
