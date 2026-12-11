@@ -7,7 +7,7 @@ requireCiAccount();
 test.describe("public smoke", () => {
   test("home page renders the app shell", async ({ page }) => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
-    await expect(page).toHaveTitle(/Evoluir/i);
+    await expect(page).toHaveTitle(/English AI/i);
     await expect(page.locator("img").first()).toBeVisible();
   });
 
