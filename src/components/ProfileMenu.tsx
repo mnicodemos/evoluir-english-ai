@@ -557,7 +557,6 @@ export function ProfileMenu({
             onChange={(event) => setPhone(maskPhone(event.target.value))}
           />
         </div>
-
       </div>
 
       {WHATSAPP_SECTION_VISIBLE ? (
