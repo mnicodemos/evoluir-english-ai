@@ -1314,3 +1314,13 @@ html:not([data-app-theme="google-dark"]) .public-entry-theme.public-soft-theme .
 html:not([data-app-theme="google-dark"]) .public-entry-theme.public-soft-theme .bg-success\/12 {
   background-color: color-mix(in srgb, var(--success) 12%, transparent);
 }
+
+/* Keep the mobile landing hero highlight crisp: no fading gradient or shadow-like
+   texture behind the headline. Desktop retains the existing gradient treatment. */
+@media (max-width: 639px) {
+  .public-entry-theme .text-gradient-growth {
+    background: none;
+    color: #00cdb3;
+    -webkit-text-fill-color: currentColor;
+  }
+}
