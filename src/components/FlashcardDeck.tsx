@@ -55,6 +55,9 @@ export function FlashcardDeck({
   const [flipped, setFlipped] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [hasListened, setHasListened] = useState(false);
+  // The audio failed: the card is rated from its written answer instead of
+  // staying locked (audit of every voice screen, 2026-12-11).
+  const [audioFailed, setAudioFailed] = useState(false);
   const [feedback, setFeedback] = useState<Rating | null>(null);
   const { lang } = useUiLang();
   const t = (text: string) => (lang === "pt" ? (uiPt[text] ?? text) : text);
@@ -67,7 +70,9 @@ export function FlashcardDeck({
     try {
       await speakEnglish(text, { cache: "persistent" });
       setHasListened(true);
+      setAudioFailed(false);
     } catch (error) {
+      setAudioFailed(true);
       toast.error(error instanceof Error ? error.message : t("Could not play this audio."));
     } finally {
       setIsPlaying(false);
@@ -100,6 +105,7 @@ export function FlashcardDeck({
     await new Promise((resolve) => window.setTimeout(resolve, 450));
     setFlipped(false);
     setHasListened(false);
+    setAudioFailed(false);
     setFeedback(null);
     if (relearning) {
       // Remembered: it leaves the queue; missed again: it goes to the back.
@@ -123,6 +129,7 @@ export function FlashcardDeck({
     setAgain([]);
     setFlipped(false);
     setHasListened(false);
+    setAudioFailed(false);
     setFeedback(null);
   }
 
@@ -280,7 +287,9 @@ export function FlashcardDeck({
         <>
         {isListenCard && !hasListened && (
           <p className="text-center text-sm text-muted-foreground">
-            {t("Listen to the answer first to unlock Again, Hard and Easy.")}
+            {audioFailed
+              ? t("The audio did not play. Read the answer and rate the card, or try the audio again.")
+              : t("Listen to the answer first to unlock Again, Hard and Easy.")}
           </p>
         )}
         <div className="grid grid-cols-3 gap-2">
@@ -318,7 +327,7 @@ export function FlashcardDeck({
             <Button
               key={rating}
               onClick={() => void rate(rating)}
-              disabled={feedback !== null || (isListenCard && !hasListened)}
+              disabled={feedback !== null || (isListenCard && !hasListened && !audioFailed)}
               className={cn(
                 "flex h-auto flex-col items-center justify-center gap-0.5 rounded-lg px-2 py-2.5 text-sm font-semibold transition-transform hover:scale-[1.02]",
                 tone,

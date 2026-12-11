@@ -30,3 +30,12 @@
 - Browser, Listening: normal and slower speeds played without error; with the voice service and the device voice
   forced down: message, sentence readable, retry plays.
 - 1,173 automated tests pass (6 new in speechPlausibility.test.ts).
+
+## Same rule on the other voice screens (read on 2026-12-11)
+Every screen speaks through `speakEnglish`, so the reading request, the guard and the retries apply to all.
+- Fixed: lesson flashcards of listening (a failed audio left Again / Hard / Easy locked; the card is now rated from
+  its written answer), Daily reading (a failure was silent; it now says so, text on screen), meditations (one more
+  try before the session stops).
+- Already followed it: placement test (shows the sentence), Vocabulary, offline words, Weather talk, AI Speaking and
+  the video call (text on screen, message, tap again), Listening's shadowing (message, tap again).
+- Not run in the browser: flashcards, reading and meditation failures (code read; tests and typecheck pass).

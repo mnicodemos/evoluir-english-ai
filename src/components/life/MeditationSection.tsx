@@ -97,7 +97,15 @@ export function MeditationSection({
       if (run.current !== id) return;
       setCurrent(index);
       try {
-        await speakEnglish(lines[index]!.en, { cache: "persistent", rate });
+        try {
+          await speakEnglish(lines[index]!.en, { cache: "persistent", rate });
+        } catch {
+          // One more try before the session stops; the line's text stays on screen.
+          if (run.current !== id) return;
+          await new Promise((resolve) => setTimeout(resolve, 2_000));
+          if (run.current !== id) return;
+          await speakEnglish(lines[index]!.en, { cache: "persistent", rate });
+        }
       } catch {
         if (run.current !== id) return;
         notifyLife(t("Audio is unavailable right now."), "error");

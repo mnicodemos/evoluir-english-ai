@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
+import { toast } from "sonner";
 import {
   BookmarkPlus,
   BookOpenText,
@@ -809,8 +810,13 @@ function ReadingPage() {
         // The speed is applied on playback, so the cached audio stays shared.
         await speakEnglish(parts[index]!.text, { cache: "persistent", rate: slow ? 0.8 : 1 });
       }
-    } catch {
-      // Playback stopped or failed: the text is still on screen.
+    } catch (error) {
+      // A stop is silent; a failure is said, so the silence is explained. The
+      // text is still on screen and Listen starts the voice again.
+      if (playRun.current === run)
+        toast.error(
+          error instanceof Error ? error.message : t("The audio is unavailable right now. Please try again."),
+        );
     } finally {
       if (playRun.current === run) {
         setPlaying(false);

@@ -2624,6 +2624,8 @@ const baseUiPt: Record<string, string> = {
   "Try again, or read the sentence and repeat it out loud.":
     "Tente de novo ou leia a frase e repita em voz alta.",
   "Show the sentence": "Mostrar a frase",
+  "The audio did not play. Read the answer and rate the card, or try the audio again.":
+    "O áudio não tocou. Leia a resposta e avalie o cartão, ou tente o áudio de novo.",
   "The voice did not read this line correctly.": "A voz não leu esta fala corretamente.",
   "The audio is unavailable right now. Please try again.":
     "O áudio está indisponível agora. Tente de novo.",
