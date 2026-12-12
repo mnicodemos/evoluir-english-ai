@@ -1286,6 +1286,9 @@ html[data-app-theme="google-dark"] .video-call-stage {
 
 
 /* Soft uses Material-inspired tonal roles, not a Google certification.
+   Owner request (2026-12-11: Soft read too close to Dark): each surface sits
+   one tonal step higher on the same palette (cards container-high, tiles and
+   floating surfaces container-highest) over the unchanged #202124 canvas.
    Presentation only: never change layout, font metrics, spacing or dimensions.
    Explicit theme scoping keeps Google Dark and its surfaces independent. */
 html[data-app-theme="google-dark"],
@@ -1306,9 +1309,9 @@ html[data-app-theme="google-dark"] .dashboard-shell {
   --state-pressed: 12%;
   --background: var(--surface);
   --foreground: var(--on-surface);
-  --card: var(--surface-container-low);
+  --card: var(--surface-container-high);
   --card-foreground: var(--on-surface);
-  --popover: var(--surface-container-high);
+  --popover: var(--surface-container-highest);
   --popover-foreground: var(--on-surface);
   --primary: #a8c7fa;
   --primary-foreground: #202124;
@@ -1316,9 +1319,9 @@ html[data-app-theme="google-dark"] .dashboard-shell {
   --brand-green: var(--primary);
   --success: var(--primary);
   --success-foreground: var(--primary-foreground);
-  --secondary: var(--surface-container);
+  --secondary: var(--surface-container-highest);
   --secondary-foreground: var(--on-surface);
-  --muted: var(--surface-container);
+  --muted: var(--surface-container-highest);
   --muted-foreground: var(--on-surface-variant);
   --accent: var(--primary-container);
   --accent-foreground: var(--on-primary-container);
@@ -1344,12 +1347,13 @@ html[data-app-theme="google-dark"] body {
 }
 
 html[data-app-theme="google-dark"] .dashboard-shell .dashboard-tile {
-  background-color: var(--surface-container);
+  background-color: var(--surface-container-highest);
 }
 
 html[data-app-theme="google-dark"] .graphite-panel,
 html[data-app-theme="google-dark"] .graphite-panel.dashboard-shell.dark {
-  background-color: var(--surface-container-high) !important;
+  background-color: var(--surface-container-highest) !important;
+  border-color: var(--outline-variant) !important;
   color: var(--on-surface) !important;
   box-shadow: var(--shadow-floating) !important;
   backdrop-filter: none !important;
@@ -1357,7 +1361,8 @@ html[data-app-theme="google-dark"] .graphite-panel.dashboard-shell.dark {
 }
 
 html[data-app-theme="google-dark"] .dashboard-shell [data-sonner-toast] {
-  background-color: var(--surface-container-high) !important;
+  background-color: var(--surface-container-highest) !important;
+  border-color: var(--outline-variant) !important;
   color: var(--on-surface) !important;
   border-color: var(--outline-variant) !important;
   box-shadow: var(--shadow-floating) !important;
@@ -1365,9 +1370,9 @@ html[data-app-theme="google-dark"] .dashboard-shell [data-sonner-toast] {
   -webkit-backdrop-filter: none !important;
   --toast-text: var(--on-surface);
   --toast-muted: var(--on-surface-variant);
-  --toast-tile: var(--surface-container-highest);
+  --toast-tile: var(--surface-container-high);
   --toast-tile-border: var(--outline-variant);
-  --toast-hover: var(--surface-container-highest);
+  --toast-hover: var(--surface-container-high);
 }
 
 html[data-app-theme="google-dark"] .dashboard-shell [data-sonner-toast] [data-description] {
@@ -1376,7 +1381,7 @@ html[data-app-theme="google-dark"] .dashboard-shell [data-sonner-toast] [data-de
 
 /* Portals inherit Soft roles from html, even outside the page's shell. */
 html[data-app-theme="google-dark"] :is([role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [data-radix-popper-content-wrapper] > :not(.graphite-panel)) {
-  background-color: var(--surface-container-high);
+  background-color: var(--surface-container-highest);
   color: var(--on-surface);
   box-shadow: var(--shadow-floating);
   backdrop-filter: none;
