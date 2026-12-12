@@ -146,6 +146,42 @@ export function lessonSkillToProfileSkill(lessonSkill: string): string {
   return lessonSkill === "talking" ? "speaking" : lessonSkill;
 }
 
+/**
+ * One lesson per skill for the suggestions: the first one in path order that
+ * the student can open (a shared lesson or their own, never another student's)
+ * and has not completed. The student's own copy wins over a shared one in the
+ * same position, and ties are settled by id, so the same lesson is named on
+ * every visit (test report, 2026-12-11).
+ */
+export function pickLessonBySkill(
+  lessons: readonly {
+    id: string;
+    title: string;
+    skill: string | null;
+    sort_order: number | null;
+    created_by: string | null;
+  }[],
+  completed: ReadonlySet<string>,
+  userId: string,
+): Record<string, { id: string; title: string } | undefined> {
+  const ordered = lessons
+    .filter((lesson) => lesson.created_by === null || lesson.created_by === userId)
+    .slice()
+    .sort(
+      (a, b) =>
+        (a.sort_order ?? 0) - (b.sort_order ?? 0) ||
+        Number(b.created_by === userId) - Number(a.created_by === userId) ||
+        a.id.localeCompare(b.id),
+    );
+  const bySkill: Record<string, { id: string; title: string } | undefined> = {};
+  for (const lesson of ordered) {
+    if (!lesson.skill || completed.has(lesson.id)) continue;
+    const skill = lessonSkillToProfileSkill(lesson.skill);
+    if (!bySkill[skill]) bySkill[skill] = { id: lesson.id, title: lesson.title };
+  }
+  return bySkill;
+}
+
 /** Existing practice surfaces, used only as fallback when no lesson matches. */
 const FALLBACK_BY_SKILL: Record<string, { action: NextStepAction; activity: NextStepActivity }> = {
   listening: {

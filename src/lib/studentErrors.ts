@@ -44,6 +44,8 @@ export type StudentErrorRow = {
 
 /** The voice's per-minute limit, recorded so the owner can size the key's plan. */
 export const VOICE_RATE_LIMIT_CODE = "voice_rate_limit";
+/** The limit answered, and the automatic retry got the audio: no notice shown. */
+export const VOICE_RATE_LIMIT_RECOVERED_CODE = "voice_rate_limit_recovered";
 
 /** A path without ids, so the same screen groups together: /learning/:id. */
 export function errorScreen(pathname: string): string {
@@ -153,16 +155,51 @@ export function groupStudentErrors(rows: StudentErrorRow[]): StudentErrorGroup[]
     .sort((a, b) => b.count - a.count || b.lastAt.localeCompare(a.lastAt));
 }
 
-/** How many times the voice's per-minute limit was hit, by day (São Paulo). */
-export function voiceLimitByDay(rows: StudentErrorRow[]): Array<{ day: string; count: number }> {
-  const days = new Map<string, number>();
+/**
+ * How many times the voice's per-minute limit was hit, by day (São Paulo):
+ * `count` is the times the student saw the busy notice, `recovered` the times
+ * the automatic retry got the audio and nothing was shown.
+ */
+export function voiceLimitByDay(
+  rows: StudentErrorRow[],
+): Array<{ day: string; count: number; recovered: number }> {
+  const days = new Map<string, { count: number; recovered: number }>();
   const format = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" });
   for (const row of rows) {
-    if (row.code !== VOICE_RATE_LIMIT_CODE) continue;
+    const shown = row.code === VOICE_RATE_LIMIT_CODE;
+    if (!shown && row.code !== VOICE_RATE_LIMIT_RECOVERED_CODE) continue;
     const day = format.format(new Date(row.createdAt));
-    days.set(day, (days.get(day) ?? 0) + 1);
+    const entry = days.get(day) ?? { count: 0, recovered: 0 };
+    if (shown) entry.count += 1;
+    else entry.recovered += 1;
+    days.set(day, entry);
   }
   return [...days.entries()]
-    .map(([day, count]) => ({ day, count }))
+    .map(([day, entry]) => ({ day, ...entry }))
     .sort((a, b) => b.day.localeCompare(a.day));
+}
+
+/** The busy-voice records by screen, level and plan, most frequent first. */
+export function voiceLimitBreakdown(
+  rows: StudentErrorRow[],
+): Array<{ screen: string; level: string; plan: string; count: number; recovered: number }> {
+  const groups = new Map<
+    string,
+    { screen: string; level: string; plan: string; count: number; recovered: number }
+  >();
+  for (const row of rows) {
+    const shown = row.code === VOICE_RATE_LIMIT_CODE;
+    if (!shown && row.code !== VOICE_RATE_LIMIT_RECOVERED_CODE) continue;
+    const screen = row.screen || "—";
+    const level = (row.level || "—").toUpperCase();
+    const plan = row.plan || "—";
+    const key = [screen, level, plan].join("|");
+    const entry = groups.get(key) ?? { screen, level, plan, count: 0, recovered: 0 };
+    if (shown) entry.count += 1;
+    else entry.recovered += 1;
+    groups.set(key, entry);
+  }
+  return [...groups.values()].sort(
+    (a, b) => b.count + b.recovered - (a.count + a.recovered) || a.screen.localeCompare(b.screen),
+  );
 }

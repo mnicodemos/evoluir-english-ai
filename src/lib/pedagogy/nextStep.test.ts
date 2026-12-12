@@ -553,3 +553,37 @@ describe("daily activity already done today", () => {
     ).toBe("speaking");
   });
 });
+
+describe("the lesson suggested for a skill", () => {
+  const row = (id: string, skill: string, sort_order: number, created_by: string | null) => ({
+    id,
+    title: `Lesson ${id}`,
+    skill,
+    sort_order,
+    created_by,
+  });
+
+  it("never names another student's lesson", async () => {
+    const { pickLessonBySkill } = await import("./nextStep");
+    const picked = pickLessonBySkill(
+      [row("other", "writing", 3, "someone-else"), row("mine", "writing", 9, "me")],
+      new Set(),
+      "me",
+    );
+    expect(picked["writing"]?.id).toBe("mine");
+  });
+
+  it("names the same lesson whatever order the rows arrive in", async () => {
+    const { pickLessonBySkill } = await import("./nextStep");
+    const rows = [row("b", "listening", 6, null), row("a", "listening", 6, "me")];
+    expect(pickLessonBySkill(rows, new Set(), "me")["listening"]?.id).toBe("a");
+    expect(pickLessonBySkill(rows.slice().reverse(), new Set(), "me")["listening"]?.id).toBe("a");
+  });
+
+  it("skips a completed lesson and has nothing when none is left", async () => {
+    const { pickLessonBySkill } = await import("./nextStep");
+    const rows = [row("a", "writing", 3, null), row("b", "writing", 9, null)];
+    expect(pickLessonBySkill(rows, new Set(["a"]), "me")["writing"]?.id).toBe("b");
+    expect(pickLessonBySkill(rows, new Set(["a", "b"]), "me")["writing"]).toBeUndefined();
+  });
+});

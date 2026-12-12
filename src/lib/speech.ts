@@ -5,8 +5,14 @@ import { splitForFirstAudio } from "@/lib/speechChunks";
 import { SPEECH_SAMPLE_RATE, speechPlausibility } from "@/lib/speechPlausibility";
 import { readStorage } from "@/lib/safeStorage";
 import { reportStudentError } from "@/lib/studentErrorLog";
-import { VOICE_RATE_LIMIT_CODE } from "@/lib/studentErrors";
-import { SpeechBusyError, voiceBusyMessage, voiceBusyWaitSeconds } from "@/lib/voiceBusy";
+import { VOICE_RATE_LIMIT_CODE, VOICE_RATE_LIMIT_RECOVERED_CODE } from "@/lib/studentErrors";
+import {
+  SpeechBusyError,
+  voiceBusyMessage,
+  voiceBusyWaitSeconds,
+  voiceLimitPauseMs,
+  voiceLimitRetryWaitMs,
+} from "@/lib/voiceBusy";
 
 export { SpeechBusyError };
 
@@ -79,7 +85,69 @@ let aiSpeechUnavailableUntil = 0;
 const abortControllers = new Set<AbortController>();
 
 const audioCache = new Map<string, Float32Array>();
-const pendingAudio = new Map<string, Promise<Float32Array>>();
+/**
+ * One request per audio at a time, shared by everyone who asks for it while it
+ * is being generated (a second tap, the line prepared ahead and then played).
+ * It is stopped only when nobody is waiting for it any more.
+ */
+type PendingAudio = {
+  promise: Promise<Float32Array>;
+  controller: AbortController;
+  listeners: number;
+};
+const pendingAudio = new Map<string, PendingAudio>();
+/** After the last listener leaves, a moment for a new tap on the same audio to join. */
+const SPEECH_REJOIN_GRACE_MS = 400;
+
+/** The voice's per-minute limit answered: asked again once before the pause. */
+class SpeechLimitHit extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+    readonly retryAfterSeconds: number,
+  ) {
+    super(message);
+  }
+}
+
+function abortError() {
+  return new DOMException("Audio request stopped.", "AbortError");
+}
+
+/** Waits for a shared audio request; leaving never stops it for the others. */
+function joinPendingAudio(
+  key: string,
+  entry: PendingAudio,
+  signal?: AbortSignal,
+): Promise<Float32Array> {
+  entry.listeners += 1;
+  if (!signal) return entry.promise;
+  return new Promise<Float32Array>((resolve, reject) => {
+    const onAbort = () => {
+      signal.removeEventListener("abort", onAbort);
+      entry.listeners -= 1;
+      reject(abortError());
+      setTimeout(() => {
+        if (entry.listeners <= 0 && pendingAudio.get(key) === entry) entry.controller.abort();
+      }, SPEECH_REJOIN_GRACE_MS);
+    };
+    if (signal.aborted) {
+      onAbort();
+      return;
+    }
+    signal.addEventListener("abort", onAbort);
+    entry.promise.then(
+      (samples) => {
+        signal.removeEventListener("abort", onAbort);
+        resolve(samples);
+      },
+      (error: unknown) => {
+        signal.removeEventListener("abort", onAbort);
+        reject(error instanceof Error ? error : new Error("Audio failed."));
+      },
+    );
+  });
+}
 
 function pcmBytesToSamples(pcm: Uint8Array): Float32Array {
   const sampleCount = Math.floor(pcm.byteLength / 2);
@@ -237,7 +305,13 @@ async function requestSpeech(
   }
 
   const existing = pendingAudio.get(cacheKey);
-  if (existing) return existing;
+  if (existing) return joinPendingAudio(cacheKey, existing, signal);
+  if (signal?.aborted) throw abortError();
+
+  // The request belongs to the audio, not to whoever asked first: it goes on
+  // while anyone is still waiting for it.
+  const requestController = new AbortController();
+  const requestSignal = requestController.signal;
 
   // One stream from /api/speech. The voice model now and then answers with no
   // sound at all (about 1 in 10 in the Admin alerts); that answer is asked
@@ -258,7 +332,7 @@ async function requestSpeech(
         cacheable: cacheMode === "persistent",
         ...(voice === "evo" ? {} : { voice }),
       }),
-      ...(signal ? { signal } : {}),
+      signal: requestSignal,
     });
     if (!response.ok || !response.body) {
       const body = (await response.json().catch(() => null)) as {
@@ -275,19 +349,11 @@ async function requestSpeech(
       // it is asked again below and never pauses every other voice request
       // (it used to silence all audio for up to a minute, 2026-12-11).
       if (!passing && (response.status === 429 || (response.status >= 500 && retryAfter > 0))) {
-        const delayMs = Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1000 : 60_000;
-        aiSpeechUnavailableUntil = Date.now() + Math.min(delayMs, 60_000);
-        // Each time the limit is reached is recorded, so the owner can size
-        // the voice key's plan with data. Only new audio waits: audio already
-        // saved keeps playing and the screens show the text meanwhile.
-        reportStudentError({
-          area: "Voz",
-          action: "Limite por minuto da voz",
-          cause: body?.message ?? `Audio failed (${response.status}).`,
-          status: response.status,
-          code: VOICE_RATE_LIMIT_CODE,
-        });
-        throw speechBusyError();
+        throw new SpeechLimitHit(
+          body?.message ?? `Audio failed (${response.status}).`,
+          response.status,
+          Number.isFinite(retryAfter) ? retryAfter : 0,
+        );
       }
       throw new SpeechHttpError(
         body?.message ?? `Audio failed (${response.status}).`,
@@ -343,34 +409,77 @@ async function requestSpeech(
     return { chunks, streamError };
   };
 
+  const wait = (ms: number) =>
+    new Promise<void>((resolve, reject) => {
+      const timer = setTimeout(() => {
+        requestSignal.removeEventListener("abort", stop);
+        resolve();
+      }, ms);
+      const stop = () => {
+        clearTimeout(timer);
+        reject(abortError());
+      };
+      requestSignal.addEventListener("abort", stop, { once: true });
+    });
+
+  // The limit was reached again right after the automatic retry: only now new
+  // audio pauses and the student reads the notice. Every time is recorded with
+  // the screen, level and plan, so the owner can size the voice key's plan.
+  const limitReached = (hit: SpeechLimitHit) => {
+    aiSpeechUnavailableUntil = Date.now() + voiceLimitPauseMs(hit.retryAfterSeconds);
+    reportStudentError({
+      area: "Voz",
+      action: "Limite por minuto da voz (aviso mostrado)",
+      cause: hit.message,
+      status: hit.status,
+      code: VOICE_RATE_LIMIT_CODE,
+    });
+    return speechBusyError();
+  };
+
   const request = (async () => {
     let first;
     try {
       first = await fetchOnce();
     } catch (error) {
-      // A passing provider error (5xx), or a refusal because the previous audio
-      // is still closing, is asked again once, after a pause.
-      const passing = error instanceof SpeechHttpError && PASSING_REFUSALS.has(error.code);
-      if (
-        !(error instanceof SpeechHttpError) ||
-        (error.status < 500 && !passing) ||
-        signal?.aborted ||
-        Date.now() < aiSpeechUnavailableUntil
-      )
-        throw error;
-      await new Promise((resolve) => setTimeout(resolve, passing ? 2_500 : 1_500));
-      if (signal?.aborted) throw error;
-      first = await fetchOnce();
+      if (error instanceof SpeechLimitHit) {
+        // Asked again once after a short wait, before any notice (owner
+        // request, 2026-12-11): most of these pass by themselves.
+        await wait(voiceLimitRetryWaitMs(error.retryAfterSeconds));
+        try {
+          first = await fetchOnce();
+        } catch (again) {
+          throw again instanceof SpeechLimitHit ? limitReached(again) : again;
+        }
+        reportStudentError({
+          area: "Voz",
+          action: "Limite por minuto da voz (resolvido na nova tentativa)",
+          cause: error.message,
+          status: error.status,
+          code: VOICE_RATE_LIMIT_RECOVERED_CODE,
+        });
+      } else {
+        // A passing provider error (5xx), or a refusal because the previous audio
+        // is still closing, is asked again once, after a pause.
+        const passing = error instanceof SpeechHttpError && PASSING_REFUSALS.has(error.code);
+        if (
+          !(error instanceof SpeechHttpError) ||
+          (error.status < 500 && !passing) ||
+          requestSignal.aborted ||
+          Date.now() < aiSpeechUnavailableUntil
+        )
+          throw error;
+        await wait(passing ? 2_500 : 1_500);
+        first = await fetchOnce();
+      }
     }
     let { chunks, streamError } = first;
     // No sound, or audio the server refused as not being this text's reading.
-    if (streamError && !signal?.aborted) {
+    if (streamError && !requestSignal.aborted) {
       // A short pause first, so the voice service's "too quickly" guard lets it through.
-      await new Promise((resolve) => setTimeout(resolve, 1_500));
-      if (!signal?.aborted) {
-        if (chunks.length > 0) onReset?.();
-        ({ chunks, streamError } = await fetchOnce());
-      }
+      await wait(1_500);
+      if (chunks.length > 0) onReset?.();
+      ({ chunks, streamError } = await fetchOnce());
     }
     if (streamError) throw new Error(streamError);
 
@@ -381,11 +490,14 @@ async function requestSpeech(
     // Saved in the background so playback never waits on storage.
     if (cacheMode === "persistent") void writePersistentSpeech(storeKey, chunks);
     return samples;
-  })().catch((error: unknown) => {
+  })().catch((caught: unknown) => {
+    // A limit reached outside the first request (the second try of a refused
+    // audio) pauses and is recorded the same way.
+    const error = caught instanceof SpeechLimitHit ? limitReached(caught) : caught;
     // The cause the voice service returned, for the owner's error log. A
     // request the student stopped is not a failure, and the busy limit was
     // recorded when it was reached.
-    if (!signal?.aborted && !(error instanceof SpeechBusyError)) {
+    if (!requestSignal.aborted && !(error instanceof SpeechBusyError)) {
       reportStudentError({
         area: "Voz",
         action: "Gerar áudio da voz",
@@ -398,12 +510,14 @@ async function requestSpeech(
     throw error;
   });
 
-  pendingAudio.set(cacheKey, request);
-  try {
-    return await request;
-  } finally {
-    pendingAudio.delete(cacheKey);
-  }
+  const entry: PendingAudio = { promise: request, controller: requestController, listeners: 0 };
+  pendingAudio.set(cacheKey, entry);
+  // Removed once it settles, whoever is still listening.
+  void request.then(
+    () => pendingAudio.delete(cacheKey),
+    () => pendingAudio.delete(cacheKey),
+  );
+  return joinPendingAudio(cacheKey, entry, signal);
 }
 
 /** Extra time allowed after the expected end before the voice is treated as finished. */

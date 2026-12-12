@@ -15,6 +15,22 @@ export function voiceBusyMessage(seconds: number, lang: "pt" | "en"): string {
     : `A voz da EVO está ocupada agora. Tente de novo em cerca de ${seconds} segundos. Enquanto isso, leia o texto na tela e siga em frente.`;
 }
 
+/**
+ * How long to wait before asking once more after the limit answered (owner
+ * request, 2026-12-11: retry by itself before any notice). Short, so the
+ * student barely notices: the service's own hint when it is brief, else 4 s.
+ */
+export function voiceLimitRetryWaitMs(retryAfterSeconds: number): number {
+  if (!Number.isFinite(retryAfterSeconds) || retryAfterSeconds <= 0) return 4_000;
+  return Math.min(5_000, Math.max(2_000, retryAfterSeconds * 1000));
+}
+
+/** How long new audio pauses once the retry was refused too: at most a minute. */
+export function voiceLimitPauseMs(retryAfterSeconds: number): number {
+  if (!Number.isFinite(retryAfterSeconds) || retryAfterSeconds <= 0) return 60_000;
+  return Math.min(60_000, retryAfterSeconds * 1000);
+}
+
 /** The voice's per-minute limit: only new audio waits; saved audio still plays. */
 export class SpeechBusyError extends Error {
   constructor(

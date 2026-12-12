@@ -4,7 +4,12 @@ import { useMemo, useState } from "react";
 import { Loader2, RefreshCw, TriangleAlert } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { groupStudentErrors, STUDENT_ERROR_AREAS, voiceLimitByDay } from "@/lib/studentErrors";
+import {
+  groupStudentErrors,
+  STUDENT_ERROR_AREAS,
+  voiceLimitBreakdown,
+  voiceLimitByDay,
+} from "@/lib/studentErrors";
 import { clearOldStudentErrors, getStudentErrors } from "@/lib/studentErrors.functions";
 
 const PERIODS = [
@@ -60,6 +65,7 @@ export function AdminStudentErrors() {
   }, [all, days, area, level]);
   const groups = useMemo(() => groupStudentErrors(rows), [rows]);
   const voiceDays = useMemo(() => voiceLimitByDay(rows), [rows]);
+  const voiceGroups = useMemo(() => voiceLimitBreakdown(rows), [rows]);
 
   return (
     <section className="mt-2 grid gap-4 border-t border-border pt-4">
@@ -155,14 +161,52 @@ export function AdminStudentErrors() {
           <div className="rounded-lg border border-border p-3 text-sm">
             <p className="font-medium">
               Voz ocupada (limite por minuto):{" "}
-              {voiceDays.reduce((sum, item) => sum + item.count, 0)} ocorrências
+              {voiceDays.reduce((sum, item) => sum + item.count, 0)} avisos mostrados ·{" "}
+              {voiceDays.reduce((sum, item) => sum + item.recovered, 0)} resolvidas na nova
+              tentativa
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Quando o limite responde, o app espera alguns segundos e pede o áudio de novo sozinho;
+              o aviso só aparece se a segunda tentativa também for recusada.
             </p>
             {voiceDays.length > 0 && (
               <p className="mt-1 text-muted-foreground">
                 {voiceDays
-                  .map((item) => `${item.day.slice(8)}/${item.day.slice(5, 7)}: ${item.count}`)
+                  .map(
+                    (item) =>
+                      `${item.day.slice(8)}/${item.day.slice(5, 7)}: ${item.count} avisos, ${item.recovered} resolvidas`,
+                  )
                   .join(" · ")}
               </p>
+            )}
+            {voiceGroups.length > 0 && (
+              <div className="mt-2 max-h-48 overflow-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="text-muted-foreground">
+                    <tr>
+                      <th className="py-1 pr-3 font-medium">Tela</th>
+                      <th className="py-1 pr-3 font-medium">Nível</th>
+                      <th className="py-1 pr-3 font-medium">Plano</th>
+                      <th className="py-1 pr-3 font-medium">Avisos</th>
+                      <th className="py-1 font-medium">Resolvidas</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {voiceGroups.map((item) => (
+                      <tr
+                        key={`${item.screen}|${item.level}|${item.plan}`}
+                        className="border-t border-border"
+                      >
+                        <td className="py-1 pr-3">{item.screen}</td>
+                        <td className="py-1 pr-3">{item.level}</td>
+                        <td className="py-1 pr-3">{item.plan}</td>
+                        <td className="py-1 pr-3">{item.count}</td>
+                        <td className="py-1">{item.recovered}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             )}
           </div>
 

@@ -48,11 +48,7 @@ export function useLearningPath(reviewLevel?: string | null) {
   const level = getLevelState(reviewLevel ?? profile?.level).current.value;
 
   return useMemo(() => {
-    const byKey = new Map(
-      (lessons ?? [])
-        .filter((l) => (l as { curriculum_key?: string | null }).curriculum_key)
-        .map((l) => [(l as unknown as { curriculum_key: string }).curriculum_key, l]),
-    );
+    const byKey = lessonRowsByKey(lessons ?? [], mine ?? []);
     const stateOf = (lessonId: string | null) =>
       lessonId ? (mine ?? []).find((m) => m.lesson_id === lessonId) : undefined;
 
@@ -67,6 +63,9 @@ export function useLearningPath(reviewLevel?: string | null) {
         const completed = !!state?.completed_at;
         const item: PathLesson = {
           ...plan,
+          // The title of the lesson that really opens: a copy written before
+          // the path's title changed keeps its own (test report, 2026-12-11).
+          title: pathLessonTitle(plan.title, row?.title),
           lessonId,
           started: !!state,
           completed,
@@ -140,6 +139,41 @@ export function useLearningPath(reviewLevel?: string | null) {
       },
     };
   }, [lessons, mine, level, review]);
+}
+
+/**
+ * The lesson row behind each path position. When a position has more than one
+ * row the student can read (a shared lesson and their own copy), the choice is
+ * always the same: the one they already started, else their own copy, else the
+ * oldest; it used to be whichever the database listed last.
+ */
+export function lessonRowsByKey<
+  T extends { id: string; curriculum_key?: string | null; created_by?: string | null; created_at?: string | null },
+>(lessons: readonly T[], mine: readonly { lesson_id: string }[]): Map<string, T> {
+  const started = new Set(mine.map((row) => row.lesson_id));
+  const rank = (row: T) => (started.has(row.id) ? 0 : row.created_by ? 1 : 2);
+  const byKey = new Map<string, T>();
+  for (const row of lessons) {
+    const key = row.curriculum_key;
+    if (!key) continue;
+    const current = byKey.get(key);
+    if (!current) {
+      byKey.set(key, row);
+      continue;
+    }
+    const better =
+      rank(row) - rank(current) ||
+      (row.created_at ?? "").localeCompare(current.created_at ?? "") ||
+      row.id.localeCompare(current.id);
+    if (better < 0) byKey.set(key, row);
+  }
+  return byKey;
+}
+
+/** The title shown for a path lesson: the stored lesson's own once it exists. */
+export function pathLessonTitle(planTitle: string, storedTitle: string | null | undefined) {
+  const stored = storedTitle?.trim();
+  return stored ? stored : planTitle;
 }
 
 /** Opens a path lesson, asking the AI to write it the first time. */

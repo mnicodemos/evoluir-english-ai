@@ -8,11 +8,18 @@ import {
   groupStudentErrors,
   REPORTS_PER_MINUTE,
   REPORT_REPEAT_MS,
+  voiceLimitBreakdown,
   voiceLimitByDay,
   VOICE_RATE_LIMIT_CODE,
+  VOICE_RATE_LIMIT_RECOVERED_CODE,
   type StudentErrorRow,
 } from "./studentErrors";
-import { voiceBusyMessage, voiceBusyWaitSeconds } from "./voiceBusy";
+import {
+  voiceBusyMessage,
+  voiceBusyWaitSeconds,
+  voiceLimitPauseMs,
+  voiceLimitRetryWaitMs,
+} from "./voiceBusy";
 
 const row = (over: Partial<StudentErrorRow>): StudentErrorRow => ({
   createdAt: "2026-12-11T12:00:00.000Z",
@@ -96,12 +103,47 @@ describe("student error records", () => {
     const days = voiceLimitByDay([
       row({ code: VOICE_RATE_LIMIT_CODE, createdAt: "2026-12-11T02:30:00.000Z" }),
       row({ code: VOICE_RATE_LIMIT_CODE, createdAt: "2026-12-11T15:00:00.000Z" }),
+      row({ code: VOICE_RATE_LIMIT_RECOVERED_CODE, createdAt: "2026-12-11T16:00:00.000Z" }),
       row({ code: null }),
     ]);
     expect(days).toEqual([
-      { day: "2026-12-11", count: 1 },
-      { day: "2026-12-10", count: 1 },
+      { day: "2026-12-11", count: 1, recovered: 1 },
+      { day: "2026-12-10", count: 1, recovered: 0 },
     ]);
+  });
+
+  it("breaks the voice limit down by screen, level and plan", () => {
+    const groups = voiceLimitBreakdown([
+      row({ code: VOICE_RATE_LIMIT_CODE, screen: "/learning/review", level: "b2", plan: "free" }),
+      row({
+        code: VOICE_RATE_LIMIT_RECOVERED_CODE,
+        screen: "/learning/review",
+        level: "b2",
+        plan: "free",
+      }),
+      row({ code: VOICE_RATE_LIMIT_RECOVERED_CODE }),
+      row({ code: null }),
+    ]);
+    expect(groups).toEqual([
+      { screen: "/learning/review", level: "B2", plan: "free", count: 1, recovered: 1 },
+      { screen: "/listening", level: "B1", plan: "premium", count: 0, recovered: 1 },
+    ]);
+  });
+});
+
+describe("voice limit retry", () => {
+  it("asks again after a short wait, never longer than 5 seconds", () => {
+    expect(voiceLimitRetryWaitMs(0)).toBe(4_000);
+    expect(voiceLimitRetryWaitMs(Number.NaN)).toBe(4_000);
+    expect(voiceLimitRetryWaitMs(1)).toBe(2_000);
+    expect(voiceLimitRetryWaitMs(3)).toBe(3_000);
+    expect(voiceLimitRetryWaitMs(60)).toBe(5_000);
+  });
+
+  it("pauses new audio for at most a minute once the retry is refused too", () => {
+    expect(voiceLimitPauseMs(0)).toBe(60_000);
+    expect(voiceLimitPauseMs(20)).toBe(20_000);
+    expect(voiceLimitPauseMs(300)).toBe(60_000);
   });
 });
 

@@ -42,3 +42,6 @@
 
 - [x] Áudio do desafio e da Escuta (11/12/2026): a voz lê a fala em vez de respondê-la, áudio improvisado é recusado, nova tentativa sem repetir, alternativa em texto na lição e na Escuta; conferido no navegador com a conta C2. Não publicado.
 - [ ] Limite por minuto da voz do Google (429 após muitas falas novas seguidas) — depende do plano da chave do proprietário
+
+- [x] Próxima lição, voz ocupada e login em português (11/12/2026): sugestões só com lições da própria conta, título da lição que abre, nova tentativa automática da voz, registro por tela/nível/plano, tela de entrada sempre em português. Não publicado.
+- [ ] Tema Soft "igual ao Dark": não reproduzido em B1 e A2 (teste e publicado); aguardando aparelho e tela onde aconteceu

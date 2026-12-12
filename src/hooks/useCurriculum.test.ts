@@ -91,3 +91,32 @@ describe("nextPathLesson", () => {
     expect(nextPathLesson([lesson("U1 L1", true)])).toBeNull();
   });
 });
+
+describe("the lesson behind a path position", () => {
+  const shared = { id: "b", curriculum_key: "b1-u1-l2", created_by: null, created_at: "2026-09-18" };
+  const own = { id: "a", curriculum_key: "b1-u1-l2", created_by: "me", created_at: "2026-10-01" };
+
+  it("is the same whatever order the rows arrive in", async () => {
+    const { lessonRowsByKey } = await import("./useCurriculum");
+    expect(lessonRowsByKey([shared, own], []).get("b1-u1-l2")?.id).toBe("a");
+    expect(lessonRowsByKey([own, shared], []).get("b1-u1-l2")?.id).toBe("a");
+  });
+
+  it("keeps the lesson the student already started", async () => {
+    const { lessonRowsByKey } = await import("./useCurriculum");
+    const started = [{ lesson_id: "b" }];
+    expect(lessonRowsByKey([own, shared], started).get("b1-u1-l2")?.id).toBe("b");
+    expect(lessonRowsByKey([shared, own], started).get("b1-u1-l2")?.id).toBe("b");
+  });
+
+  it("shows the stored lesson's title, and the path's title until it exists", async () => {
+    const { pathLessonTitle } = await import("./useCurriculum");
+    expect(pathLessonTitle("Following a Status Meeting", "Giving Updates in a Meeting")).toBe(
+      "Giving Updates in a Meeting",
+    );
+    expect(pathLessonTitle("Following a Status Meeting", undefined)).toBe(
+      "Following a Status Meeting",
+    );
+    expect(pathLessonTitle("Following a Status Meeting", "  ")).toBe("Following a Status Meeting");
+  });
+});

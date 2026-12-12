@@ -8,6 +8,7 @@ const { historyReads, client } = vi.hoisted(() => {
         select: () => builder,
         eq: () => builder,
         neq: () => builder,
+        or: () => builder,
         not: () => builder,
         gte: () => builder,
         order: () => builder,

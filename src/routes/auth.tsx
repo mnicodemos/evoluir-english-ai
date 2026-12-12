@@ -12,7 +12,6 @@ import { GOOGLE_SIGN_IN_ENABLED } from "@/lib/authProviders";
 import { authErrorMessage } from "@/lib/authErrors";
 import { validSignupPassword } from "@/lib/signupPassword";
 import { uiPt } from "@/lib/uiDictionary";
-import { useUiLang } from "@/lib/uiLang";
 import { useAppTheme } from "@/lib/appTheme";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -44,10 +43,12 @@ export const Route = createFileRoute("/auth")({
 function AuthPage() {
   const search = Route.useSearch();
   const navigate = useNavigate();
-  const { lang } = useUiLang();
+  // The sign-in page is always in Portuguese, like the public home (owner
+  // request, 2026-12-11): the saved English choice applies only inside the app.
+  const lang = "pt" as const;
   const { theme } = useAppTheme();
   const isGoogleDark = theme === "google-dark";
-  const t = (label: string) => (lang === "pt" ? (uiPt[label] ?? label) : label);
+  const t = (label: string) => uiPt[label] ?? label;
   const [googleLoading, setGoogleLoading] = useState(false);
   const [mode, setMode] = useState<"signin" | "signup">(
     search.mode === "signup" ? "signup" : "signin",

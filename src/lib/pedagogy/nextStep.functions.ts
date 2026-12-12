@@ -20,7 +20,7 @@ import { deriveInvisibleGaps } from "./invisibleGaps";
 import { transferredSkills } from "./learningLoop";
 import {
   buildNextStep,
-  lessonSkillToProfileSkill,
+  pickLessonBySkill,
   practisedSkills,
   type NextStep,
   type SkillSnapshot,
@@ -108,19 +108,21 @@ export const loadNextStep = createServerFn({ method: "POST" })
     // not completed yet. No new content, no ranking.
     const doneLessons = new Set((completed.data ?? []).map((row) => row.lesson_id));
     // Business English lessons are a bonus track, not the level's next step.
+    // Shared lessons and the student's own only: this admin read would
+    // otherwise hand out another student's lesson, which the student cannot
+    // open ("This lesson was not found"; test report, 2026-12-11: the lesson
+    // named on the Dashboard changed between visits and did not open).
     let query = supabaseAdmin
       .from("lessons")
-      .select("id, title, skill, level, sort_order")
+      .select("id, title, skill, level, sort_order, created_by")
+      .or(`created_by.is.null,created_by.eq.${userId}`)
       .neq("category", "business");
     if (level) query = query.eq("level", level);
-    const { data: lessons } = await query.order("sort_order", { ascending: true });
+    const { data: lessons } = await query
+      .order("sort_order", { ascending: true })
+      .order("id", { ascending: true });
 
-    const lessonBySkill: Record<string, { id: string; title: string } | undefined> = {};
-    for (const lesson of lessons ?? []) {
-      if (!lesson.skill || doneLessons.has(lesson.id)) continue;
-      const skill = lessonSkillToProfileSkill(lesson.skill);
-      if (!lessonBySkill[skill]) lessonBySkill[skill] = { id: lesson.id, title: lesson.title };
-    }
+    const lessonBySkill = pickLessonBySkill(lessons ?? [], doneLessons, userId);
 
     // Phase 29/30/31: existing evidence rows, read once and reused by the
     // Invisible Gaps, the Skill Quest and the Transfer Context reading.
