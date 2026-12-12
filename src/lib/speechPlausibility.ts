@@ -53,3 +53,18 @@ export function ttsPrompt(text: string): string {
     `Transcript: ${text}`
   );
 }
+
+/** The longest text /api/speech accepts. */
+export const SPEECH_TEXT_MAX_CHARS = 500;
+
+/** What the private tts-cache bucket accepts per audio (set on the bucket). The
+ *  longest believable audio of the longest text must fit, or it is generated
+ *  again on every listen (Admin alert, 2026-12-11: "object exceeded the maximum
+ *  allowed size" at the old 5 MB). Raise the bucket together with this. */
+export const TTS_CACHE_MAX_BYTES = 8 * 1024 * 1024;
+
+/** Bytes a cached audio of this many seconds takes: base64 PCM (64 000
+ *  characters a second) plus the JSON around its chunks. */
+export function ttsCacheBytes(seconds: number): number {
+  return Math.ceil(seconds * 64_000 * 1.02) + 1024;
+}

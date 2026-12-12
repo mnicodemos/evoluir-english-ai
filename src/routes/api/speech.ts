@@ -14,6 +14,7 @@ import {
 import {
   base64PcmSeconds,
   maxSpeechSeconds,
+  SPEECH_TEXT_MAX_CHARS,
   speechPlausibility,
   ttsPrompt,
 } from "@/lib/speechPlausibility";
@@ -21,7 +22,7 @@ import { readTtsCache, writeTtsCache } from "@/lib/tts-cache.server";
 import { ttsCacheKey } from "@/lib/ttsCacheKey";
 
 const requestSchema = z.object({
-  text: z.string().trim().min(1).max(500),
+  text: z.string().trim().min(1).max(SPEECH_TEXT_MAX_CHARS),
   cacheable: z.boolean().default(false),
   /** "host" is Leo, EVO's co-host in the review podcasts (owner request, 2026-10-26). */
   voice: z.enum(["evo", "host"]).default("evo"),

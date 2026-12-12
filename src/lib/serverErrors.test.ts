@@ -49,6 +49,9 @@ describe("describeServerError", () => {
     const httpAbort = new Error("aborted");
     httpAbort.name = "HTTPError";
     expect(describeServerError([httpAbort])).toBeNull();
+    const gone = new Error("The client has disconnected");
+    gone.name = "AbortError";
+    expect(describeServerError([gone])).toBeNull();
     const timeout = new Error("The operation was aborted due to timeout");
     timeout.name = "TimeoutError";
     expect(describeServerError([timeout])).not.toBeNull();
