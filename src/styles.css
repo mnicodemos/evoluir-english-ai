@@ -1427,6 +1427,28 @@ html[data-app-theme="google-dark"] .dashboard-shell .mobile-bottom-nav {
 }
 
 
+/* Soft: the learning path and Business English wrote the Dark turquoise as
+   fixed colours, so it leaked into Soft. Soft only; Dark keeps its classes. */
+html[data-app-theme="google-dark"] .dashboard-shell [class~="bg-[rgb(0_245_206)]"] {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+}
+html[data-app-theme="google-dark"] .dashboard-shell [class~="bg-[rgb(0_245_206)]/10"] {
+  background-color: color-mix(in srgb, var(--primary) 10%, transparent);
+}
+html[data-app-theme="google-dark"] .dashboard-shell [class~="border-[rgb(0_245_206)]/45"] {
+  border-color: color-mix(in srgb, var(--primary) 45%, transparent);
+}
+html[data-app-theme="google-dark"] .dashboard-shell [class~="border-[rgb(0_245_206)]/50"] {
+  border-color: color-mix(in srgb, var(--primary) 50%, transparent);
+}
+html[data-app-theme="google-dark"] .dashboard-shell :is([class~="text-[rgb(0_245_206)]"], [class~="text-[oklch(0.72_0.13_185)]"]) {
+  color: var(--primary);
+}
+html[data-app-theme="google-dark"] .dashboard-shell [class~="bg-[#06272a]"] {
+  background-color: var(--surface-container-highest);
+}
+
 /* Public entry pages: Material 3 Expressive shape and interaction language
    for Soft, while preserving the existing Soft palette and page contrast. */
 html[data-app-theme="google-dark"] .public-entry-theme.public-soft-theme {
