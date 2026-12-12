@@ -73,6 +73,8 @@ export function serverErrorAlerts(rows: ServerErrorRow[], now: Date): OpsAlert[]
   const byArea = new Map<string, ServerErrorRow[]>();
   for (const row of rows) {
     if (new Date(row.created_at).getTime() < since) continue;
+    // Rows stored before a message joined the ignored list leave the alert too.
+    if (IGNORED.some((pattern) => pattern.test(row.message))) continue;
     byArea.set(row.area, [...(byArea.get(row.area) ?? []), row]);
   }
   const alerts: OpsAlert[] = [];

@@ -78,6 +78,13 @@ describe("serverErrorAlerts", () => {
     expect(serverErrorAlerts([row("Servidor", "2026-10-09T10:00:00Z")], now)).toEqual([]);
   });
 
+  it("leaves out stored rows of a student who left mid-request", () => {
+    const rows = Array.from({ length: 5 }, (_, i) =>
+      row("Servidor", `2026-10-10T1${i}:00:00Z`, "AbortError: The client has disconnected"),
+    );
+    expect(serverErrorAlerts(rows, now)).toEqual([]);
+  });
+
   it("changes the dismissal identity when a new server error is recorded", () => {
     const first = serverErrorAlerts([row("Servidor", "2026-10-10T12:00:00Z", "timeout")], now);
     const second = serverErrorAlerts([row("Servidor", "2026-10-10T12:30:00Z", "timeout")], now);
