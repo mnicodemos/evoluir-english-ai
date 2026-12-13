@@ -61,6 +61,7 @@ import {
 import { lookupWord } from "@/lib/dictionary.functions";
 import { saveReadingWords } from "@/lib/readingWords.functions";
 import { prepareSpeech, speakEnglish, stopSpeaking } from "@/lib/speech";
+import { reportStudentError } from "@/lib/studentErrorLog";
 import { studyToday } from "@/lib/today";
 import { announceStudyInteraction } from "@/lib/focusStudyOffer";
 import { uiPt } from "@/lib/uiDictionary";
@@ -613,7 +614,13 @@ function ReadingPage() {
   // An earlier day of the week opened again from the reading week (practice).
   const [pastDay, setPastDay] = useState<ReadingWeekDay | null>(null);
   const shownChoice = pastDay ? pastDay.choice : choice;
-  const { data: reading, isLoading } = useQuery({
+  const {
+    data: reading,
+    isLoading,
+    isError: readingFailed,
+    isFetching: readingFetching,
+    refetch: refetchReading,
+  } = useQuery({
     queryKey: [
       "daily-reading",
       profile?.level,
@@ -625,8 +632,20 @@ function ReadingPage() {
         data: pastDay ? { choice: pastDay.choice, day: pastDay.day } : { choice },
       }),
     enabled: !!profile && choiceReady,
-    staleTime: 1000 * 60 * 30,
+    // The fixed text shown while today's is still being written is asked for
+    // again on the next visit; a real text is kept for half an hour.
+    staleTime: (query) => (query.state.data?.preparing ? 0 : 1000 * 60 * 30),
+    retry: 1,
   });
+  // A reading that failed to load is recorded for the Admin (once per failure).
+  useEffect(() => {
+    if (!readingFailed) return;
+    reportStudentError({
+      area: "Outros",
+      action: "Abrir a leitura do dia",
+      cause: "A leitura do dia não carregou",
+    });
+  }, [readingFailed]);
   const fetchWeek = useServerFn(loadReadingWeek);
   const { data: week } = useQuery({
     queryKey: ["reading-week", profile?.id],
@@ -892,7 +911,19 @@ function ReadingPage() {
             </div>
           )}
 
-          {isLoading || !reading ? (
+          {readingFailed && !reading ? (
+            <div className={cn("card-soft space-y-3 p-4 sm:p-6", TEXT_AREA)} role="alert">
+              <p className="font-display text-lg font-semibold">
+                {t("Today's reading could not be opened.")}
+              </p>
+              <p className="text-sm text-muted-foreground">
+                {t("Check your connection and try again. Your progress is safe.")}
+              </p>
+              <Button type="button" disabled={readingFetching} onClick={() => void refetchReading()}>
+                {t("Try again")}
+              </Button>
+            </div>
+          ) : isLoading || !reading ? (
             <div className={cn("space-y-3", TEXT_AREA)}>
               <Skeleton className="h-8 w-2/3" />
               <Skeleton className="h-40 w-full" />
@@ -915,6 +946,28 @@ function ReadingPage() {
                   </span>
                   <ReadingSize reading={reading} t={t} />
                 </div>
+                {reading.preparing ? (
+                  <div
+                    role="status"
+                    data-testid="reading-preparing"
+                    className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-white/10 bg-white/[0.04] p-3 text-sm"
+                  >
+                    <p className="min-w-0 flex-1 text-muted-foreground">
+                      {t(
+                        "EVO is still writing today's text. You can read this one meanwhile, or load today's text in a moment.",
+                      )}
+                    </p>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      disabled={readingFetching}
+                      onClick={() => void refetchReading()}
+                    >
+                      {readingFetching ? t("Loading…") : t("Load today's text")}
+                    </Button>
+                  </div>
+                ) : null}
                 <h2
                   id="reading-title"
                   translate="no"

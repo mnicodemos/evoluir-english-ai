@@ -219,7 +219,9 @@ function Premium() {
           data-testid="premium-plan"
           data-plan={isPremium ? "premium" : "free"}
         >
-          <PageHeader icon={Crown} accent="amber" eyebrow={<>Your plan</>} title={<>Premium</>} />
+          <PageHeader icon={Crown} accent="amber" eyebrow={isPremium ? <>Your plan</> : <>Plans</>}
+            title={<>Premium</>}
+          />
 
           <section className="card-soft p-6">
             <h2 className="font-display text-lg font-semibold">My subscription</h2>

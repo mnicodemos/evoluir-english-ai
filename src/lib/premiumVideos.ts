@@ -20,6 +20,8 @@ export type PremiumVideoRow = {
   sort_order?: number | null;
   /** Missing before migration 0102: every row is then a regular video. */
   kind?: string | null;
+  /** The video's cover on Vimeo (migration 0127); missing before it. */
+  thumbnail_url?: string | null;
 };
 
 export type PremiumVideo = {
@@ -31,10 +33,20 @@ export type PremiumVideo = {
   /** Null for a free student: the link is handed out only to Premium. */
   url: string | null;
   sortOrder: number;
+  /** The video's real cover; shown to free students too (it is not the video). */
+  thumbnail: string | null;
 };
 
 export function isPremiumVideoLevel(level: string): level is PremiumVideoLevel {
   return (PREMIUM_VIDEO_LEVELS as readonly string[]).includes(level);
+}
+
+/** Only a cover served by Vimeo's image host is ever put on the page, at tile size. */
+export function coverUrl(value: string | null | undefined): string | null {
+  if (!value || !/^https:\/\/i\.vimeocdn\.com\//.test(value)) return null;
+  // Vimeo's default cover is a small landscape crop (295x166); the same file
+  // at 540 px wide keeps the video's own shape, vertical for a short.
+  return value.replace(/-d_\d+x\d+/, "-d_540");
 }
 
 /** Rows to the page's list: by level (A1 first), then oldest first within it. */
@@ -55,6 +67,7 @@ export function premiumVideoList(rows: PremiumVideoRow[], withLinks: boolean): P
       createdAt: row.created_at,
       url: withLinks ? row.video_url : null,
       sortOrder: row.sort_order ?? 0,
+      thumbnail: coverUrl(row.thumbnail_url),
     }));
 }
 

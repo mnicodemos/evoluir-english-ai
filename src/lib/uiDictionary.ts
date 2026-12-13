@@ -1456,6 +1456,14 @@ const baseUiPt: Record<string, string> = {
   "Repeat the sentence": "Repita a frase",
   "Checking...": "Verificando...",
   "Try again": "Tente novamente",
+  Plans: "Planos",
+  "Practise three skills to see your score.": "Pratique três habilidades para ver sua nota.",
+  "Today's reading could not be opened.": "A leitura de hoje não abriu.",
+  "Check your connection and try again. Your progress is safe.":
+    "Confira sua conexão e tente de novo. Seu progresso está salvo.",
+  "EVO is still writing today's text. You can read this one meanwhile, or load today's text in a moment.":
+    "A EVO ainda está escrevendo o texto de hoje. Você pode ler este enquanto isso, ou carregar o texto de hoje em instantes.",
+  "Load today's text": "Carregar o texto de hoje",
   "Real-Life Challenge": "Desafio da Vida Real",
   "Choose your email": "Escolha seu email",
   "What happens": "O que acontece",

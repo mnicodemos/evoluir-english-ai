@@ -31,6 +31,7 @@ import { effectiveStreak, useProfile } from "@/hooks/useProfile";
 import { loadNextStep } from "@/lib/pedagogy/nextStep.functions";
 import { skillMeterRows } from "@/lib/pedagogy/skillMeter";
 import {
+  evolutionEnglishSkills,
   evolutionScore,
   evolutionScoreComposition,
   evolutionScoreSkillContribution,
@@ -150,8 +151,11 @@ export function GoalsSection({
   const measuredSkillCount = skillRows.filter((row) => row.value !== null).length;
   const stepsGiven = data?.stepsGiven ?? 0;
   const stepsDone = data?.stepsDone ?? 0;
+  // A single measured skill is not an evolution score yet.
+  const scoredSkills = evolutionEnglishSkills(skillRows.map((row) => row.value));
+  const englishPending = measuredSkillCount > 0 && scoredSkills.length === 0;
   const score = evolutionScore({
-    englishSkills: skillRows.map((row) => row.value),
+    englishSkills: scoredSkills,
     stepsGiven,
     stepsDone,
   });
@@ -193,7 +197,9 @@ export function GoalsSection({
                 {t("Evolution score")}
               </h2>
               <p className="mt-0.5 text-xs text-muted-foreground">
-                {t("Your English and your goals, together.")}
+                {englishPending
+                  ? `${t("Measured English skills")}: ${measuredSkillCount}/5. ${t("Practise three skills to see your score.")}`
+                  : t("Your English and your goals, together.")}
               </p>
             </div>
           </div>

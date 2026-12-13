@@ -22,6 +22,9 @@ export const getRouter = () => {
     routeTree,
     context: { queryClient },
     scrollRestoration: true,
+    // The page's code starts loading when a link is touched or hovered, so
+    // the page is ready by the time the tap lands.
+    defaultPreload: "intent",
     defaultPreloadStaleTime: 0,
     // A page that is not ready within a moment shows a loading line in its own
     // place (owner report, 2026-12-11: the previous screen stayed up as if it

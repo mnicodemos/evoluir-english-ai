@@ -298,9 +298,12 @@ function Mistakes() {
                 <Target className="size-4 text-primary sm:size-5" />
                 Review now
               </h2>
-              <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
-                {due.length + (outcome ? 1 : 0)}
-              </span>
+              {/* No count while loading or with nothing saved: a "0" read as a result. */}
+              {!isLoading && rows.length > 0 ? (
+                <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
+                  {due.length + (outcome ? 1 : 0)}
+                </span>
+              ) : null}
             </div>
 
             {isLoading ? (
@@ -475,15 +478,17 @@ function Mistakes() {
               All mistakes
             </h2>
             {/* Labelled (user report: a bare "0/56" read as a mistake count). */}
-            <span
-              className="text-xs text-muted-foreground"
-              title="Mastered: answered right 5 times in a row"
-            >
-              <span>
-                {mastered}/{rows.length}
-              </span>{" "}
-              <span>mastered</span>
-            </span>
+            {!isLoading && rows.length > 0 ? (
+              <span
+                className="text-xs text-muted-foreground"
+                title="Mastered: answered right 5 times in a row"
+              >
+                <span>
+                  {mastered}/{rows.length}
+                </span>{" "}
+                <span>mastered</span>
+              </span>
+            ) : null}
           </div>
           {typeCounts.length > 1 ? (
             <div role="tablist" aria-label="Type of mistake" className="flex flex-wrap gap-1.5">

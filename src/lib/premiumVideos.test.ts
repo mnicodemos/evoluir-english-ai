@@ -117,3 +117,14 @@ describe("video kinds", () => {
     expect(shortsNewestFirst(list).map((video) => video.id)).toEqual(["newest", "middle", "older"]);
   });
 });
+
+describe("coverUrl", () => {
+  it("keeps only Vimeo's image host and asks for the vertical 540 px cover", async () => {
+    const { coverUrl } = await import("./premiumVideos");
+    expect(coverUrl("https://i.vimeocdn.com/video/1-abc-d_295x166?region=us")).toBe(
+      "https://i.vimeocdn.com/video/1-abc-d_540?region=us",
+    );
+    expect(coverUrl("https://example.com/x.jpg")).toBeNull();
+    expect(coverUrl(null)).toBeNull();
+  });
+});

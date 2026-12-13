@@ -12,13 +12,14 @@ import { premiumVideoList } from "@/lib/premiumVideos";
 export const loadPremiumVideos = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { selectPremiumVideos } = await import("@/lib/premiumVideos.server");
+    const { fillVideoCovers, selectPremiumVideos } = await import("@/lib/premiumVideos.server");
     const { hasPremium } = await import("@/lib/premium.server");
     const [{ data, error }, premium] = await Promise.all([
       selectPremiumVideos(),
       hasPremium(context.userId),
     ]);
     if (error) return { missingMigration: true, premium, watchedToday: null, videos: [] };
+    await fillVideoCovers(data ?? []);
     return {
       missingMigration: false,
       premium,

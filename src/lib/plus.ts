@@ -310,6 +310,21 @@ export function evolutionScoreSkillContribution(input: {
 }
 
 /**
+ * The English half of the evolution score needs this many of the five card
+ * skills measured (owner report, 2026-12-13: a new A1 account read "100" from
+ * one quiz, with nothing else done).
+ */
+export const EVOLUTION_MIN_SKILLS = 3;
+
+/** The skills that feed the score: none until enough of them are measured. */
+export function evolutionEnglishSkills(
+  skills: readonly (number | null)[],
+): readonly (number | null)[] {
+  const measured = skills.filter((value) => value !== null && Number.isFinite(value)).length;
+  return measured >= EVOLUTION_MIN_SKILLS ? skills : [];
+}
+
+/**
  * One evolution score across Evoluir+: the English skills and the goal steps
  * weigh the same; when only one is measured, the score is that one.
  */

@@ -1944,6 +1944,7 @@ export type Database = {
           kind: string
           level: string
           sort_order: number
+          thumbnail_url: string | null
           title: string
           updated_by: string | null
           video_url: string
@@ -1955,6 +1956,7 @@ export type Database = {
           kind?: string
           level: string
           sort_order?: number
+          thumbnail_url?: string | null
           title: string
           updated_by?: string | null
           video_url: string
@@ -1965,6 +1967,7 @@ export type Database = {
           kind?: string
           level?: string
           sort_order?: number
+          thumbnail_url?: string | null
           title?: string
           updated_by?: string | null
           video_url?: string

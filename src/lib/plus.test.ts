@@ -341,3 +341,13 @@ describe("Evolution Score end-to-end validation", () => {
     expect(evolutionScore({ englishSkills: [], stepsGiven: 2, stepsDone: 0 }).score).toBe(0);
   });
 });
+
+describe("evolutionEnglishSkills", () => {
+  it("feeds the score only once three of the five skills are measured", async () => {
+    const { evolutionEnglishSkills } = await import("./plus");
+    expect(evolutionEnglishSkills([100, null, null, null, null])).toEqual([]);
+    expect(evolutionEnglishSkills([100, 80, null, null, null])).toEqual([]);
+    expect(evolutionEnglishSkills([100, 80, 60, null, null])).toEqual([100, 80, 60, null, null]);
+    expect(evolutionScore({ englishSkills: [], stepsGiven: 0, stepsDone: 0 }).score).toBeNull();
+  });
+});

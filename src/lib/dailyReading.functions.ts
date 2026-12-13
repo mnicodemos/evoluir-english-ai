@@ -46,6 +46,11 @@ export type DailyReading = {
   theme: ReadingTheme;
   /** True when the AI could not write today's text and a fixed one is shown. */
   fallback: boolean;
+  /**
+   * The fixed text is shown because today's text was still being written when
+   * the wait ran out; it is finished in the background, so asking again brings it.
+   */
+  preparing: boolean;
   /** The category and style the student chose; null for "Today's pick". */
   choice: ReadingChoice | null;
   /**
@@ -255,6 +260,100 @@ export const loadDailyReading = createServerFn({ method: "GET" })
   });
 
 /**
+ * How long a student waits for a text nobody of their level has opened yet
+ * today (owner report, 2026-12-13: B2, C1 and C2 sat on "Preparing" for 23 to
+ * 36 s, the time the AI takes to write the longer texts). Past it, the fixed
+ * text is shown and the writing goes on in the background.
+ */
+const READING_WAIT_MS = 15_000;
+
+function fixedReading(
+  day: string,
+  level: ReadingLevel,
+  choice: ReadingChoice | null,
+  preparing: boolean,
+): Omit<DailyReading, "completed" | "past"> {
+  // The fixed texts: an everyday story at A1-A2, a reflection on habits above.
+  const fallbackTheme: ReadingTheme = level === "a1" || level === "a2" ? "story" : "motivational";
+  return {
+    day,
+    level,
+    theme: fallbackTheme,
+    fallback: true,
+    preparing,
+    choice,
+    ...fallbackReading(level, choice ?? todaysPickForDay(day)),
+  };
+}
+
+async function todaysReading(
+  userId: string,
+  choice: ReadingChoice | null,
+): Promise<Omit<DailyReading, "completed" | "past">> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data: profile } = await supabaseAdmin
+    .from("profiles")
+    .select("level")
+    .eq("id", userId)
+    .maybeSingle();
+  const level = readingLevel(profile?.level);
+  const day = studyToday();
+  const stored = await readStored(day, level, choice);
+  if (stored?.content) {
+    const theme = (stored.theme as ReadingTheme | undefined) ?? readingThemeForDay(day);
+    return { day, level, theme, fallback: false, preparing: false, choice, ...stored.content };
+  }
+  const { keepAlive } = await import("./keepAlive.server");
+  const started = Date.now();
+  // Kept alive past the answer, so a text that outlasts the wait is still
+  // stored for the retry and for the next student of the level.
+  const writing = keepAlive(writeReading(userId, level, day, choice)).catch((error: unknown) => {
+    console.error(
+      "Daily reading could not be written: " + (error instanceof Error ? error.message : "unknown"),
+    );
+    return null;
+  });
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const waited = new Promise<"late">((resolve) => {
+    timer = setTimeout(() => resolve("late"), READING_WAIT_MS);
+  });
+  const result = await Promise.race([writing, waited]);
+  clearTimeout(timer);
+  if (result === "late") {
+    console.error(
+      `Daily reading still being written after ${Math.round((Date.now() - started) / 1000)} s ` +
+        `(level ${level}, ${choice ? `${choice.category}/${choice.style}` : "today's pick"}); fixed text shown`,
+    );
+    return fixedReading(day, level, choice, true);
+  }
+  return result ?? fixedReading(day, level, choice, false);
+}
+
+/** The São Paulo study day after `day`. */
+function nextStudyDay(day: string) {
+  return new Date(Date.parse(`${day}T12:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+}
+
+/**
+ * Writes tomorrow's pick of a level ahead, in the background, once a student
+ * of that level finishes today's reading, so the first student of the next
+ * day opens it at once. It is shared content: the student's own daily quota
+ * is not spent (ownerTask). Never throws.
+ */
+async function prepareTomorrowReading(userId: string, level: ReadingLevel, today: string) {
+  try {
+    const day = nextStudyDay(today);
+    if ((await readStored(day, level, null))?.content) return;
+    await writeReading(userId, level, day, null, true);
+  } catch (error) {
+    console.error(
+      "Tomorrow's reading could not be prepared: " +
+        (error instanceof Error ? error.message : "unknown"),
+    );
+  }
+}
+
+/**
  * A text of the last seven days, read again (owner request, 2026-10-30: each
  * day was isolated). Only a stored text: no AI call for a past day. The
  * student's answers of that day come back with it; answering again is
@@ -281,7 +380,17 @@ async function pastReading(
   ]);
   if (!stored?.content) throw new Error("This reading is no longer available.");
   const theme = (stored.theme as ReadingTheme | undefined) ?? readingThemeForDay(day);
-  return { day, level, theme, fallback: false, choice, past: true, completed, ...stored.content };
+  return {
+    day,
+    level,
+    theme,
+    fallback: false,
+    preparing: false,
+    choice,
+    past: true,
+    completed,
+    ...stored.content,
+  };
 }
 
 export type ReadingWeekDay = {
@@ -363,26 +472,20 @@ export const loadReadingWeek = createServerFn({ method: "GET" })
  * the text of the category and style they chose (once per level, day,
  * category and style, in daily_reading_variants).
  */
-async function todaysReading(
+async function writeReading(
   userId: string,
+  level: ReadingLevel,
+  day: string,
   choice: ReadingChoice | null,
-): Promise<Omit<DailyReading, "completed" | "past">> {
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { data: profile } = await supabaseAdmin
-    .from("profiles")
-    .select("level")
-    .eq("id", userId)
-    .maybeSingle();
-  const level = readingLevel(profile?.level);
-  const day = studyToday();
+  ownerTask = false,
+): Promise<Omit<DailyReading, "completed" | "past"> | null> {
   const theme = readingThemeForDay(day);
 
   const storedTheme = (row: ReadingRow) => (row.theme as ReadingTheme | undefined) ?? theme;
-
-  const stored = await readStored(day, level, choice);
-  if (stored?.content) {
-    return { day, level, theme: storedTheme(stored), fallback: false, choice, ...stored.content };
-  }
+  // No thinking step (owner report, 2026-12-13: over half of each call's
+  // tokens were thinking, 23 to 36 s for B2 to C2); the prompt's fixed shape
+  // and the level check in parseDailyReading carry the quality.
+  const speed = { fast: true, ...(ownerTask ? { ownerTask: true } : {}) };
 
   let content: DailyReadingContent | null = null;
   const sourceKey = choice ? `evo:${choice.category}:${choice.style}` : "evo:daily";
@@ -414,6 +517,7 @@ async function todaysReading(
             {
               userId,
               operation: "lesson_generation",
+              ...speed,
               cacheKey: `daily-reading:literature:${day}:${level}:${book.id}:attempt-${attempt}`,
             },
           );
@@ -475,6 +579,7 @@ async function todaysReading(
           {
             userId,
             operation: "lesson_generation",
+            ...speed,
             cacheKey: choice
               ? [
                   "daily-reading",
@@ -521,23 +626,13 @@ async function todaysReading(
         level,
         theme: storedTheme(concurrentWinner),
         fallback: false,
+        preparing: false,
         choice,
         ...concurrentWinner.content,
       };
     }
   }
-  if (!content) {
-    // The fixed texts: an everyday story at A1-A2, a reflection on habits above.
-    const fallbackTheme: ReadingTheme = level === "a1" || level === "a2" ? "story" : "motivational";
-    return {
-      day,
-      level,
-      theme: fallbackTheme,
-      fallback: true,
-      choice,
-      ...fallbackReading(level, choice ?? todaysPickForDay(day)),
-    };
-  }
+  if (!content) return null;
 
   // Another student of this level may have stored it meanwhile: keep theirs.
   const table = await readings(choice);
@@ -552,9 +647,17 @@ async function todaysReading(
   );
   const winner = await readStored(day, level, choice);
   if (winner?.content) {
-    return { day, level, theme: storedTheme(winner), fallback: false, choice, ...winner.content };
+    return {
+      day,
+      level,
+      theme: storedTheme(winner),
+      fallback: false,
+      preparing: false,
+      choice,
+      ...winner.content,
+    };
   }
-  return { day, level, theme, fallback: false, choice, ...content };
+  return { day, level, theme, fallback: false, preparing: false, choice, ...content };
 }
 
 /** The same operation key for a student's reading of a given day (UUID shape). */
@@ -650,5 +753,11 @@ export const completeDailyReading = createServerFn({ method: "POST" })
         }),
       }),
     );
+    // The next day's pick of this level is written ahead, so its first
+    // student does not wait for the AI.
+    if (!choice) {
+      const { keepAlive } = await import("./keepAlive.server");
+      void keepAlive(prepareTomorrowReading(context.userId, level, day));
+    }
     return { score };
   });

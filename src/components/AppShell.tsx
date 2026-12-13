@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, useLocation, useNavigate } from "@tanstack/react-router";
+import { Link, useLocation, useNavigate, useRouter } from "@tanstack/react-router";
 import {
   BookOpen,
   BookOpenText,
@@ -392,6 +392,53 @@ const ShellHostContext = createContext<ShellHost | null>(null);
  * a page's <AppShell> only tells it which layout options to use. Pages with
  * no <AppShell> (onboarding, redirects) get no menu or bars.
  */
+/** The pages of the menu, whose code is loaded ahead once the app is idle. */
+const PRELOAD_PAGES = [
+  "/dashboard",
+  "/learning",
+  "/vocabulary",
+  "/listening",
+  "/reading",
+  "/writing",
+  "/mistakes",
+  "/coach",
+  "/teacher",
+  "/shorts",
+  "/life",
+  "/league",
+  "/progress",
+  "/study-plan",
+  "/premium",
+] as const;
+
+/**
+ * Loads the code of the menu's pages in the background, one at a time, a
+ * moment after the app opens (owner report, 2026-12-13: on a page change the
+ * previous page stayed up, then a loader, while the next page's code came).
+ * Only code: each page still reads its own data when opened. Skipped on a
+ * data-saver connection.
+ */
+function usePreloadMenuPages() {
+  const router = useRouter();
+  useEffect(() => {
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } })
+      .connection;
+    if (connection?.saveData) return;
+    let cancelled = false;
+    const timer = window.setTimeout(async () => {
+      for (const to of PRELOAD_PAGES) {
+        if (cancelled) return;
+        await router.preloadRoute({ to }).catch(() => undefined);
+        await new Promise((resolve) => window.setTimeout(resolve, 150));
+      }
+    }, 2500);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [router]);
+}
+
 export function AppShellHost({ children }: { children: ReactNode }) {
   const [entries, setEntries] = useState<Array<{ id: number; options: ShellOptions }>>([]);
   const nextId = useRef(0);
@@ -403,6 +450,7 @@ export function AppShellHost({ children }: { children: ReactNode }) {
     },
   }).current;
   const active = entries[entries.length - 1]?.options;
+  usePreloadMenuPages();
   return (
     <ShellHostContext.Provider value={host}>
       <AppShellContent

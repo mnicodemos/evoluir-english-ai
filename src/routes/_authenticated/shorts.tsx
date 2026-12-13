@@ -128,6 +128,9 @@ function ShortsPage() {
   }, [level, studentLevel, levelShorts.length, markSeen]);
 
   const levels = profile ? [studentLevel, ...otherLevels] : [];
+  // Until the profile and the list arrive, the header shows no level or
+  // count: a guessed level (A1) and "0 shorts" used to flash first.
+  const ready = !!profile && !query.isPending;
 
   return (
     <AppShell>
@@ -149,31 +152,35 @@ function ShortsPage() {
             <p className="mt-0.5 text-sm text-muted-foreground">
               Quick English, one minute at a time.
             </p>
-            <dl className="mt-3 flex gap-5 text-sm">
-              <div>
-                <dt className="sr-only">Shorts</dt>
-                <dd>
-                  <span className="font-semibold tabular-nums">{levelShorts.length}</span>{" "}
-                  <span className="text-muted-foreground">shorts</span>
-                </dd>
-              </div>
-              {likes !== null ? (
+            {!ready ? (
+              <Skeleton className="mt-3 h-5 w-48" />
+            ) : (
+              <dl className="mt-3 flex gap-5 text-sm">
                 <div>
-                  <dt className="sr-only">Likes</dt>
+                  <dt className="sr-only">Shorts</dt>
                   <dd>
-                    <span className="font-semibold tabular-nums">{likes}</span>{" "}
-                    <span className="text-muted-foreground">likes</span>
+                    <span className="font-semibold tabular-nums">{levelShorts.length}</span>{" "}
+                    <span className="text-muted-foreground">shorts</span>
                   </dd>
                 </div>
-              ) : null}
-              <div>
-                <dt className="sr-only">Level</dt>
-                <dd>
-                  <span className="text-muted-foreground">Level</span>{" "}
-                  <span className="font-semibold">{level.toUpperCase()}</span>
-                </dd>
-              </div>
-            </dl>
+                {likes !== null ? (
+                  <div>
+                    <dt className="sr-only">Likes</dt>
+                    <dd>
+                      <span className="font-semibold tabular-nums">{likes}</span>{" "}
+                      <span className="text-muted-foreground">likes</span>
+                    </dd>
+                  </div>
+                ) : null}
+                <div>
+                  <dt className="sr-only">Level</dt>
+                  <dd>
+                    <span className="text-muted-foreground">Level</span>{" "}
+                    <span className="font-semibold">{level.toUpperCase()}</span>
+                  </dd>
+                </div>
+              </dl>
+            )}
           </div>
           {premium && playable.length > 0 ? (
             <Button
@@ -252,7 +259,7 @@ function ShortsPage() {
         ) : null}
 
         <div className="mt-5">
-          {query.isPending ? (
+          {!ready ? (
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-1">
               {Array.from({ length: 6 }, (_, index) => (
                 <Skeleton key={index} className="aspect-[9/16] rounded-none" />
@@ -317,7 +324,15 @@ function ShortTile({
         aria-label={video.title}
         className="group relative block aspect-[9/16] w-full overflow-hidden bg-black bg-[radial-gradient(circle_at_50%_30%,rgb(34_211_238/0.22),transparent_60%),radial-gradient(circle_at_80%_90%,rgb(236_72_153/0.18),transparent_55%)] text-left disabled:cursor-default"
       >
-        {vimeoUrl ? (
+        {video.thumbnail ? (
+          <img
+            src={video.thumbnail}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="absolute inset-0 size-full object-cover"
+          />
+        ) : vimeoUrl ? (
           <iframe
             src={`${cleanVimeoPlayerUrl(vimeoUrl)}&controls=0&autoplay=0&playsinline=1`}
             title={video.title}
