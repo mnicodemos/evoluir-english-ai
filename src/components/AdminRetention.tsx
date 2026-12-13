@@ -1,8 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
+import { useState } from "react";
 import { Loader2 } from "lucide-react";
 
-import { getFeatureUsage, getLandingFunnel, getRetention } from "@/lib/admin.functions";
+import {
+  getCampaignFunnel,
+  getFeatureUsage,
+  getLandingFunnel,
+  getRetention,
+} from "@/lib/admin.functions";
+import { funnelShare, type CampaignFunnel, type FunnelRow } from "@/lib/campaignFunnel";
 import type { LandingFunnel } from "@/lib/landingStats";
 import type { Rate } from "@/lib/retention";
 import { useUiLang } from "@/lib/uiLang";
@@ -108,6 +115,110 @@ function LandingFunnelPanel({ pt }: { pt: boolean }) {
           ? "Entre parênteses: cliques por visita e cadastros por clique."
           : "In parentheses: clicks per visit and sign-ups per click."}
       </p>
+    </section>
+  );
+}
+
+/**
+ * "Funil de cadastro" (campaignFunnel.ts): of the students who signed up in
+ * 7 and 30 days, first lesson, next-day return, taps on "subscribe" and
+ * subscriptions, by level and by plan (owner request, 2026-12-13).
+ */
+function CampaignFunnelPanel({ pt }: { pt: boolean }) {
+  const load = useServerFn(getCampaignFunnel);
+  const query = useQuery({ queryKey: ["admin", "campaign-funnel"], queryFn: () => load() });
+  const [period, setPeriod] = useState<"week" | "month">("week");
+  const funnel: CampaignFunnel | undefined = query.data?.[period];
+  const line = (row: FunnelRow, label: string, strong = false) => (
+    <tr key={label} className={`border-b border-border/60 ${strong ? "font-semibold" : ""}`}>
+      <td className="py-2 pr-3">{label}</td>
+      <td className="py-2 pr-3 text-right">{row.signups}</td>
+      <td className="py-2 pr-3 text-right">{funnelShare(row.firstLesson, row.signups)}</td>
+      <td className="py-2 pr-3 text-right">{funnelShare(row.d1Returned, row.d1Eligible)}</td>
+      <td className="py-2 pr-3 text-right">{funnelShare(row.checkoutClicks, row.signups)}</td>
+      <td className="py-2 pr-3 text-right">{funnelShare(row.trials, row.signups)}</td>
+      <td className="py-2 text-right">{funnelShare(row.paid, row.signups)}</td>
+    </tr>
+  );
+  return (
+    <section className="rounded-xl border border-border p-3" data-testid="campaign-funnel">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="font-display text-sm font-semibold">
+          {pt ? "Funil de cadastro" : "Sign-up funnel"}
+        </h3>
+        <div className="flex gap-1 text-xs">
+          {(["week", "month"] as const).map((value) => (
+            <button
+              key={value}
+              type="button"
+              onClick={() => setPeriod(value)}
+              className={`rounded-full border px-2.5 py-1 font-medium ${
+                period === value
+                  ? "border-primary/60 bg-primary/15 text-primary"
+                  : "border-border text-muted-foreground"
+              }`}
+            >
+              {value === "week" ? (pt ? "7 dias" : "7 days") : pt ? "30 dias" : "30 days"}
+            </button>
+          ))}
+        </div>
+      </div>
+      <p className="text-xs text-muted-foreground">
+        {pt
+          ? "Dos alunos que se cadastraram no período (admins fora): quem concluiu a 1ª lição, voltou no dia seguinte, tocou em assinar e assinou."
+          : "Of the students who signed up in the period (admins excluded): first lesson, next-day return, taps on subscribe and subscriptions."}
+      </p>
+      {query.isPending ? (
+        <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
+          <Loader2 className="size-4 animate-spin" /> {pt ? "Carregando" : "Loading"}
+        </p>
+      ) : query.isError || !funnel ? (
+        <p className="mt-3 text-sm text-muted-foreground">
+          {pt ? "Não foi possível carregar o funil." : "The funnel could not be loaded."}
+        </p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="mt-2 w-full min-w-[36rem] text-sm">
+            <thead>
+              <tr className="border-b border-border text-left text-xs text-muted-foreground">
+                <th className="py-1.5 pr-3 font-medium">{pt ? "Nível / plano" : "Level / plan"}</th>
+                <th className="py-1.5 pr-3 text-right font-medium">
+                  {pt ? "Cadastros" : "Sign-ups"}
+                </th>
+                <th className="py-1.5 pr-3 text-right font-medium">
+                  {pt ? "1ª lição" : "1st lesson"}
+                </th>
+                <th className="py-1.5 pr-3 text-right font-medium">{pt ? "Voltou D+1" : "D+1"}</th>
+                <th className="py-1.5 pr-3 text-right font-medium">
+                  {pt ? "Tocou em assinar" : "Checkout"}
+                </th>
+                <th className="py-1.5 pr-3 text-right font-medium">{pt ? "Em teste" : "Trial"}</th>
+                <th className="py-1.5 text-right font-medium">{pt ? "Pagante" : "Paid"}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {line(funnel.total, "Total", true)}
+              {funnel.byLevel.map((row) => line(row, row.key.toUpperCase()))}
+              {funnel.byPlan.map((row) =>
+                line(
+                  row,
+                  row.key === "monthly" ? (pt ? "Mensal" : "Monthly") : pt ? "Anual" : "Yearly",
+                ),
+              )}
+            </tbody>
+          </table>
+          <p className="mt-2 text-xs text-muted-foreground">
+            {pt
+              ? "Entre parênteses: parte dos cadastros; em D+1, parte de quem se cadastrou há pelo menos um dia. As linhas de plano contam quem tocou ou assinou cada plano. O toque em assinar é contado a partir de 13/12/2026."
+              : "In parentheses: share of sign-ups; for D+1, of those who signed up at least a day ago. Plan rows count who tapped or subscribed to each plan. Checkout taps are counted from 2026-12-13."}
+            {query.data && !query.data.clicksReady
+              ? pt
+                ? " Os toques ainda não puderam ser lidos."
+                : " Checkout taps could not be read yet."
+              : ""}
+          </p>
+        </div>
+      )}
     </section>
   );
 }
@@ -224,6 +335,7 @@ export function AdminRetention() {
   return (
     <div className="mt-4 space-y-4">
       <LandingFunnelPanel pt={pt} />
+      <CampaignFunnelPanel pt={pt} />
       <FeatureUsagePanel pt={pt} />
       <div className="grid grid-cols-3 gap-2 text-center">
         {[

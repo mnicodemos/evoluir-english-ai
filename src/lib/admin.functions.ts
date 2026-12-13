@@ -781,6 +781,18 @@ export const getMistakeReviewReport = createServerFn({ method: "GET" })
     return loadMistakeReviewReport(supabaseAdmin);
   });
 
+/** Signup funnel by level and plan: first lesson, D+1, checkout clicks, subscriptions. */
+export const getCampaignFunnel = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    if (!(await hasAdminRole(context.supabase, context.userId))) {
+      throw new Error("Forbidden");
+    }
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { loadCampaignFunnel } = await import("@/lib/productMetrics.server");
+    return loadCampaignFunnel(supabaseAdmin);
+  });
+
 /** Public home funnel: visits, "Começar" clicks and signups (7 and 30 days). */
 export const getLandingFunnel = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])

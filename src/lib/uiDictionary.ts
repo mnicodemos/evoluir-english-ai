@@ -1184,6 +1184,40 @@ const baseUiPt: Record<string, string> = {
   "Reactivate Premium": "Reativar o Premium",
   "Premium · day {day} of 10": "Premium · dia {day} de 10",
   "Today's Premium mission": "Missão Premium de hoje",
+  "Premium trial · day {day} of {total}": "Teste Premium · dia {day} de {total}",
+  "Premium trial ended": "Teste Premium encerrado",
+  "Trial day {day} of {total}: talk to EVO": "Dia {day} de {total} do teste: fale com a EVO",
+  "Today's mission: 5 minutes of conversation with EVO. Premium gives you 5x more AI practice every day.":
+    "Missão de hoje: 5 minutos de conversa com a EVO. O Premium dá 5x mais prática com IA todo dia.",
+  "Trial day {day} of {total}: a video call": "Dia {day} de {total} do teste: uma videochamada",
+  "Today's mission: an informal video call with EVO, like with a friend, to lose the fear of speaking.":
+    "Missão de hoje: uma videochamada informal com a EVO, como com uma amiga, para perder o medo de falar.",
+  "Trial day {day} of {total}: your writing corrected":
+    "Dia {day} de {total} do teste: sua escrita corrigida",
+  "Today's mission: write 5 lines about your day and see EVO correct them on the spot.":
+    "Missão de hoje: escreva 5 linhas sobre o seu dia e veja a EVO corrigir na hora.",
+  "Trial day {day} of {total}: review your mistakes":
+    "Dia {day} de {total} do teste: revise seus erros",
+  "Today's mission: review your recent mistakes so they do not become habits.":
+    "Missão de hoje: revise seus erros recentes para que não virem hábito.",
+  "Trial day {day} of {total}: see how far you came":
+    "Dia {day} de {total} do teste: veja o quanto você avançou",
+  "Today's mission: one more conversation with EVO, then look at your skills in My Progress.":
+    "Missão de hoje: mais uma conversa com a EVO e depois veja suas habilidades em Meu progresso.",
+  "Your trial so far: {n} conversations, {lessons} lessons, {days} study days":
+    "Seu teste até aqui: {n} conversas, {lessons} lições, {days} dias de estudo",
+  "You keep 5x more AI practice, Shorts, Business English and the full Life+ AI. From {date} it is {price}{per}; cancel any time in My Subscription.":
+    "Você continua com 5x mais prática com IA, Shorts, Inglês para Negócios e o Life+ AI completo. A partir de {date} são {price}{per}; cancele quando quiser em Minha assinatura.",
+  "On {date} you would lose 5x more AI practice, Shorts, Business English and the full Life+ AI. Keeping them is {price}{per}.":
+    "Em {date} você perderia 5x mais prática com IA, Shorts, Inglês para Negócios e o Life+ AI completo. Para manter, são {price}{per}.",
+  "Last day of your Premium trial": "Último dia do seu teste Premium",
+  "From {date} your subscription is {price}{per}. You can cancel any time in My Subscription.":
+    "A partir de {date} sua assinatura é de {price}{per}. Você pode cancelar quando quiser em Minha assinatura.",
+  "Nothing will be charged. To keep 5x more AI practice, Shorts and the full Life+ AI, subscribe for {price}{per}.":
+    "Nada será cobrado. Para manter 5x mais prática com IA, Shorts e o Life+ AI completo, assine por {price}{per}.",
+  "Your Premium trial has ended": "Seu teste Premium terminou",
+  "Your progress is saved and your lessons stay open. Come back to Premium for {price}{per}: 5x more AI practice, Shorts and the full Life+ AI.":
+    "Seu progresso está salvo e suas lições continuam abertas. Volte ao Premium por {price}{per}: 5x mais prática com IA, Shorts e o Life+ AI completo.",
   "Daily goal reached!": "Meta diária atingida!",
   "Your step today": "Seu passo de hoje",
   "See today's step": "Ver o passo de hoje",
@@ -1457,6 +1491,13 @@ const baseUiPt: Record<string, string> = {
   "Checking...": "Verificando...",
   "Try again": "Tente novamente",
   Plans: "Planos",
+  "Practise by skill": "Praticar por habilidade",
+  "Your first win": "Sua primeira vitória",
+  "Your first win · 2 min": "Sua primeira vitória · 2 min",
+  "First win done!": "Primeira vitória concluída!",
+  "Your level": "Seu nível",
+  "A short lesson": "Uma lição curta",
+  "Start the lesson": "Começar a lição",
   "Practise three skills to see your score.": "Pratique três habilidades para ver sua nota.",
   "Today's reading could not be opened.": "A leitura de hoje não abriu.",
   "Check your connection and try again. Your progress is safe.":

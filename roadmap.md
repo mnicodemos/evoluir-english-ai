@@ -50,7 +50,7 @@
 - [x] 1. Leitura do dia lenta em B2/C1/C2: sem etapa de raciocínio (23–36 s → 9–15 s), espera máxima de 15 s com texto fixo + "Carregar o texto de hoje", texto de amanhã preparado ao concluir, falha com "Tentar de novo" e registro.
 - [x] 2. /premium de conta gratuita mostra "Planos", não "Seu plano". Ajuda (/help, A1 gratuita): "Premium" não reproduzido no teste nem no publicado.
 - [x] 3. Páginas do menu carregadas com antecedência; Shorts com nível certo e capas reais; Meus erros sem "0"; nota de evolução só com 3 habilidades medidas.
-- [ ] 4. Home em camadas (Continuar/missão, progresso, Praticar por habilidade)
-- [ ] 5. Primeira vitória em 2 min após o cadastro
-- [ ] 6. Trial de 7 dias com missão diária, dia 6 e recuperação em 24 h (sem mudar push)
-- [ ] 7. Funil: cadastro, 1ª lição, retorno D+1, clique em assinar, conversão por nível/plano
+- [x] 4. Home em camadas (Continuar/missão, progresso, Praticar por habilidade)
+- [x] 5. Primeira vitória em 2 min após o cadastro
+- [x] 6. Trial de 7 dias com missão diária, dia 6 e recuperação em 24 h (sem mudar push)
+- [x] 7. Funil: cadastro, 1ª lição, retorno D+1, clique em assinar, conversão por nível/plano

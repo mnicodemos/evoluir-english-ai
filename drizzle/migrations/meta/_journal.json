@@ -680,6 +680,13 @@
       "when": 1797200092578,
       "tag": "0096_premium_video_thumbnail",
       "breakpoints": true
+    },
+    {
+      "idx": 97,
+      "version": "7",
+      "when": 1797200606985,
+      "tag": "0097_funnel_events",
+      "breakpoints": true
     }
   ]
 }

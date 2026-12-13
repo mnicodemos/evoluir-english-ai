@@ -228,6 +228,109 @@ export async function loadLandingFunnel(supabaseAdmin: SupabaseAdmin) {
 }
 
 /**
+ * Admin → Retenção "Funil de cadastro" (campaignFunnel.ts): of the students
+ * who signed up in 7 and 30 days, first lesson, next-day return, checkout
+ * clicks (funnel_events) and subscriptions, by level and plan; admins left out.
+ */
+export async function loadCampaignFunnel(supabaseAdmin: SupabaseAdmin) {
+  const { campaignFunnel } = await import("@/lib/campaignFunnel");
+  const today = studyToday();
+  const since = new Date(`${addDays(today, -29)}T00:00:00-03:00`).toISOString();
+  const { data: profiles, error } = await supabaseAdmin
+    .from("profiles")
+    .select("id, created_at, level, plan_interval")
+    .gte("created_at", since)
+    .limit(5000);
+  if (error) throw error;
+  const { data: admins } = await supabaseAdmin
+    .from("user_roles")
+    .select("user_id")
+    .eq("role", "admin");
+  const adminIds = new Set((admins ?? []).map((row) => row.user_id));
+  const students = (profiles ?? [])
+    .filter((row) => !adminIds.has(row.id))
+    .map((row) => ({
+      id: row.id,
+      joined: studyToday(new Date(row.created_at)),
+      level: row.level,
+      planInterval: row.plan_interval,
+    }));
+  const ids = students.map((student) => student.id);
+  const firstLesson = new Set<string>();
+  const activeDays = new Map<string, Set<string>>();
+  const checkoutClicks = new Map<string, string | null>();
+  const subscribed = new Map<string, "trial" | "paid">();
+  let clicksReady = true;
+  const mark = (userId: string | null, at: string | null) => {
+    if (!userId || !at) return;
+    const days = activeDays.get(userId) ?? new Set<string>();
+    days.add(studyToday(new Date(at)));
+    activeDays.set(userId, days);
+  };
+  const events = (
+    supabaseAdmin.from as unknown as (table: string) => {
+      select: (columns: string) => {
+        in: (
+          column: string,
+          values: string[],
+        ) => {
+          order: (
+            column: string,
+            options: { ascending: boolean },
+          ) => PromiseLike<{
+            data: { user_id: string; plan: string | null }[] | null;
+            error: unknown;
+          }>;
+        };
+      };
+    }
+  )("funnel_events");
+  // In blocks: a long list of ids does not fit one request.
+  for (let start = 0; start < ids.length; start += 150) {
+    const block = ids.slice(start, start + 150);
+    const [lessons, activities, clicks, subscriptions] = await Promise.all([
+      supabaseAdmin
+        .from("user_lessons")
+        .select("user_id, completed_at")
+        .in("user_id", block)
+        .not("completed_at", "is", null)
+        .limit(5000),
+      supabaseAdmin
+        .from("activities")
+        .select("user_id, created_at")
+        .in("user_id", block)
+        .gte("created_at", since)
+        .limit(10000),
+      events.select("user_id, plan").in("user_id", block).order("created_at", { ascending: true }),
+      supabaseAdmin
+        .from("subscriptions")
+        .select("user_id, status, current_period_end")
+        .in("user_id", block),
+    ]);
+    for (const row of lessons.data ?? []) {
+      firstLesson.add(row.user_id);
+      mark(row.user_id, row.completed_at);
+    }
+    for (const row of activities.data ?? []) mark(row.user_id, row.created_at);
+    if (clicks.error) clicksReady = false;
+    for (const row of clicks.data ?? []) checkoutClicks.set(row.user_id, row.plan);
+    for (const row of subscriptions.data ?? []) {
+      if (row.status === "trial") {
+        if (!subscribed.has(row.user_id)) subscribed.set(row.user_id, "trial");
+      } else if (row.status === "active") {
+        subscribed.set(row.user_id, "paid");
+      }
+    }
+  }
+  const input = { students, firstLesson, activeDays, checkoutClicks, subscribed };
+  return {
+    clicksReady,
+    week: campaignFunnel(input, today, 7),
+    month: campaignFunnel(input, today, 30),
+  };
+}
+
+/**
  * Admin "Do corrections stick?": My mistakes by source (AI Teacher, Writing),
  * reviewed and answered right at the last review; admins left out.
  */

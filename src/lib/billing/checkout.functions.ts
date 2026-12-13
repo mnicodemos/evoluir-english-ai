@@ -69,6 +69,31 @@ async function ensureBlackFridayCoupon(stripe: Stripe): Promise<void> {
   }
 }
 
+async function recordCheckoutClick(userId: string, interval: string) {
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: profile } = await supabaseAdmin
+      .from("profiles")
+      .select("level")
+      .eq("id", userId)
+      .maybeSingle();
+    const table = (
+      supabaseAdmin.from as unknown as (name: string) => {
+        insert: (row: object) => PromiseLike<{ error: { message: string } | null }>;
+      }
+    )("funnel_events");
+    const { error } = await table.insert({
+      user_id: userId,
+      event: "checkout_click",
+      plan: interval === "yearly" ? "yearly" : "monthly",
+      level: profile?.level ?? null,
+    });
+    if (error) console.error("Checkout click could not be recorded: " + error.message);
+  } catch {
+    // Measuring must never fail the checkout.
+  }
+}
+
 export const createStripeCheckoutSession = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(parseCheckoutInput)
@@ -99,6 +124,10 @@ export const createStripeCheckoutSession = createServerFn({ method: "POST" })
         await linkCustomer(context.userId, customer.id);
         return customer.id;
       };
+
+      // The tap on "subscribe" is one step of the Admin's signup funnel
+      // (funnel_events); recording it never stops the checkout.
+      await recordCheckoutClick(context.userId, data.interval);
 
       let customerId = await getLinkedCustomerId(context.userId);
       if (!customerId) customerId = await createCustomer();

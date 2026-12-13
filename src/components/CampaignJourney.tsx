@@ -4,12 +4,12 @@ import { ArrowRight, Crown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useCampaignJourney } from "@/hooks/useCampaignJourney";
-import { fillJourney } from "@/lib/campaignJourney";
 
 /**
- * Dashboard header chip for the launch campaign journey: "Premium · day X of
- * 10" (a crown on phones), opening today's mission with its one action. Shown
- * only during the 10 Premium days and the soft-cut day 11.
+ * Dashboard header chip for the journey of the day: the launch campaign
+ * ("Premium · day X of 10") or the first subscription's free trial ("Premium
+ * trial · day X of 7"), a crown on phones, opening today's mission with its
+ * one action. Shown only while a journey runs and on its closing day.
  */
 export function CampaignJourneyChip({
   translate,
@@ -20,11 +20,8 @@ export function CampaignJourneyChip({
 }) {
   const journey = useCampaignJourney();
   if (!journey) return null;
-  const { message, conversations, day } = journey;
-  const label =
-    day <= 10
-      ? translate("Premium · day {day} of 10").replace("{day}", String(day))
-      : translate(message.title);
+  const { message, running, fill } = journey;
+  const label = fill(translate(journey.chip));
   return (
     <Popover>
       <PopoverTrigger asChild>
@@ -53,11 +50,13 @@ export function CampaignJourneyChip({
         className="dashboard-shell dark w-[min(20rem,calc(100vw-1.5rem))] p-4"
       >
         <p className="text-[11px] font-semibold uppercase tracking-wide text-warning">
-          {day <= 10 ? label : translate("Today's Premium mission")}
+          {running ? label : translate("Today's Premium mission")}
         </p>
-        <p className="mt-1 font-display text-base font-semibold">{translate(message.title)}</p>
+        <p className="mt-1 font-display text-base font-semibold">
+          {fill(translate(message.title))}
+        </p>
         <p className="mt-1 text-sm text-muted-foreground">
-          {fillJourney(translate(message.body), conversations)}
+          {fill(translate(message.body))}
         </p>
         <Button asChild size="sm" className="mt-3 w-full">
           <Link to={message.to}>

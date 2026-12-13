@@ -97,6 +97,7 @@ import { useTodayStudyMetrics } from "@/hooks/useTodayStudyMetrics";
 import { TodayProgressText } from "@/components/TodayProgressText";
 import { WeatherTalk } from "@/components/WeatherTalk";
 import { FirstWeekGuide } from "@/components/FirstWeekGuide";
+import { FirstWinBanner } from "@/components/FirstWinBanner";
 import { WeeklyLeagueSummary } from "@/components/WeeklyLeagueSummary";
 import { DashboardHeaderStat } from "@/components/DashboardHeaderStat";
 import { supabase } from "@/integrations/supabase/client";
@@ -296,7 +297,7 @@ function DashboardNotifications({
     {
       id: "journey",
       to: journey?.message.to ?? "/coach",
-      label: journey ? translate(journey.message.title) : "",
+      label: journey ? journey.fill(translate(journey.message.title)) : "",
       icon: Crown,
       visible: !!journey,
     },
@@ -860,6 +861,7 @@ function Dashboard() {
             lang={lang === "pt" ? "pt" : "en"}
             translate={t}
           />
+          <FirstWinBanner profile={profile} translate={t} />
           <div className="dashboard-one-screen dashboard-home-layout flex h-full flex-col gap-[7px] lg:h-auto lg:grid lg:gap-[7px] xl:grid-rows-[4rem_7.59rem_minmax(min-content,1.2fr)_minmax(min-content,1fr)_minmax(6.5rem,auto)] xl:gap-5 xl:pb-5 2xl:gap-y-3 2xl:pb-2">
             <header className="animate-rise min-w-0 xl:h-16">
               <EvoDailyReflection

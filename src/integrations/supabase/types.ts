@@ -1100,6 +1100,34 @@ export type Database = {
           },
         ]
       }
+      funnel_events: {
+        Row: {
+          created_at: string
+          event: string
+          id: string
+          level: string | null
+          plan: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          event: string
+          id?: string
+          level?: string | null
+          plan?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          event?: string
+          id?: string
+          level?: string | null
+          plan?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       home_media_settings: {
         Row: {
           image_url: string

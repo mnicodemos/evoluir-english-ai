@@ -204,7 +204,9 @@ export function PathProgressCard({
             aria-hidden="true"
           />
           <h2 id="skills-progress-heading" className="font-display text-sm font-semibold">
-            {t("Your English Skills")}
+            {/* Home in layers (owner request, 2026-12-13): after today's
+                mission and today's progress, each skill opens its practice. */}
+            {t("Practise by skill")}
           </h2>
           {/* Desktop: a reminder that the scores carry on across levels, in the
               header so the card keeps its height. My Progress says it in full. */}
@@ -237,10 +239,13 @@ export function PathProgressCard({
                   : `Based on ${row.evidenceCount} ${row.evidenceCount === 1 ? "piece" : "pieces"} of evidence`
                 : t("Practise this skill to measure it.");
             return (
-              <div
+              <Link
                 key={row.skill}
+                to={meta.to}
                 title={basis}
-                className="grid min-w-0 grid-cols-[1.5rem_4.25rem_minmax(0,1fr)_2.25rem_4.75rem] items-center gap-2 text-xs sm:grid-cols-[1.75rem_5rem_minmax(0,1fr)_2.5rem_5.25rem] sm:gap-2.5"
+                aria-label={`${t("Practise")}: ${t(meta.label)}`}
+                data-testid={`practise-${row.skill}`}
+                className="-mx-1.5 grid min-w-0 grid-cols-[1.5rem_4.25rem_minmax(0,1fr)_2.25rem_4.75rem] items-center gap-2 rounded-lg px-1.5 text-xs transition-colors active:bg-white/[0.06] any-hover:bg-white/[0.06] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-green/60 sm:grid-cols-[1.75rem_5rem_minmax(0,1fr)_2.5rem_5.25rem] sm:gap-2.5"
               >
                 <Icon
                   className="size-5 text-foreground/70 lg:size-[1.65rem]"
@@ -265,7 +270,7 @@ export function PathProgressCard({
                 >
                   {t(STATUS_LABEL[row.status])}
                 </span>
-              </div>
+              </Link>
             );
           })}
         </div>
@@ -292,11 +297,11 @@ export function PathProgressCard({
 }
 
 const SKILL_META = {
-  listening: { label: "Listening", icon: Headphones },
-  speaking: { label: "Speaking", icon: Mic },
-  reading: { label: "Reading", icon: BookOpenText },
-  writing: { label: "Writing", icon: PenLine },
-  grammar: { label: "Grammar", icon: GraduationCap },
+  listening: { label: "Listening", icon: Headphones, to: "/listening" },
+  speaking: { label: "Speaking", icon: Mic, to: "/coach" },
+  reading: { label: "Reading", icon: BookOpenText, to: "/reading" },
+  writing: { label: "Writing", icon: PenLine, to: "/writing" },
+  grammar: { label: "Grammar", icon: GraduationCap, to: "/teacher" },
 } as const;
 
 const STATUS_LABEL: Record<SkillMeterStatus, string> = {
