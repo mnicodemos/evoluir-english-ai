@@ -29,9 +29,11 @@ const dismissedKey = (userId: string) => `evoluir-first-win-closed:${userId}`;
 export function FirstWinBanner({
   profile,
   translate,
+  compact = false,
 }: {
   profile: FirstWinProfile;
   translate: (label: string) => string;
+  compact?: boolean;
 }) {
   // Read after mount (localStorage), so the first render matches the server's.
   const [dismissed, setDismissed] = useState(true);
@@ -81,6 +83,34 @@ export function FirstWinBanner({
       /* closed for this visit only */
     }
   };
+
+  if (compact) {
+    const completed = state.steps.filter((step) => step.done).length;
+    return (
+      <section
+        data-testid="first-win"
+        data-complete={state.complete ? "true" : "false"}
+        aria-label={translate("Your first win")}
+        title={translate("Your first win")}
+        className="inline-flex h-7 min-w-0 shrink-0 items-center gap-1.5 rounded-full border border-brand-green/30 bg-brand-green/[0.06] px-2 text-[10px] font-semibold leading-none text-foreground sm:h-8 sm:px-2.5 sm:text-[11px]"
+      >
+        {state.complete ? (
+          <Check className="size-3.5 shrink-0 text-brand-green" aria-hidden="true" />
+        ) : (
+          <Zap className="size-3.5 shrink-0 text-brand-green" aria-hidden="true" />
+        )}
+        <span className="whitespace-nowrap">{completed}/{state.steps.length}</span>
+        <button
+          type="button"
+          onClick={close}
+          aria-label={translate("Close")}
+          className="ml-0.5 grid size-4 shrink-0 place-items-center rounded-full text-muted-foreground hover:text-foreground"
+        >
+          <X className="size-3" aria-hidden="true" />
+        </button>
+      </section>
+    );
+  }
 
   return (
     <section
