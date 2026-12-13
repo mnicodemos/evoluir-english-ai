@@ -99,7 +99,9 @@ export function FirstWinBanner({
         ) : (
           <Zap className="size-3.5 shrink-0 text-brand-green" aria-hidden="true" />
         )}
-        <span className="whitespace-nowrap">{completed}/{state.steps.length}</span>
+        <span className="whitespace-nowrap">
+          {completed}/{state.steps.length}
+        </span>
         <button
           type="button"
           onClick={close}
