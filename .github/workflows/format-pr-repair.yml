@@ -1,0 +1,46 @@
+name: Temporary PR Prettier repair
+
+on:
+  pull_request:
+    types: [synchronize]
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  format:
+    if: github.event.pull_request.number == 1133 && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+          persist-credentials: true
+          fetch-depth: 0
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Apply ESLint autofixes (Prettier only errors are expected)
+        run: bunx eslint . --fix
+
+      - name: Verify whitespace and commit formatting-only changes
+        env:
+          GH_HEAD_REF: ${{ github.head_ref }}
+        run: |
+          git diff --check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -u
+          git rm .github/workflows/format-pr-repair.yml
+          if git diff --cached --quiet; then
+            echo "No formatting changes to commit."
+            exit 1
+          fi
+          git commit -m "chore: apply Prettier fixes required by CI"
+          git push origin "HEAD:${GH_HEAD_REF}"
