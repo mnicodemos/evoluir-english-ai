@@ -861,7 +861,6 @@ function Dashboard() {
             lang={lang === "pt" ? "pt" : "en"}
             translate={t}
           />
-          <FirstWinBanner profile={profile} translate={t} />
           <div className="dashboard-one-screen dashboard-home-layout flex h-full flex-col gap-[7px] lg:h-auto lg:grid lg:gap-[7px] xl:grid-rows-[4rem_7.59rem_minmax(min-content,1.2fr)_minmax(min-content,1fr)_minmax(6.5rem,auto)] xl:gap-5 xl:pb-5 2xl:gap-y-3 2xl:pb-2">
             <header className="animate-rise min-w-0 xl:h-16">
               <EvoDailyReflection
@@ -870,6 +869,7 @@ function Dashboard() {
                 placement="dashboard-header"
                 desktopSubtitleTrailing={
                   <div className="flex items-center gap-1.5">
+                    <FirstWinBanner profile={profile} translate={t} compact />
                     <CampaignJourneyChip translate={t} placement="desktop" />
                     <BlackFridayChip translate={t} placement="desktop" />
                     {/* One capsule for Weather talk, the Focus timer and the bell, the
@@ -893,7 +893,8 @@ function Dashboard() {
                   </div>
                 }
                 mobileTrailing={
-                  <div className="flex items-center justify-end gap-2 whitespace-nowrap">
+                  <div className="flex items-center justify-end gap-1.5 whitespace-nowrap">
+                    <FirstWinBanner profile={profile} translate={t} compact />
                     <CampaignJourneyChip translate={t} placement="mobile" />
                     <BlackFridayChip translate={t} placement="mobile" />
                     <FirstWeekGuide profile={profile} placement="mobile" />
