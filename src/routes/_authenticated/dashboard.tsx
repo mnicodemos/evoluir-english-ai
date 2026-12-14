@@ -1041,7 +1041,7 @@ function Dashboard() {
               </div>
             </div>
 
-            <div className="order-2 flex min-h-0 min-w-0 flex-1 flex-col gap-[5px] lg:order-none lg:grid lg:grid-cols-12 lg:gap-3 xl:min-h-[17.5rem]">
+            <div className="order-2 flex min-h-0 min-w-0 flex-1 flex-col gap-[7px] lg:order-none lg:grid lg:grid-cols-12 lg:gap-3 xl:min-h-[17.5rem]">
               <section className="flex min-h-0 min-w-0 flex-1 flex-col lg:col-span-9 lg:flex lg:h-full lg:flex-col">
                 <NextStepCard compact />
               </section>
@@ -1260,7 +1260,7 @@ function Dashboard() {
               </section>
             </div>
 
-            <div className="order-3 grid min-w-0 gap-[5px] lg:order-none lg:grid-cols-12 lg:gap-3 xl:min-h-0">
+            <div className="order-3 grid min-w-0 gap-[7px] lg:order-none lg:grid-cols-12 lg:gap-3 xl:min-h-0">
               <div className="min-w-0 lg:col-span-5 xl:h-full">
                 <PathProgressCard compact />
               </div>
