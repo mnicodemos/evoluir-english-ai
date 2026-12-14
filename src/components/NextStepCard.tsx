@@ -535,7 +535,7 @@ export function NextStepCard({ compact = false }: { compact?: boolean }) {
       asChild
       variant="ghost"
       size="sm"
-      className="h-8 min-w-0 px-2 text-sidebar-foreground hover:bg-sidebar-accent max-sm:min-w-max max-sm:flex-auto max-sm:justify-center max-sm:gap-1.5 max-sm:h-10 max-sm:rounded-full max-sm:border max-sm:border-white/10 max-sm:bg-white/[0.05] max-sm:px-1.5 max-sm:text-[11px] min-[380px]:max-sm:text-xs max-sm:whitespace-nowrap sm:h-9"
+      className="h-8 min-w-0 px-2 text-sidebar-foreground hover:bg-sidebar-accent max-sm:min-w-max max-sm:flex-auto max-sm:justify-center max-sm:gap-1.5 max-sm:h-8 max-sm:rounded-full max-sm:border max-sm:border-white/10 max-sm:bg-white/[0.05] max-sm:px-1.5 max-sm:text-[11px] min-[380px]:max-sm:text-xs max-sm:whitespace-nowrap sm:h-9"
     >
       <Link to="/study-plan">
         <span className="flex items-center gap-1.5 text-[11.5px] font-bold leading-none max-sm:text-[11px] min-[380px]:max-sm:text-xs max-sm:font-medium">
@@ -590,7 +590,7 @@ export function NextStepCard({ compact = false }: { compact?: boolean }) {
         asChild
         variant="ghost"
         size="sm"
-        className="h-8 min-w-0 px-2 text-sidebar-foreground hover:bg-sidebar-accent max-sm:min-w-0 max-sm:shrink max-sm:flex-auto max-sm:justify-center max-sm:gap-1.5 max-sm:h-10 max-sm:rounded-full max-sm:border max-sm:border-white/10 max-sm:bg-white/[0.05] max-sm:px-1.5 max-sm:text-[11px] min-[380px]:max-sm:text-xs max-sm:whitespace-nowrap sm:hidden"
+        className="h-8 min-w-0 px-2 text-sidebar-foreground hover:bg-sidebar-accent max-sm:min-w-0 max-sm:shrink max-sm:flex-auto max-sm:justify-center max-sm:gap-1.5 max-sm:h-8 max-sm:rounded-full max-sm:border max-sm:border-white/10 max-sm:bg-white/[0.05] max-sm:px-1.5 max-sm:text-[11px] min-[380px]:max-sm:text-xs max-sm:whitespace-nowrap sm:hidden"
       >
         {mobileReview.params ? (
           <Link to="/learning/$lessonId" params={mobileReview.params}>
@@ -622,7 +622,7 @@ export function NextStepCard({ compact = false }: { compact?: boolean }) {
       asChild
       variant="ghost"
       size="sm"
-      className="h-8 min-w-0 px-2 text-sidebar-foreground hover:bg-sidebar-accent max-sm:min-w-max max-sm:flex-auto max-sm:justify-center max-sm:gap-1.5 max-sm:h-10 max-sm:rounded-full max-sm:border max-sm:border-white/10 max-sm:bg-white/[0.05] max-sm:px-1.5 max-sm:text-[11px] min-[380px]:max-sm:text-xs max-sm:whitespace-nowrap sm:h-9"
+      className="h-8 min-w-0 px-2 text-sidebar-foreground hover:bg-sidebar-accent max-sm:min-w-max max-sm:flex-auto max-sm:justify-center max-sm:gap-1.5 max-sm:h-8 max-sm:rounded-full max-sm:border max-sm:border-white/10 max-sm:bg-white/[0.05] max-sm:px-1.5 max-sm:text-[11px] min-[380px]:max-sm:text-xs max-sm:whitespace-nowrap sm:h-9"
     >
       <Link to="/league">
         <span className="flex items-center gap-1.5 text-[11.5px] font-bold leading-none max-sm:text-[11px] min-[380px]:max-sm:text-xs max-sm:font-medium">
@@ -703,7 +703,7 @@ export function NextStepCard({ compact = false }: { compact?: boolean }) {
         asChild
         variant="ghost"
         size="sm"
-        className="h-10 min-w-0 shrink flex-auto justify-center gap-1.5 rounded-full border border-white/10 bg-white/[0.05] px-1.5 text-[11px] text-sidebar-foreground whitespace-nowrap hover:bg-sidebar-accent min-[380px]:text-xs"
+        className="h-8 min-w-0 shrink flex-auto justify-center gap-1.5 rounded-full border border-white/10 bg-white/[0.05] px-1.5 text-[11px] text-sidebar-foreground whitespace-nowrap hover:bg-sidebar-accent min-[380px]:text-xs"
       >
         {pill.params ? (
           <Link to="/learning/$lessonId" params={pill.params}>
@@ -718,7 +718,7 @@ export function NextStepCard({ compact = false }: { compact?: boolean }) {
   const pillPlaceholder = (
     <span
       aria-hidden="true"
-      className="h-10 min-w-16 flex-auto animate-pulse rounded-full border border-white/10 bg-white/[0.05]"
+      className="h-8 min-w-16 flex-auto animate-pulse rounded-full border border-white/10 bg-white/[0.05]"
     />
   );
 
@@ -872,7 +872,7 @@ export function NextStepCard({ compact = false }: { compact?: boolean }) {
               The priority, pills and reason line breathe evenly through the
               card's free height instead of crowding under the EVO label
               (user report). */}
-          <div className="col-span-2 flex flex-nowrap items-center gap-1.5 px-2.5 pb-2.5 sm:hidden">
+          <div className="col-span-2 flex flex-nowrap items-center gap-1.5 px-2.5 pb-3 sm:hidden">
             {shownFirstPill
               ? renderMobilePill(shownFirstPill)
               : firstPillReady

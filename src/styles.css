@@ -777,18 +777,6 @@
   display: none;
 }
 
-/* Dashboard Phase 2: the 1280px width breakpoint also catches compact
-   laptops. Give the five dashboard bands a measured, dashboard-only compact
-   rhythm below 840px tall; card contents and mobile / tall-desktop layouts
-   remain unchanged. The shell can still grow naturally if content needs it. */
-@media (min-width: 80rem) and (max-height: 52.5rem) {
-  .dashboard-one-screen.dashboard-home-layout {
-    grid-template-rows: 3.5rem 5.25rem minmax(0, 1.2fr) minmax(0, 1fr) minmax(4.75rem, auto);
-    row-gap: 0.5rem;
-    padding-bottom: 0.5rem;
-  }
-}
-
 /* Responsive Phase 3: compact-height desktop only. Life+ keeps the chat
    independently scrollable and leaves breathing room above its composer;
    Progress trims only the four summary cards so the chart row is not clipped.
@@ -817,92 +805,83 @@
   }
 }
 
-/* Dashboard correction: compact desktop viewports must use the page's natural
-   content height. The previous fixed grid tracks compressed intrinsic card
-   content and the EVO action could be clipped by its own card. Keep this
-   exception scoped to the Dashboard; other authenticated pages are untouched. */
-@media (min-width: 80rem) and (max-height: 50rem) {
-  .dashboard-shell > main:has(.dashboard-one-screen.dashboard-home-layout) {
-    height: auto;
-    min-height: 0;
-    flex: 0 0 auto;
-    overflow: visible;
+/* Home one page, shorter desktop screens (owner reports, 2026-12-14:
+   first the bottom Life+/Aventuras row was cut at 1920x959, then the
+   compressed bands that fixed it were rejected — desktop blocks keep
+   their ORIGINAL heights and positions). Rethought: nothing is
+   squeezed. The original composition (header 4rem, indicators
+   7.59rem, EVO row with its 17.5rem floor, skills row, bottom row
+   from 6.5rem, footer) needs roughly 61.5rem of height; on shorter
+   screens the whole Home — sidebar, main and footer together —
+   scales down proportionally (zoom), so every block keeps its
+   original proportions, nothing is cut, overlapped or truncated,
+   and the flexible EVO/skills rows absorb any slack. Only the
+   non-block space tightens (row gap and bottom padding). Widths are
+   compensated so the scaled main/footer still fill the column beside
+   the sidebar. Mobile is untouched; the mission is not a band: it
+   lives in the header subtitle's own line. */
+@media (min-width: 80rem) and (max-height: 62rem) {
+  .dashboard-shell:has(.dashboard-one-screen.dashboard-home-layout) {
+    --home-zoom: 0.96;
+    padding-left: calc(13.2rem * var(--home-zoom));
+  }
+
+  .dashboard-shell:has(.dashboard-one-screen.dashboard-home-layout) > aside {
+    zoom: var(--home-zoom);
+    height: calc(100dvh / var(--home-zoom));
+  }
+
+  .dashboard-shell > main:has(.dashboard-one-screen.dashboard-home-layout),
+  .dashboard-shell:has(.dashboard-one-screen.dashboard-home-layout) > .dashboard-home-footer {
+    zoom: var(--home-zoom);
+    width: calc(100% / var(--home-zoom));
   }
 
   .dashboard-one-screen.dashboard-home-layout {
-    height: auto;
-    min-height: 0;
-    flex: 0 0 auto;
-    grid-template-rows: auto auto minmax(min-content, auto) auto auto;
-    align-content: start;
     row-gap: 0.75rem;
-    padding-bottom: 2rem;
-  }
-
-  .dashboard-one-screen.dashboard-home-layout > header + div {
-    height: auto;
-    min-height: 7.59rem;
-  }
-
-  .dashboard-one-screen.dashboard-home-layout > header + div + div + div,
-  .dashboard-one-screen.dashboard-home-layout > header + div + div + div + div {
-    min-height: min-content;
+    padding-bottom: 0.5rem;
   }
 }
 
-/* Home one page, shorter desktop screens (owner report, 2026-12-14: at
-   1920x959 the bottom Life+/Aventuras row was cut at the viewport edge with
-   no way to scroll to it). The fixed bands, gaps and bottom row shrink and
-   the EVO row loses its 17.5rem floor, so all six bands fit the viewport;
-   nothing scrolls. Placed after the older compact-desktop blocks above so
-   it wins over their natural-height exception. Mobile is untouched. The
-   mission is not a band: it lives in the header subtitle's own line. */
-@media (min-width: 80rem) and (max-height: 62rem) {
+@media (min-width: 80rem) and (max-height: 60rem) {
   .dashboard-shell:has(.dashboard-one-screen.dashboard-home-layout) {
-    height: 100dvh;
-    min-height: 0;
-    overflow: hidden;
+    --home-zoom: 0.94;
   }
+}
 
-  .dashboard-shell > main:has(.dashboard-one-screen.dashboard-home-layout) {
-    min-height: 0;
-    flex: 1 1 auto;
-    overflow: hidden;
+@media (min-width: 80rem) and (max-height: 58rem) {
+  .dashboard-shell:has(.dashboard-one-screen.dashboard-home-layout) {
+    --home-zoom: 0.92;
   }
+}
 
-  .dashboard-one-screen.dashboard-home-layout {
-    height: 100%;
-    min-height: 0;
-    flex: 1 1 auto;
-    grid-template-rows: 3.5rem 5.5rem minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 7rem);
-    align-content: stretch;
-    row-gap: 0.5rem;
-    padding-bottom: 0.5rem;
+@media (min-width: 80rem) and (max-height: 56.25rem) {
+  .dashboard-shell:has(.dashboard-one-screen.dashboard-home-layout) {
+    --home-zoom: 0.9;
   }
+}
 
-  /* Indicator band and EVO row: drop their fixed height / floor. */
-  .dashboard-one-screen.dashboard-home-layout > :nth-child(2) {
-    height: auto;
-    min-height: 0;
+@media (min-width: 80rem) and (max-height: 54rem) {
+  .dashboard-shell:has(.dashboard-one-screen.dashboard-home-layout) {
+    --home-zoom: 0.86;
   }
+}
 
-  .dashboard-one-screen.dashboard-home-layout > :nth-child(3) {
-    min-height: 0;
+@media (min-width: 80rem) and (max-height: 52.5rem) {
+  .dashboard-shell:has(.dashboard-one-screen.dashboard-home-layout) {
+    --home-zoom: 0.84;
   }
+}
 
-  /* Bottom Life+/Aventuras row: cards and goal slots shrink to the band
-     instead of forcing it past the viewport edge. */
-  .dashboard-one-screen.dashboard-home-layout > :nth-child(5) {
-    min-height: 0;
-    overflow: hidden;
+@media (min-width: 80rem) and (max-height: 50rem) {
+  .dashboard-shell:has(.dashboard-one-screen.dashboard-home-layout) {
+    --home-zoom: 0.8;
   }
+}
 
-  .dashboard-one-screen.dashboard-home-layout > :nth-child(5) .card-soft {
-    padding-block: 0.5rem;
-  }
-
-  .dashboard-one-screen.dashboard-home-layout > :nth-child(5) li {
-    min-height: 0;
+@media (min-width: 80rem) and (max-height: 48rem) {
+  .dashboard-shell:has(.dashboard-one-screen.dashboard-home-layout) {
+    --home-zoom: 0.77;
   }
 }
 

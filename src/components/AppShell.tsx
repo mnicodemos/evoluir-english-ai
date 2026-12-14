@@ -884,7 +884,7 @@ function AppShellContent({
               "mb-0 shrink-0",
               // No footer on the mobile Home (owner report, 2026-12-14);
               // desktop keeps it inside the one page.
-              dashboardLayout && "hidden lg:block",
+              dashboardLayout && "dashboard-home-footer hidden lg:block",
               mobileOneScreen && "hidden sm:block",
             )}
           >
