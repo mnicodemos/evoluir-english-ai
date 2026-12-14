@@ -328,19 +328,26 @@
   }
 }
 
-/* When the Home's cards need more than the screen (owner report, 2026-12-13:
-   on a 1440x900 laptop the last row ran under the footer), the page grows and
-   scrolls: main never shrinks below its cards, so the footer always comes
-   after them instead of sitting over the last row. */
-@media (min-width: 80rem) {
-  .dashboard-shell > main:has(.dashboard-one-screen.dashboard-home-layout) {
-    flex-shrink: 0;
-    min-height: auto;
-  }
+/* Home is ALWAYS one page, mobile and desktop (owner decision, 2026-12-14):
+   the shell is exactly the viewport, nothing scrolls, no footer under the
+   cards; rows shrink (minmax(0, …)) instead of pushing the page taller. */
+.dashboard-shell:has(.dashboard-one-screen.dashboard-home-layout) {
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
 
-  .dashboard-shell > main:has(.dashboard-one-screen.dashboard-home-layout) ~ div {
-    flex-shrink: 0;
-  }
+.dashboard-shell > main:has(.dashboard-one-screen.dashboard-home-layout) {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.dashboard-shell > main:has(.dashboard-one-screen.dashboard-home-layout) ~ div {
+  display: none;
+}
+
+.dashboard-one-screen.dashboard-home-layout > * {
+  min-height: 0;
 }
 
 /* Shorter desktop screens (user report: the goals row made the page scroll):
@@ -706,17 +713,34 @@
   --toast-color: var(--toast-info);
   --toast-accent: color-mix(in oklab, var(--toast-color) 70%, transparent);
   background-image:
-    linear-gradient(90deg, transparent 1.5rem, var(--toast-accent), transparent calc(100% - 1.5rem)),
-    radial-gradient(circle at 1rem 1rem, color-mix(in oklab, var(--toast-color) 15%, transparent), transparent 4rem);
-  background-size: 100% 1px, 100% 100%;
+    linear-gradient(
+      90deg,
+      transparent 1.5rem,
+      var(--toast-accent),
+      transparent calc(100% - 1.5rem)
+    ),
+    radial-gradient(
+      circle at 1rem 1rem,
+      color-mix(in oklab, var(--toast-color) 15%, transparent),
+      transparent 4rem
+    );
+  background-size:
+    100% 1px,
+    100% 100%;
   background-repeat: no-repeat;
   background-position: top;
   align-items: flex-start;
   padding-inline-end: 2.75rem !important;
 }
-[data-sonner-toast].app-toast[data-type="success"] { --toast-color: var(--brand-green); }
-[data-sonner-toast].app-toast[data-type="warning"] { --toast-color: var(--toast-warning); }
-[data-sonner-toast].app-toast[data-type="error"] { --toast-color: var(--toast-error); }
+[data-sonner-toast].app-toast[data-type="success"] {
+  --toast-color: var(--brand-green);
+}
+[data-sonner-toast].app-toast[data-type="warning"] {
+  --toast-color: var(--toast-warning);
+}
+[data-sonner-toast].app-toast[data-type="error"] {
+  --toast-color: var(--toast-error);
+}
 [data-sonner-toast].app-toast [data-icon] {
   color: var(--toast-color);
   background: var(--toast-tile);
@@ -761,35 +785,11 @@
    remain unchanged. The shell can still grow naturally if content needs it. */
 @media (min-width: 80rem) and (max-height: 52.5rem) {
   .dashboard-one-screen.dashboard-home-layout {
-    grid-template-rows: 3.5rem 5.75rem minmax(16rem, 1fr) minmax(6.5rem, auto) minmax(5.5rem, auto);
-    row-gap: 0.75rem;
-    /* Keep the final card row's distance to the footer equal to the 12px
-       vertical rhythm between the dashboard rows. */
-    padding-bottom: 0.75rem;
-  }
-
-  .dashboard-one-screen.dashboard-home-layout > header {
-    min-height: 3.5rem;
-  }
-
-  .dashboard-one-screen.dashboard-home-layout > header + div {
-    min-height: 5.75rem;
-  }
-
-  .dashboard-one-screen.dashboard-home-layout > header + div + div {
-    min-height: 16rem;
-  }
-
-  .dashboard-one-screen.dashboard-home-layout > header + div + div + div {
-    min-height: 6.5rem;
-  }
-
-  .dashboard-one-screen.dashboard-home-layout > header + div + div + div + div {
-    min-height: 5.5rem;
+    grid-template-rows: 3.5rem 3rem 5.25rem minmax(0, 1.2fr) minmax(0, 1fr) minmax(4.75rem, auto);
+    row-gap: 0.5rem;
+    padding-bottom: 0.5rem;
   }
 }
-
-
 
 /* Responsive Phase 3: compact-height desktop only. Life+ keeps the chat
    independently scrollable and leaves breathing room above its composer;
@@ -947,7 +947,6 @@
   }
 }
 
-
 /* Life+ Today — on shorter desktop viewports, do not compress the lower
    workspace underneath the global footer. Let the shell and main grow with
    the cards so the footer follows the content instead of covering it. */
@@ -1006,7 +1005,6 @@
   }
 }
 
-
 /* Life+ always follows its content height on desktop. The compact
    fixed-height composition squeezed the Today/Decisions workspace and let
    the global footer visually collide with the final rows. */
@@ -1056,7 +1054,11 @@
     row-gap: 0;
   }
 
-  .progress-page-layout .progress-metric-card > div > div.grid.grid-cols-7 > span:not(:first-child) {
+  .progress-page-layout
+    .progress-metric-card
+    > div
+    > div.grid.grid-cols-7
+    > span:not(:first-child) {
     width: 1.375rem;
     height: 1.375rem;
   }
@@ -1151,8 +1153,7 @@
     min-height: 0;
   }
 
-  .progress-page-layout > .mt-3.grid:last-child
-    div:has(> .recharts-responsive-container) {
+  .progress-page-layout > .mt-3.grid:last-child div:has(> .recharts-responsive-container) {
     height: clamp(7rem, 20dvh, 12rem) !important;
     margin-top: 0.5rem;
   }
@@ -1172,8 +1173,7 @@
     padding: 0.625rem;
   }
 
-  .progress-page-layout > .mt-3.grid:last-child
-    div:has(> .recharts-responsive-container) {
+  .progress-page-layout > .mt-3.grid:last-child div:has(> .recharts-responsive-container) {
     height: clamp(6rem, 17dvh, 9rem) !important;
   }
 }
@@ -1187,7 +1187,6 @@
     bottom: auto !important;
   }
 }
-
 
 /* Independent Google Dark theme. The classic Evoluir+ palette above remains
    untouched; this layer activates only when the user selects Google Dark. */
@@ -1246,7 +1245,8 @@ html[data-app-theme="google-dark"] body {
   color: #e3e3e3;
 }
 
-html[data-app-theme="google-dark"] .dashboard-shell
+html[data-app-theme="google-dark"]
+  .dashboard-shell
   :is(.card-soft, .dashboard-panel, .dashboard-tile) {
   border-color: transparent;
   box-shadow: var(--shadow-soft);
@@ -1298,7 +1298,6 @@ html[data-app-theme="google-dark"] .video-call-stage {
   background: #202124 !important;
   color-scheme: dark;
 }
-
 
 /* Soft uses Material-inspired tonal roles, not a Google certification.
    Owner request (2026-12-11: Soft read too close to Dark): each surface sits
@@ -1395,7 +1394,14 @@ html[data-app-theme="google-dark"] .dashboard-shell [data-sonner-toast] [data-de
 }
 
 /* Portals inherit Soft roles from html, even outside the page's shell. */
-html[data-app-theme="google-dark"] :is([role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [data-radix-popper-content-wrapper] > :not(.graphite-panel)) {
+html[data-app-theme="google-dark"]
+  :is(
+    [role="dialog"],
+    [role="alertdialog"],
+    [role="menu"],
+    [role="listbox"],
+    [data-radix-popper-content-wrapper] > :not(.graphite-panel)
+  ) {
   background-color: var(--surface-container-highest);
   color: var(--on-surface);
   box-shadow: var(--shadow-floating);
@@ -1407,7 +1413,10 @@ html[data-app-theme="google-dark"] :is([role="dialog"], [role="alertdialog"], [r
 html[data-app-theme="google-dark"] [data-sonner-toast] .pronunciation-hud {
   color: var(--on-surface);
 }
-html[data-app-theme="google-dark"] [data-sonner-toast] .pronunciation-hud :is(.text-slate-300, .text-slate-400) {
+html[data-app-theme="google-dark"]
+  [data-sonner-toast]
+  .pronunciation-hud
+  :is(.text-slate-300, .text-slate-400) {
   color: var(--on-surface-variant);
 }
 html[data-app-theme="google-dark"] [data-sonner-toast] .pronunciation-hud .text-slate-100 {
@@ -1422,14 +1431,18 @@ html[data-app-theme="google-dark"] .dashboard-shell .mobile-bottom-nav {
 /* State layers affect paint only, including tablets with a secondary mouse.
    Exclude stretched links: their cover must never become transformed. */
 @media (any-hover: hover) {
-  html[data-app-theme="google-dark"] .dashboard-shell :is(button, [role="tab"]):not(:disabled):hover {
+  html[data-app-theme="google-dark"]
+    .dashboard-shell
+    :is(button, [role="tab"]):not(:disabled):hover {
     background-image: linear-gradient(
       color-mix(in srgb, currentColor var(--state-hover), transparent),
       color-mix(in srgb, currentColor var(--state-hover), transparent)
     );
   }
 }
-html[data-app-theme="google-dark"] .dashboard-shell :is(button, [role="tab"]):not(:disabled):active {
+html[data-app-theme="google-dark"]
+  .dashboard-shell
+  :is(button, [role="tab"]):not(:disabled):active {
   background-image: linear-gradient(
     color-mix(in srgb, currentColor var(--state-pressed), transparent),
     color-mix(in srgb, currentColor var(--state-pressed), transparent)
@@ -1440,7 +1453,6 @@ html[data-app-theme="google-dark"] .dashboard-shell :is(button, [role="tab"]):no
 html[data-app-theme="google-dark"] .dashboard-shell .mobile-bottom-nav {
   background-color: var(--background) !important;
 }
-
 
 /* Soft: the learning path and Business English wrote the Dark turquoise as
    fixed colours, so it leaked into Soft. Soft only; Dark keeps its classes. */
@@ -1457,7 +1469,9 @@ html[data-app-theme="google-dark"] .dashboard-shell [class~="border-[rgb(0_245_2
 html[data-app-theme="google-dark"] .dashboard-shell [class~="border-[rgb(0_245_206)]/50"] {
   border-color: color-mix(in srgb, var(--primary) 50%, transparent);
 }
-html[data-app-theme="google-dark"] .dashboard-shell :is([class~="text-[rgb(0_245_206)]"], [class~="text-[oklch(0.72_0.13_185)]"]) {
+html[data-app-theme="google-dark"]
+  .dashboard-shell
+  :is([class~="text-[rgb(0_245_206)]"], [class~="text-[oklch(0.72_0.13_185)]"]) {
   color: var(--primary);
 }
 html[data-app-theme="google-dark"] .dashboard-shell [class~="bg-[#06272a]"] {
@@ -1477,7 +1491,9 @@ html[data-app-theme="google-dark"] .public-entry-theme.public-soft-theme header 
   backdrop-filter: none;
 }
 html[data-app-theme="google-dark"] .public-entry-theme.public-soft-theme .card-soft,
-html[data-app-theme="google-dark"] .public-entry-theme.public-soft-theme [class*="rounded-2xl"][class*="border"] {
+html[data-app-theme="google-dark"]
+  .public-entry-theme.public-soft-theme
+  [class*="rounded-2xl"][class*="border"] {
   border-color: var(--border);
   border-radius: 1.75rem;
   background: var(--card);
@@ -1485,10 +1501,14 @@ html[data-app-theme="google-dark"] .public-entry-theme.public-soft-theme [class*
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
-html[data-app-theme="google-dark"] .public-entry-theme.public-soft-theme :is(button, a[class*="bg-primary"]) {
+html[data-app-theme="google-dark"]
+  .public-entry-theme.public-soft-theme
+  :is(button, a[class*="bg-primary"]) {
   border-radius: 9999px;
 }
-html[data-app-theme="google-dark"] .public-entry-theme.public-soft-theme :is(input, textarea, select) {
+html[data-app-theme="google-dark"]
+  .public-entry-theme.public-soft-theme
+  :is(input, textarea, select) {
   border-radius: 1rem;
   border-color: var(--input);
   background: var(--background);
@@ -1500,7 +1520,12 @@ html[data-app-theme="google-dark"] .public-entry-theme.public-soft-theme .text-g
   -webkit-text-fill-color: currentColor;
 }
 html[data-app-theme="google-dark"] .public-entry-theme.public-soft-theme .surface-hero {
-  background: radial-gradient(ellipse at 70% 30%, color-mix(in srgb, var(--primary) 18%, transparent) 0%, color-mix(in srgb, var(--accent) 12%, transparent) 45%, transparent 75%);
+  background: radial-gradient(
+    ellipse at 70% 30%,
+    color-mix(in srgb, var(--primary) 18%, transparent) 0%,
+    color-mix(in srgb, var(--accent) 12%, transparent) 45%,
+    transparent 75%
+  );
 }
 html[data-app-theme="google-dark"] .public-entry-theme.public-soft-theme .text-success {
   color: var(--success);
@@ -1513,7 +1538,11 @@ html[data-app-theme="google-dark"] .public-entry-theme.public-soft-theme .bg-suc
 /* Replace legacy turquoise lighting and black fades on public Soft screens.
    Paint only: every original element keeps its dimensions and placement. */
 html[data-app-theme="google-dark"] .public-entry-theme [class*="bg-[radial-gradient"] {
-  background-image: radial-gradient(ellipse at 60% 45%, color-mix(in srgb, var(--primary) 8%, transparent), transparent 75%);
+  background-image: radial-gradient(
+    ellipse at 60% 45%,
+    color-mix(in srgb, var(--primary) 8%, transparent),
+    transparent 75%
+  );
 }
 html[data-app-theme="google-dark"] .public-entry-theme [class*="to-[#0B0B0C]"] {
   --tw-gradient-to: var(--background);
