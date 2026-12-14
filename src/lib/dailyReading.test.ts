@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import {
   answerParagraph,
+  READING_CATEGORIES,
   READING_SPECS,
+  READING_STYLES,
   dailyReadingMessages,
   readingChoiceKey,
   readingReference,
@@ -254,8 +256,39 @@ describe("daily reading rules", () => {
     for (const level of ["a1", "a2", "b1", "b2", "c1", "c2"] as const) {
       const reading = fallbackReading(level);
       expect(reading.questions).toHaveLength(READING_SPECS[level].questions);
-      expect(wordCount(reading.text)).toBeGreaterThan(40);
+      expect(wordCount(reading.text)).toBeGreaterThanOrEqual(READING_SPECS[level].minWords);
+      expect(wordCount(reading.text)).toBeLessThanOrEqual(READING_SPECS[level].maxWords * 1.25);
     }
+  });
+
+  it("keeps every provisional fallback at the student's level", () => {
+    for (const level of ["a1", "a2", "b1", "b2", "c1", "c2"] as const) {
+      for (const category of READING_CATEGORIES) {
+        for (const style of READING_STYLES) {
+          const reading = fallbackReading(level, { category, style });
+          expect(reading.questions).toHaveLength(READING_SPECS[level].questions);
+          expect(wordCount(reading.text)).toBeGreaterThanOrEqual(READING_SPECS[level].minWords);
+          expect(wordCount(reading.text)).toBeLessThanOrEqual(READING_SPECS[level].maxWords * 1.25);
+          expect(reading.textPt.length).toBeGreaterThan(reading.text.length / 2);
+        }
+      }
+    }
+  });
+
+  it("never shows a short lower-level provisional text to a C2 student", () => {
+    // Regression, 2026-12-14: the C2 fixed text shown while today's text was
+    // being written had 92 words, far below the C2 range of 350-450.
+    for (const category of READING_CATEGORIES) {
+      for (const style of READING_STYLES) {
+        const reading = fallbackReading("c2", { category, style });
+        expect(wordCount(reading.text)).toBeGreaterThanOrEqual(READING_SPECS.c2.minWords);
+        expect(wordCount(reading.text)).toBeLessThanOrEqual(READING_SPECS.c2.maxWords);
+        expect(reading.questions).toHaveLength(5);
+        expect(reading.glossary.length).toBeGreaterThan(0);
+      }
+    }
+    expect(wordCount(fallbackReading("c2").text)).toBeGreaterThanOrEqual(READING_SPECS.c2.minWords);
+    expect(wordCount(fallbackReading("c2").text)).toBeLessThanOrEqual(READING_SPECS.c2.maxWords);
   });
 
   it("makes every word tappable and keeps the text between them", () => {

@@ -695,14 +695,299 @@ const CHOICE_FALLBACKS: Record<ReadingCategory, ChoiceFallback> = {
   },
 };
 
+type ChoiceFallbackExtension = {
+  sentences: string[];
+  sentencesPt: string[];
+  glossary: { word: string; pt: string }[];
+};
+
+/**
+ * Provisional texts must still respect the student's level (owner report,
+ * 2026-12-14: a C2 student was shown a 92-word fixed text while today's text
+ * was being written, far below the C2 range of 350-450 words). Each fixed
+ * text therefore carries progressively richer sentences that are appended
+ * until the level's target length is reached.
+ */
+const CHOICE_FALLBACK_EXTENSIONS: Record<ReadingCategory, ChoiceFallbackExtension> = {
+  daily_life: {
+    sentences: [
+      "In the days that followed, neighbours who had barely exchanged more than a greeting began to recognise one another as people with histories, obligations and quiet acts of generosity.",
+      "What had begun as practical assistance gradually became a form of social knowledge, because each shared meal revealed preferences, constraints and capacities that formal introductions rarely disclose.",
+      "Yet the significance of the afternoon lay less in the food itself than in the permission it gave people to ask for help without embarrassment or elaborate justification.",
+      "Communities are often imagined as structures created by policy, but they are sustained just as much by repeated encounters in which trust is tested, confirmed and quietly renewed.",
+      "Had Clara walked past with her eyes lowered, nothing dramatic would have been lost, although a possible relationship would have remained trapped inside the anonymity of proximity.",
+      "The episode therefore turns on a distinction that is easy to miss: living beside people is not the same as having any meaningful place in their lives.",
+      "None of this implies that every neighbour must become a confidant, or that privacy is an obstacle to be dismantled in the name of compulsory warmth.",
+      "Rather, it suggests that a healthy neighbourhood preserves both boundaries and bridges, allowing people to withdraw when necessary while still knowing where support might be found.",
+      "There is a gentle irony in the fact that the most memorable part of the celebration was not planned, purchased or announced, but improvised from an ordinary inconvenience.",
+      "By the end of the day, the street had not been transformed beyond recognition, yet it felt subtly different, as places do when strangers acquire names and stories.",
+      "Clara's small decision thus became an invitation to inhabit the neighbourhood more attentively, not merely to pass through it on the way to somewhere supposedly more important.",
+    ],
+    sentencesPt: [
+      "Nos dias seguintes, vizinhos que mal trocavam mais do que um cumprimento começaram a se reconhecer como pessoas com histórias, obrigações e gestos discretos de generosidade.",
+      "O que começara como ajuda prática gradualmente se tornou uma forma de conhecimento social, porque cada refeição compartilhada revelava preferências, limitações e capacidades que apresentações formais raramente mostram.",
+      "Contudo, a importância da tarde estava menos na comida em si do que na permissão que ela deu às pessoas para pedir ajuda sem constrangimento ou justificativas elaboradas.",
+      "Comunidades costumam ser imaginadas como estruturas criadas por políticas públicas, mas também são sustentadas por encontros repetidos nos quais a confiança é testada, confirmada e discretamente renovada.",
+      "Se Clara tivesse passado de olhos baixos, nada dramático teria sido perdido, embora uma relação possível tivesse permanecido presa no anonimato da proximidade.",
+      "O episódio gira, portanto, em torno de uma distinção fácil de não perceber: morar ao lado de pessoas não é o mesmo que ter um lugar significativo na vida delas.",
+      "Nada disso implica que todo vizinho deva se tornar um confidente, ou que a privacidade seja um obstáculo a ser desmontado em nome de uma cordialidade obrigatória.",
+      "Pelo contrário, sugere que um bairro saudável preserva limites e pontes, permitindo que as pessoas se recolham quando necessário, mas saibam onde encontrar apoio.",
+      "Há uma ironia suave no fato de que a parte mais memorável da comemoração não foi planejada, comprada nem anunciada, mas improvisada a partir de um inconveniente comum.",
+      "Ao fim do dia, a rua não havia se transformado a ponto de ficar irreconhecível, mas parecia sutilmente diferente, como acontece quando estranhos ganham nomes e histórias.",
+      "A pequena decisão de Clara tornou-se, assim, um convite para habitar o bairro com mais atenção, e não apenas atravessá-lo a caminho de algum lugar supostamente mais importante.",
+    ],
+    glossary: [
+      { word: "barely", pt: "mal, quase não" },
+      { word: "obligations", pt: "obrigações" },
+      { word: "anonymity", pt: "anonimato" },
+      { word: "boundaries", pt: "limites" },
+    ],
+  },
+  work: {
+    sentences: [
+      "The change worked because the agenda no longer treated every update as equally deserving of the group's attention, however routine or inconsequential it might have been.",
+      "By reading the progress notes beforehand, participants arrived with a shared picture of the project and could reserve their discussion for ambiguity, disagreement and decisions that genuinely required judgement.",
+      "Accountability also became easier to sustain, since each commitment was attached to a named owner, a visible deadline and a reason that colleagues could understand and challenge.",
+      "What Daniel had altered was not merely the length of the meeting but its social function: it ceased to be a ceremony of reporting and became a place for thinking.",
+      "That distinction matters because organisations often confuse communication with the accumulation of messages, even when nobody leaves the room knowing what has actually been decided.",
+      "A shorter meeting can, of course, become a false economy if speed is purchased at the cost of dissent, nuance or the slow recognition that a problem has been framed incorrectly.",
+      "The routine therefore depended on a delicate balance, protecting focused deliberation without turning efficiency into a polite method for silencing inconvenient questions or minority concerns.",
+      "Over time, the team also learned to distinguish urgency from importance, a distinction that is easily blurred when every request arrives dressed in the language of emergency.",
+      "There was an understated irony in the result: by speaking less in the meeting, people communicated more effectively outside it, because expectations had finally been made explicit.",
+      "The bottleneck had never been a shortage of effort or intelligence, but a format that rewarded repetition while leaving responsibility conveniently vague at precisely the moment it mattered.",
+      "Daniel's modest reform thus illustrates a larger principle of management: good processes do not replace judgement, they create the conditions under which judgement can be exercised well.",
+    ],
+    sentencesPt: [
+      "A mudança funcionou porque a pauta já não tratava cada atualização como igualmente merecedora da atenção do grupo, por mais rotineira ou irrelevante que fosse.",
+      "Ao ler as atualizações antes, os participantes chegavam com uma visão compartilhada do projeto e podiam reservar a discussão para ambiguidades, divergências e decisões que realmente exigiam julgamento.",
+      "A responsabilização também ficou mais fácil de manter, pois cada compromisso passou a ter um responsável nomeado, um prazo visível e uma razão que os colegas podiam entender e questionar.",
+      "O que Daniel havia alterado não era apenas a duração da reunião, mas sua função social: ela deixou de ser uma cerimônia de relatórios e se tornou um espaço para pensar.",
+      "Essa distinção importa porque organizações frequentemente confundem comunicação com acúmulo de mensagens, mesmo quando ninguém sai da sala sabendo o que foi realmente decidido.",
+      "Uma reunião mais curta pode, naturalmente, tornar-se uma falsa economia se a rapidez for comprada ao custo da divergência, das nuances ou do reconhecimento lento de que um problema foi formulado incorretamente.",
+      "A rotina dependia, portanto, de um equilíbrio delicado, protegendo a deliberação focada sem transformar a eficiência em um método educado para silenciar perguntas inconvenientes ou preocupações minoritárias.",
+      "Com o tempo, a equipe também aprendeu a distinguir urgência de importância, uma distinção facilmente borrada quando cada pedido chega vestido com a linguagem da emergência.",
+      "Havia uma ironia discreta no resultado: ao falar menos na reunião, as pessoas se comunicaram melhor fora dela, porque as expectativas finalmente haviam sido explicitadas.",
+      "O gargalo nunca fora falta de esforço ou inteligência, mas um formato que recompensava a repetição e deixava a responsabilidade convenientemente vaga justamente no momento em que ela importava.",
+      "A modesta reforma de Daniel ilustra, assim, um princípio maior da gestão: bons processos não substituem o julgamento; criam as condições para que ele seja exercido bem.",
+    ],
+    glossary: [
+      { word: "agenda", pt: "pauta" },
+      { word: "accountability", pt: "responsabilização" },
+      { word: "deliberation", pt: "deliberação" },
+      { word: "bottleneck", pt: "gargalo" },
+    ],
+  },
+  travel: {
+    sentences: [
+      "What Maya abandoned was not curiosity but the assumption that a city reveals itself most honestly through the landmarks already selected for her by somebody else's itinerary.",
+      "The quieter neighbourhood offered a different kind of evidence: laundry above narrow streets, neighbours arguing affectionately, and shopkeepers who recognised customers before they reached the counter.",
+      "Such details rarely compete with monuments for attention, yet they disclose the rhythms by which a place actually lives, rather than the image it prepares for visitors.",
+      "Her slower pace also changed the quality of her attention, because she was no longer measuring each street against the next obligation on an overcrowded schedule.",
+      "Had she continued racing from attraction to attraction, she might have collected more photographs while understanding considerably less about the city she had travelled so far to meet.",
+      "There is a familiar paradox in travel: the desire to miss nothing can become the surest way to experience everything at a distance, through anxiety rather than presence.",
+      "None of this makes famous places unworthy of a visit, or suggests that spontaneity is morally superior to preparation when time, money and energy are genuinely limited.",
+      "The more useful distinction is between an itinerary that supports discovery and one that becomes a contract, turning every deviation into a small failure of discipline.",
+      "Maya's unhurried afternoon therefore felt less like time taken from sightseeing than like a correction to her idea of what seeing a place might reasonably involve.",
+      "Serendipity played its part, but it was not pure accident; she had made herself available to chance by asking a question and accepting an answer she had not scripted.",
+      "She left Lisbon with fewer items crossed off her list and a richer sense of its texture, which is often the exchange that memorable travel quietly proposes.",
+    ],
+    sentencesPt: [
+      "O que Maya abandonou não foi a curiosidade, mas a suposição de que uma cidade se revela com mais honestidade pelos pontos turísticos já selecionados para ela pelo roteiro de outra pessoa.",
+      "O bairro mais tranquilo oferecia outro tipo de evidência: roupas estendidas sobre ruas estreitas, vizinhos discutindo afetuosamente e lojistas que reconheciam os clientes antes de chegarem ao balcão.",
+      "Esses detalhes raramente competem com monumentos por atenção, mas revelam os ritmos pelos quais um lugar realmente vive, e não a imagem que prepara para os visitantes.",
+      "Seu ritmo mais lento também mudou a qualidade de sua atenção, porque ela já não media cada rua pela próxima obrigação de uma agenda lotada.",
+      "Se tivesse continuado correndo de atração em atração, talvez tivesse reunido mais fotografias, mas entendido bem menos sobre a cidade que viajara tão longe para conhecer.",
+      "Há um paradoxo familiar nas viagens: o desejo de não perder nada pode se tornar a maneira mais segura de experimentar tudo à distância, pela ansiedade e não pela presença.",
+      "Nada disso torna os lugares famosos indignos de visita, nem sugere que a espontaneidade seja moralmente superior à preparação quando tempo, dinheiro e energia são realmente limitados.",
+      "A distinção mais útil é entre um roteiro que apoia a descoberta e um que se torna um contrato, transformando cada desvio em uma pequena falha de disciplina.",
+      "A tarde sem pressa de Maya pareceu, portanto, menos tempo retirado dos passeios e mais uma correção em sua ideia do que conhecer um lugar pode razoavelmente envolver.",
+      "A serendipidade teve seu papel, mas não foi puro acidente; ela se colocou disponível para o acaso ao fazer uma pergunta e aceitar uma resposta que não havia roteirizado.",
+      "Ela deixou Lisboa com menos itens riscados da lista e uma percepção mais rica de sua textura, que muitas vezes é a troca que uma viagem memorável propõe discretamente.",
+    ],
+    glossary: [
+      { word: "itinerary", pt: "roteiro" },
+      { word: "landmarks", pt: "pontos de referência" },
+      { word: "unhurried", pt: "sem pressa" },
+      { word: "serendipity", pt: "serendipidade, acaso feliz" },
+    ],
+  },
+  technology: {
+    sentences: [
+      "The library's decision was instructive because it treated accessibility not as a charitable extra, but as a condition that any public system must satisfy from the beginning.",
+      "A digital interface can reduce queues and paperwork, yet it can also quietly transfer the cost of complexity onto the people least equipped to absorb it.",
+      "By keeping the paper option, the staff refused the false choice between innovation and inclusion, recognising that different users may need different routes to the same service.",
+      "That refusal mattered because exclusion in technological systems rarely announces itself as exclusion; it appears as a forgotten password, an unreadable screen or a form that times out.",
+      "Had the library measured success only by online bookings, it might have celebrated efficiency while overlooking the visitors who had simply stopped trying to reserve a room.",
+      "Useful evaluation therefore asks not only whether a system works, but for whom it works, under what conditions, and at what hidden cost in confidence or autonomy.",
+      "None of this is an argument against digital tools, whose convenience can be liberating when they remove genuine friction rather than merely digitising an already cumbersome process.",
+      "The more demanding standard is whether technology enlarges people's agency, giving them clearer choices and recoverable mistakes, instead of making them dependent on opaque procedures.",
+      "There is an irony in the outcome: preserving an analogue alternative made the digital system more trustworthy, because nobody was forced to use it before they were ready.",
+      "Trust, in this setting, was not produced by a polished interface alone, but by the visible presence of staff who could explain, intervene and admit when something had failed.",
+      "The library thus offers a modest model for technological change: introduce the new route, keep the old one honest, and judge both by the dignity of the people using them.",
+    ],
+    sentencesPt: [
+      "A decisão da biblioteca foi instrutiva porque tratou a acessibilidade não como um extra caritativo, mas como uma condição que qualquer sistema público deve satisfazer desde o início.",
+      "Uma interface digital pode reduzir filas e papelada, mas também pode transferir discretamente o custo da complexidade para as pessoas menos equipadas para absorvê-lo.",
+      "Ao manter a opção em papel, a equipe recusou a falsa escolha entre inovação e inclusão, reconhecendo que usuários diferentes podem precisar de caminhos diferentes para o mesmo serviço.",
+      "Essa recusa importava porque a exclusão em sistemas tecnológicos raramente se anuncia como exclusão; aparece como uma senha esquecida, uma tela ilegível ou um formulário que expira.",
+      "Se a biblioteca medisse o sucesso apenas pelas reservas on-line, poderia celebrar a eficiência enquanto ignorava os visitantes que simplesmente haviam parado de tentar reservar uma sala.",
+      "Uma avaliação útil pergunta, portanto, não apenas se um sistema funciona, mas para quem funciona, em que condições e a que custo oculto de confiança ou autonomia.",
+      "Nada disso é um argumento contra ferramentas digitais, cuja conveniência pode ser libertadora quando removem atritos reais, em vez de apenas digitalizar um processo já complicado.",
+      "O critério mais exigente é saber se a tecnologia amplia a autonomia das pessoas, oferecendo escolhas mais claras e erros recuperáveis, em vez de torná-las dependentes de procedimentos opacos.",
+      "Há uma ironia no resultado: preservar uma alternativa analógica tornou o sistema digital mais confiável, porque ninguém foi forçado a usá-lo antes de estar pronto.",
+      "A confiança, nesse contexto, não foi produzida apenas por uma interface polida, mas pela presença visível de funcionários que podiam explicar, intervir e admitir quando algo falhava.",
+      "A biblioteca oferece, assim, um modelo modesto de mudança tecnológica: introduzir o novo caminho, manter o antigo honesto e julgar ambos pela dignidade das pessoas que os utilizam.",
+    ],
+    glossary: [
+      { word: "accessibility", pt: "acessibilidade" },
+      { word: "interface", pt: "interface" },
+      { word: "exclusion", pt: "exclusão" },
+      { word: "autonomy", pt: "autonomia" },
+    ],
+  },
+  wellbeing: {
+    sentences: [
+      "Rafael's exhaustion had not come from a single dramatic demand, but from the accumulation of days in which every pause had been treated as negotiable.",
+      "By protecting a short walk after lunch, he created a boundary that was modest enough to survive busy days and clear enough not to require daily negotiation.",
+      "The phone outside the bedroom served a similar purpose, reducing the number of decisions his tired mind had to make at precisely the moment it was least reliable.",
+      "What changed was therefore not the total quantity of work, but the texture of the day, which acquired transitions instead of one continuous state of low-level alertness.",
+      "Had he waited for a holiday to repair the damage, he might have recovered briefly while leaving untouched the routine that had produced the depletion in the first place.",
+      "Rest is often misdescribed as the reward for productivity, when in practice it is one of the conditions that makes sustained attention, patience and judgement possible.",
+      "That does not mean every restorative habit must be optimised, measured or turned into another performance at which a person can succeed or fail.",
+      "A sustainable routine leaves room for imperfection, because a system that collapses after one missed walk is less a support than another source of self-reproach.",
+      "There is a quiet irony in Rafael's discovery: doing slightly less, more deliberately, allowed him to bring more of himself to the things that remained.",
+      "His priorities list before dinner also reduced the mental residue of unfinished tasks, giving tomorrow a shape without allowing it to colonise the whole evening.",
+      "The lesson is not that balance is a fixed state to be achieved once, but a practice of noticing drift early enough to make small, humane corrections.",
+    ],
+    sentencesPt: [
+      "O esgotamento de Rafael não viera de uma única exigência dramática, mas do acúmulo de dias em que cada pausa havia sido tratada como negociável.",
+      "Ao proteger uma caminhada curta depois do almoço, ele criou um limite modesto o bastante para sobreviver aos dias corridos e claro o bastante para não exigir negociação diária.",
+      "O celular fora do quarto cumpria um propósito semelhante, reduzindo o número de decisões que sua mente cansada precisava tomar justamente quando estava menos confiável.",
+      "O que mudou, portanto, não foi a quantidade total de trabalho, mas a textura do dia, que ganhou transições em vez de um estado contínuo de alerta em baixo nível.",
+      "Se tivesse esperado pelas férias para reparar o dano, talvez se recuperasse brevemente, mas deixaria intacta a rotina que havia produzido o esgotamento desde o início.",
+      "O descanso costuma ser descrito erroneamente como recompensa pela produtividade, quando na prática é uma das condições que tornam possíveis atenção, paciência e julgamento sustentados.",
+      "Isso não significa que todo hábito restaurador precise ser otimizado, medido ou transformado em outra performance na qual a pessoa pode ter sucesso ou fracassar.",
+      "Uma rotina sustentável deixa espaço para a imperfeição, porque um sistema que desmorona após uma caminhada perdida é menos um apoio do que outra fonte de autocensura.",
+      "Há uma ironia discreta na descoberta de Rafael: fazer um pouco menos, de forma mais deliberada, permitiu que ele trouxesse mais de si para as coisas que restaram.",
+      "Sua lista de prioridades antes do jantar também reduziu o resíduo mental das tarefas inacabadas, dando forma ao amanhã sem permitir que ele colonizasse toda a noite.",
+      "A lição não é que o equilíbrio seja um estado fixo a ser alcançado uma vez, mas uma prática de perceber desvios cedo o bastante para fazer correções pequenas e humanas.",
+    ],
+    glossary: [
+      { word: "exhaustion", pt: "esgotamento" },
+      { word: "boundary", pt: "limite" },
+      { word: "restorative", pt: "restaurador" },
+      { word: "sustainable", pt: "sustentável" },
+    ],
+  },
+  culture: {
+    sentences: [
+      "The evening worked because nobody was asked to defend a single canon of taste, and each recommendation arrived carrying a personal history that others could question, enjoy or dispute.",
+      "A teenager's animated film and an older visitor's classic comedy might have seemed to belong to separate worlds, yet both raised questions about courage, family and the uses of humour.",
+      "That overlap mattered, since cultural conversation often fails when generations meet only as stereotypes, each assuming the other's pleasures are either trivial or hopelessly dated.",
+      "By watching together, the audience acquired a shared repertoire of scenes and phrases, the small common references from which later conversations can grow without elaborate explanation.",
+      "Had the centre simply screened the most popular title, attendance might have been higher while the encounter between different experiences, which gave the night its value, quietly disappeared.",
+      "There is a distinction here between entertainment as consumption and culture as a social practice, in which meaning is completed by the responses people offer one another.",
+      "None of this requires agreement about which film was better, or the sentimental pretence that every preference is equally illuminating simply because it is sincerely held.",
+      "Disagreement, handled with curiosity, can be more generative than consensus, because it reveals the assumptions through which people recognise beauty, relevance or emotional truth.",
+      "The resonance of the evening therefore came not from nostalgia alone, but from the discovery that memories attached to art can become intelligible, even moving, to strangers.",
+      "In that sense, the cultural centre was not merely showing films; it was creating a temporary public in which private attachments could be translated across age and experience.",
+      "Such occasions are easy to underestimate because they leave no grand monument behind, only a slightly enlarged sense of who belongs in the same conversation.",
+    ],
+    sentencesPt: [
+      "A noite funcionou porque ninguém foi obrigado a defender um único cânone de gosto, e cada recomendação chegava carregando uma história pessoal que outros podiam questionar, apreciar ou contestar.",
+      "A animação de um adolescente e a comédia clássica de um visitante mais velho poderiam parecer pertencer a mundos separados, mas ambas levantavam questões sobre coragem, família e os usos do humor.",
+      "Essa sobreposição importava, pois a conversa cultural frequentemente fracassa quando gerações se encontram apenas como estereótipos, cada uma supondo que os prazeres da outra são triviais ou irremediavelmente ultrapassados.",
+      "Ao assistir juntos, o público adquiriu um repertório compartilhado de cenas e frases, as pequenas referências comuns a partir das quais conversas posteriores podem crescer sem explicações elaboradas.",
+      "Se o centro tivesse exibido apenas o título mais popular, a presença poderia ter sido maior, enquanto o encontro entre experiências diferentes, que deu valor à noite, desapareceria discretamente.",
+      "Há aqui uma distinção entre entretenimento como consumo e cultura como prática social, na qual o significado é completado pelas respostas que as pessoas oferecem umas às outras.",
+      "Nada disso exige acordo sobre qual filme era melhor, nem a pretensão sentimental de que toda preferência seja igualmente esclarecedora apenas porque é sinceramente sustentada.",
+      "A discordância, tratada com curiosidade, pode ser mais geradora do que o consenso, porque revela as suposições pelas quais as pessoas reconhecem beleza, relevância ou verdade emocional.",
+      "A ressonância da noite veio, portanto, não apenas da nostalgia, mas da descoberta de que memórias ligadas à arte podem se tornar inteligíveis, até comoventes, para estranhos.",
+      "Nesse sentido, o centro cultural não estava apenas exibindo filmes; estava criando um público temporário no qual vínculos privados podiam ser traduzidos entre idades e experiências.",
+      "Essas ocasiões são fáceis de subestimar porque não deixam nenhum grande monumento, apenas uma sensação um pouco ampliada de quem pertence à mesma conversa.",
+    ],
+    glossary: [
+      { word: "canon", pt: "cânone" },
+      { word: "repertoire", pt: "repertório" },
+      { word: "resonance", pt: "ressonância" },
+      { word: "nostalgia", pt: "nostalgia" },
+    ],
+  },
+};
+
+const FALLBACK_EASY_EXTENSION = [
+  "She also reads a short story on Sunday morning.",
+  "Her friend sometimes reads with her in the park.",
+  "They talk about the story and learn new words together.",
+  "Ana feels happy because she can understand more each week.",
+  "She knows that learning a language takes time and patience.",
+  "For Ana, one small page every day is enough to keep going.",
+];
+
+const FALLBACK_EASY_EXTENSION_PT = [
+  "Ela também lê uma história curta no domingo de manhã.",
+  "Sua amiga às vezes lê com ela no parque.",
+  "Elas conversam sobre a história e aprendem palavras novas juntas.",
+  "Ana fica feliz porque consegue entender mais a cada semana.",
+  "Ela sabe que aprender um idioma leva tempo e paciência.",
+  "Para Ana, uma página pequena todos os dias é suficiente para continuar.",
+];
+
+const FALLBACK_RICH_EXTENSION = [
+  "This is why the smallest routines often survive when grand resolutions collapse: they ask so little of a tired day that beginning again rarely feels like starting from nothing.",
+  "They also change the evidence a person collects about themselves, replacing the familiar story of inconsistency with repeated proof that a promise, however modest, can still be kept.",
+  "Over months, that proof compounds in ways that are difficult to notice from inside a single week, much as interest accumulates quietly before its effects become visible.",
+  "The danger is to romanticise smallness, as if any tiny action were automatically meaningful, when in fact a habit matters only if it is connected to a direction worth sustaining.",
+  "A daily page read without attention, for example, may preserve the appearance of discipline while contributing very little to understanding, judgement or genuine pleasure in the language.",
+  "What gives a habit its power is therefore not repetition alone, but the feedback it creates: a slightly clearer sentence, a remembered word, a moment of recognition that rewards return.",
+  "Seen in that light, consistency is less a moral virtue than a design problem, concerned with reducing friction, protecting cues and making the next step obvious before motivation is required.",
+  "It also requires a humane response to interruption, because a routine that treats one missed day as a verdict will eventually teach avoidance rather than perseverance.",
+  "There is an irony here that ambitious people often resist: lowering the threshold for beginning can raise the standard of what is eventually achieved, by keeping the practice alive long enough to mature.",
+  "The mature habit is thus neither heroic nor mechanical, but attentive, adjusted to energy and circumstance while refusing to let either become a permanent excuse for disappearance.",
+  "Small promises, kept with that kind of intelligence, do not merely fill time; they gradually alter what a person believes is possible, and belief, once altered, changes what effort feels worth making.",
+];
+
+const FALLBACK_RICH_EXTENSION_PT = [
+  "É por isso que as rotinas menores frequentemente sobrevivem quando grandes resoluções desmoronam: elas exigem tão pouco de um dia cansado que recomeçar raramente parece começar do nada.",
+  "Elas também mudam as evidências que uma pessoa reúne sobre si mesma, substituindo a história familiar da inconsistência por provas repetidas de que uma promessa, por modesta que seja, ainda pode ser cumprida.",
+  "Ao longo dos meses, essa prova se acumula de maneiras difíceis de perceber dentro de uma única semana, assim como os juros se acumulam discretamente antes que seus efeitos fiquem visíveis.",
+  "O perigo é romantizar a pequenez, como se qualquer ação mínima fosse automaticamente significativa, quando na verdade um hábito só importa se estiver ligado a uma direção que vale a pena sustentar.",
+  "Uma página diária lida sem atenção, por exemplo, pode preservar a aparência de disciplina enquanto contribui muito pouco para a compreensão, o julgamento ou o prazer genuíno no idioma.",
+  "O que dá poder a um hábito, portanto, não é apenas a repetição, mas o retorno que ele cria: uma frase um pouco mais clara, uma palavra lembrada, um momento de reconhecimento que recompensa o retorno.",
+  "Vista dessa forma, a constância é menos uma virtude moral do que um problema de desenho, ligado a reduzir atritos, proteger sinais e tornar o próximo passo óbvio antes que a motivação seja necessária.",
+  "Ela também exige uma resposta humana à interrupção, porque uma rotina que trata um dia perdido como veredito acabará ensinando evitação, e não perseverança.",
+  "Há aqui uma ironia à qual pessoas ambiciosas frequentemente resistem: baixar o limiar para começar pode elevar o padrão do que é alcançado, ao manter a prática viva por tempo suficiente para amadurecer.",
+  "O hábito maduro não é, assim, nem heroico nem mecânico, mas atento, ajustado à energia e às circunstâncias, sem permitir que nenhuma delas se torne uma desculpa permanente para desaparecer.",
+  "Pequenas promessas, cumpridas com esse tipo de inteligência, não apenas ocupam o tempo; alteram gradualmente o que uma pessoa acredita ser possível, e a crença, uma vez alterada, muda o esforço que parece valer a pena fazer.",
+];
+
+/** Target length for a fixed text, inside each level's range. */
+const FALLBACK_TARGET_WORDS: Record<ReadingLevel, number> = {
+  a1: 72,
+  a2: 118,
+  b1: 188,
+  b2: 262,
+  c1: 338,
+  c2: 398,
+};
+
+function chunkSentences(sentences: string[], size = 3): string[] {
+  const chunks: string[] = [];
+  for (let index = 0; index < sentences.length; index += size) {
+    chunks.push(sentences.slice(index, index + size).join(" "));
+  }
+  return chunks;
+}
+
 const FALLBACK_OTHER_ACTIONS = [
   "The text says that people ignored the problem",
   "The text recommends avoiding new experiences",
   "The text describes a competition with no shared result",
 ];
 
-function fallbackChoiceReading(choice: ReadingChoice): DailyReadingContent {
+function fallbackChoiceReading(level: ReadingLevel, choice: ReadingChoice): DailyReadingContent {
   const item = CHOICE_FALLBACKS[choice.category];
+  const extension = CHOICE_FALLBACK_EXTENSIONS[choice.category];
   const dialogue = (sentences: string[], prompts: readonly string[]) =>
     Array.from({ length: Math.ceil(sentences.length / 2) }, (_, index) => {
       const answer = sentences
@@ -711,24 +996,60 @@ function fallbackChoiceReading(choice: ReadingChoice): DailyReadingContent {
         .trim();
       return `Alex: ${prompts[index] ?? prompts[prompts.length - 1]}\nSam: ${answer}`;
     }).join("\n\n");
-  const sentences = item.text.match(/[^.!?]+[.!?]+/g) ?? [item.text];
-  const translatedSentences = item.textPt.match(/[^.!?]+[.!?]+/g) ?? [item.textPt];
-  const text =
-    choice.style === "dialogue"
-      ? dialogue(sentences, ["What happened?", "What happened next?", "What can we learn from it?"])
-      : choice.style === "article"
-        ? `This article explores ${item.focus}.\n\n${item.text}`
-        : item.text;
-  const textPt =
-    choice.style === "dialogue"
-      ? dialogue(translatedSentences, [
-          "O que aconteceu?",
-          "O que aconteceu depois?",
-          "O que podemos aprender com isso?",
-        ])
-      : choice.style === "article"
-        ? `Este artigo explora esse tema.\n\n${item.textPt}`
-        : item.textPt;
+  const sentences = (item.text.match(/[^.!?]+[.!?]+/g) ?? [item.text]).map((sentence) =>
+    sentence.trim(),
+  );
+  const translatedSentences = (item.textPt.match(/[^.!?]+[.!?]+/g) ?? [item.textPt]).map(
+    (sentence) => sentence.trim(),
+  );
+  const format = (allSentences: string[], base: string, added: string[], pt = false) => {
+    if (choice.style === "dialogue") {
+      return dialogue(
+        allSentences,
+        pt
+          ? [
+              "O que aconteceu?",
+              "O que aconteceu depois?",
+              "O que podemos aprender com isso?",
+              "Por que isso importa?",
+              "E qual é a lição mais profunda?",
+            ]
+          : [
+              "What happened?",
+              "What happened next?",
+              "What can we learn from it?",
+              "Why does it matter?",
+              "What is the deeper lesson?",
+            ],
+      );
+    }
+    const paragraphs = [
+      ...(choice.style === "article"
+        ? [pt ? "Este artigo explora esse tema." : `This article explores ${item.focus}.`]
+        : []),
+      base,
+      ...chunkSentences(added),
+    ];
+    return paragraphs.join("\n\n");
+  };
+  // Append richer sentences until the fixed text reaches the level's range,
+  // so a provisional C2 text is never a short lower-level text.
+  let added = 0;
+  let text = format(sentences, item.text, []);
+  while (wordCount(text) < FALLBACK_TARGET_WORDS[level] && added < extension.sentences.length) {
+    added += 1;
+    text = format(
+      [...sentences, ...extension.sentences.slice(0, added)],
+      item.text,
+      extension.sentences.slice(0, added),
+    );
+  }
+  const textPt = format(
+    [...translatedSentences, ...extension.sentencesPt.slice(0, added)],
+    item.textPt,
+    extension.sentencesPt.slice(0, added),
+    true,
+  );
   const questions: DailyReadingQuestion[] = [
     {
       question: "What is the main subject of the text?",
@@ -774,23 +1095,36 @@ function fallbackChoiceReading(choice: ReadingChoice): DailyReadingContent {
       answer: 1,
       explanation_pt: "O título resume a situação apresentada.",
     },
-    {
-      question: "What is the main message of the text?",
-      options: [
-        FALLBACK_OTHER_ACTIONS[2]!,
-        item.focus,
-        FALLBACK_OTHER_ACTIONS[0]!,
-        FALLBACK_OTHER_ACTIONS[1]!,
-      ],
-      answer: 1,
-      explanation_pt: "A ideia principal corresponde ao tema desenvolvido no texto.",
-    },
+    level === "c1" || level === "c2"
+      ? {
+          question: "Which statement best captures the writer's attitude?",
+          options: [
+            "The episode is useful only because it was dramatic",
+            `The value of ${item.focus} lies in its quieter, longer-term effects`,
+            "People should avoid changing established routines",
+            "The outcome was entirely a matter of luck",
+          ],
+          answer: 1,
+          explanation_pt:
+            "O texto valoriza os efeitos discretos e duradouros da experiência, não apenas o episódio inicial.",
+        }
+      : {
+          question: "What is the main message of the text?",
+          options: [
+            FALLBACK_OTHER_ACTIONS[2]!,
+            item.focus,
+            FALLBACK_OTHER_ACTIONS[0]!,
+            FALLBACK_OTHER_ACTIONS[1]!,
+          ],
+          answer: 1,
+          explanation_pt: "A ideia principal corresponde ao tema desenvolvido no texto.",
+        },
   ];
   return {
     title: item.title,
     text,
     textPt,
-    glossary: [],
+    glossary: added > 0 ? extension.glossary : [],
     questions,
   };
 }
@@ -799,12 +1133,27 @@ export function fallbackReading(
   level: ReadingLevel,
   choice: ReadingChoice | null = null,
 ): DailyReadingContent {
-  const base = choice
-    ? fallbackChoiceReading(choice)
-    : level === "a1" || level === "a2"
-      ? FALLBACK_EASY
-      : FALLBACK_RICH;
-  return { ...base, questions: base.questions.slice(0, READING_SPECS[level].questions) };
+  if (choice) {
+    const reading = fallbackChoiceReading(level, choice);
+    return { ...reading, questions: reading.questions.slice(0, READING_SPECS[level].questions) };
+  }
+  const easy = level === "a1" || level === "a2";
+  const base = easy ? FALLBACK_EASY : FALLBACK_RICH;
+  const extension = easy ? FALLBACK_EASY_EXTENSION : FALLBACK_RICH_EXTENSION;
+  const extensionPt = easy ? FALLBACK_EASY_EXTENSION_PT : FALLBACK_RICH_EXTENSION_PT;
+  let added = 0;
+  let text = base.text;
+  while (wordCount(text) < FALLBACK_TARGET_WORDS[level] && added < extension.length) {
+    added += 1;
+    text = [base.text, ...chunkSentences(extension.slice(0, added))].join("\n\n");
+  }
+  const textPt = [base.textPt, ...chunkSentences(extensionPt.slice(0, added))].join("\n\n");
+  return {
+    ...base,
+    text,
+    textPt,
+    questions: base.questions.slice(0, READING_SPECS[level].questions),
+  };
 }
 
 export type ReadingToken = { text: string; word: boolean };
