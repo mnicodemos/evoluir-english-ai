@@ -137,11 +137,7 @@ export function trialMessage(state: TrialJourneyState): JourneyMessage {
 }
 
 /** Fills the placeholders of a translated trial text. */
-export function fillTrial(
-  text: string,
-  state: TrialJourneyState,
-  lang: "pt" | "en",
-): string {
+export function fillTrial(text: string, state: TrialJourneyState, lang: "pt" | "en"): string {
   const date = new Intl.DateTimeFormat(lang === "pt" ? "pt-BR" : "en-GB", {
     day: "2-digit",
     month: "2-digit",

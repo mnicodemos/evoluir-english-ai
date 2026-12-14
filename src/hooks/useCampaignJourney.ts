@@ -39,6 +39,7 @@ export function useCampaignJourney() {
     running: data.day <= 10,
     chip: data.day <= 10 ? "Premium · day {day} of 10" : message.title,
     message,
-    fill: (text: string) => fillJourney(text, data.conversations).replace("{day}", String(data.day)),
+    fill: (text: string) =>
+      fillJourney(text, data.conversations).replace("{day}", String(data.day)),
   };
 }

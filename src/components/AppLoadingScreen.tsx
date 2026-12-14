@@ -38,8 +38,7 @@ export function AppLoadingScreen() {
         className="h-24 w-auto animate-pulse"
       />
       <span className="font-display text-base font-semibold" translate="no">
-        Evoluir<span className="text-brand-green">+</span>{" "}
-        English AI
+        Evoluir<span className="text-brand-green">+</span> English AI
       </span>
       {/* A moving bar, so the first load never looks frozen. */}
       <div className="h-1 w-32 overflow-hidden rounded-full bg-white/10" aria-hidden="true">

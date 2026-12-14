@@ -34,7 +34,7 @@ const IGNORED = [
   /^Gemini (attempt|transcription failed|returned an empty answer)/i,
   /^Lesson content failed strict validation/i,
   /send failed \[404\]/i,
-  /^(Error|AbortError|HTTPError): (aborted|The operation was aborted\.?|This operation was aborted)$/i,  // The host's wording for the same thing (Admin alert, 2026-12-11: 5 in 24 h).
+  /^(Error|AbortError|HTTPError): (aborted|The operation was aborted\.?|This operation was aborted)$/i, // The host's wording for the same thing (Admin alert, 2026-12-11: 5 in 24 h).
   /^(Error|AbortError|HTTPError): The client has disconnected\.?$/i,
 ];
 

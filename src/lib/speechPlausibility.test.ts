@@ -46,9 +46,8 @@ describe("speechPlausibility", () => {
 
 describe("tts cache size", () => {
   it("fits the longest believable audio of the longest accepted text", async () => {
-    const { SPEECH_TEXT_MAX_CHARS, TTS_CACHE_MAX_BYTES, ttsCacheBytes } = await import(
-      "@/lib/speechPlausibility"
-    );
+    const { SPEECH_TEXT_MAX_CHARS, TTS_CACHE_MAX_BYTES, ttsCacheBytes } =
+      await import("@/lib/speechPlausibility");
     const longest = maxSpeechSeconds("a".repeat(SPEECH_TEXT_MAX_CHARS));
     expect(ttsCacheBytes(longest)).toBeLessThan(TTS_CACHE_MAX_BYTES);
     // The old 5 MB limit did not.
