@@ -19,6 +19,10 @@ type EvoDailyReflectionProps = {
   mobileLeading?: ReactNode;
   mobileTrailing?: ReactNode;
   desktopSubtitleTrailing?: ReactNode;
+  /** Today's mission, rendered in the subtitle's own line (owner report,
+   * 2026-12-14: the mission must not add a block or move any other block,
+   * so it lives in space the header already had). */
+  missionLine?: ReactNode;
 };
 
 export function EvoDailyReflection({
@@ -28,6 +32,7 @@ export function EvoDailyReflection({
   mobileLeading,
   mobileTrailing,
   desktopSubtitleTrailing,
+  missionLine,
 }: EvoDailyReflectionProps) {
   const { lang } = useUiLang();
   const t = (label: string) => (lang === "pt" ? (uiPt[label] ?? label) : label);
@@ -56,9 +61,11 @@ export function EvoDailyReflection({
           <h1 className="truncate font-display text-base font-bold text-foreground sm:text-2xl 2xl:text-3xl">
             {greeting}, {displayName}!
           </h1>
-          <p className="mt-0.5 hidden min-w-0 truncate text-[11px] leading-tight text-muted-foreground sm:mt-1 sm:block sm:text-sm">
-            {t("Great to have you back. Let's keep building your fluency.")}
-          </p>
+          {missionLine ?? (
+            <p className="mt-0.5 hidden min-w-0 truncate text-[11px] leading-tight text-muted-foreground sm:mt-1 sm:block sm:text-sm">
+              {t("Great to have you back. Let's keep building your fluency.")}
+            </p>
+          )}
         </div>
         <div className="lg:hidden">{mobileTrailing}</div>
         {/* Desktop: the header's shortcuts sit at the top-right corner, where

@@ -549,10 +549,12 @@ const baseUiPt: Record<string, string> = {
   "Choose my goals": "Escolher minhas metas",
   "With EVO": "Com a EVO",
   "Today's mission": "Missão de hoje",
+  Mission: "Missão",
   "Mission done": "Missão feita",
   "EVO priority": "Prioridade da EVO",
   "Mistakes and cards": "Erros e cartões",
   "Continue your track": "Continuar sua trilha",
+  "Your track": "Trilha",
   "Next step: today's mission": "Próximo passo: missão de hoje",
   "Choose up to 3 goals and get one small step a day from EVO.":
     "Escolha até 3 metas e receba da EVO um pequeno passo por dia.",
