@@ -1071,11 +1071,16 @@ function Dashboard() {
                     />
                   </Link>
                 </div>
-                <div className="mt-3 grid h-[7.1rem] w-full flex-none -translate-y-2 grid-cols-[6rem_minmax(0,1fr)] items-center justify-center gap-x-1 gap-y-1.5 lg:mb-0 lg:mt-2 lg:h-auto lg:translate-y-0 lg:justify-normal lg:gap-x-2 lg:pl-0 lg:grid-cols-1 lg:items-center lg:gap-2 xl:min-h-0 xl:mt-1 xl:grid-cols-[5.5rem_minmax(0,1fr)] xl:gap-4 xl:gap-x-4 2xl:mt-2 2xl:grid-cols-[7rem_minmax(0,1fr)]">
+                {/* Desktop: the gauge and its side content are vertically centred
+                    in the card's remaining height, between the title and the
+                    My progress card (owner report, 2026-12-14) — flex-1 +
+                    content-center, no translate offsets. Phones keep their
+                    fixed-height row. */}
+                <div className="mt-3 grid h-[7.1rem] w-full flex-none -translate-y-2 grid-cols-[6rem_minmax(0,1fr)] items-center justify-center gap-x-1 gap-y-1.5 lg:mb-0 lg:mt-0 lg:h-auto lg:flex-1 lg:translate-y-0 lg:content-center lg:justify-normal lg:gap-x-2 lg:pl-0 lg:grid-cols-1 lg:items-center lg:gap-2 xl:min-h-0 xl:grid-cols-[5.5rem_minmax(0,1fr)] xl:gap-4 xl:gap-x-4 2xl:grid-cols-[7rem_minmax(0,1fr)]">
                   <div className="flex translate-x-[calc(2rem+6px)] flex-col items-center lg:mx-auto lg:translate-x-[6px] xl:mx-0">
                     <div
                       className={cn(
-                        "relative grid size-[6.52rem] place-items-center justify-self-center text-brand-green lg:translate-y-2 lg:size-24 lg:justify-self-start 2xl:size-30",
+                        "relative grid size-[6.52rem] place-items-center justify-self-center text-brand-green lg:size-24 lg:justify-self-start 2xl:size-30",
                         celebrateGoal && "animate-celebrate",
                       )}
                     >
@@ -1106,9 +1111,9 @@ function Dashboard() {
                       </GaugeRing>
                     </div>
                   </div>
-                  <div className="flex min-w-0 translate-x-12 flex-col items-start justify-center gap-1 self-stretch lg:h-auto lg:translate-x-0 lg:flex-row lg:gap-2 lg:self-start xl:gap-1 2xl:gap-2">
+                  <div className="flex min-w-0 translate-x-12 flex-col items-start justify-center gap-1 self-stretch lg:h-auto lg:translate-x-0 lg:flex-row lg:gap-2 lg:self-center xl:gap-1 2xl:gap-2">
                     {!hasProgressToday && !isTodayProgressLoading && (
-                      <div className="flex min-h-[5.75rem] translate-x-5 translate-y-[11px] flex-col items-center justify-center gap-1 text-center text-muted-foreground lg:translate-x-0 lg:translate-y-6">
+                      <div className="flex min-h-[5.75rem] translate-x-5 translate-y-[11px] flex-col items-center justify-center gap-1 text-center text-muted-foreground lg:translate-x-0 lg:translate-y-0">
                         <DoneSeal icon={ClockHands} />
                         <p className="text-[11px] font-bold leading-tight">
                           {t("Nothing yet today")}
@@ -1124,7 +1129,7 @@ function Dashboard() {
                     <div
                       className={cn(
                         hasProgressToday || isTodayProgressLoading ? "flex" : "hidden",
-                        "min-w-0 max-w-full -translate-x-12 flex-col justify-center gap-1 self-center lg:translate-x-0 lg:translate-y-[30px] xl:gap-1 2xl:gap-2",
+                        "min-w-0 max-w-full -translate-x-12 flex-col justify-center gap-1 self-center lg:translate-x-0 xl:gap-1 2xl:gap-2",
                         isTodayProgressLoading && "w-full",
                       )}
                       aria-busy={isTodayProgressLoading}
