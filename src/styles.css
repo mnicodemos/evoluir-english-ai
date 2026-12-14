@@ -894,6 +894,12 @@
     gap: 0.375rem;
   }
 
+  /* Same vertical rhythm inside the stacked mobile bands. */
+  .dashboard-one-screen.dashboard-home-layout > :nth-child(3),
+  .dashboard-one-screen.dashboard-home-layout > :nth-child(4) {
+    gap: 0.375rem;
+  }
+
   .dashboard-one-screen.dashboard-home-layout > :nth-child(4) {
     padding-block: 0.375rem;
   }
