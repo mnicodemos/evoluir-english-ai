@@ -134,9 +134,14 @@ authenticated("authenticated smoke", () => {
   }, testInfo) => {
     await page.goto("/dashboard", { waitUntil: "domcontentloaded" });
     const results = await new AxeBuilder({ page }).analyze();
-    expect(
-      results.violations.filter((v) => ["serious", "critical"].includes(v.impact ?? "")),
-    ).toHaveLength(0);
+    // Name the offending elements, so a failure says what to fix.
+    const serious = results.violations
+      .filter((v) => ["serious", "critical"].includes(v.impact ?? ""))
+      .map((v) => ({
+        id: v.id,
+        nodes: v.nodes.map((n) => ({ target: n.target, html: n.html.slice(0, 200) })),
+      }));
+    expect(serious).toEqual([]);
     if (testInfo.project.name === "pixel-7") {
       const nav = page.getByRole("navigation", { name: /Navegação principal|Main navigation/i });
       await expect(nav).toBeVisible();

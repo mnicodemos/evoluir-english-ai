@@ -11,7 +11,7 @@ export default class AnnotateReporter implements Reporter {
       // eslint-disable-next-line no-control-regex
       .replace(/\[[0-9;]*m/g, "")
       .replace(/\s+/g, " ")
-      .slice(0, 900);
+      .slice(0, 2500);
     console.log(`::error::e2e [${test.parent.project()?.name}] ${test.title}: ${message}`);
   }
 }
