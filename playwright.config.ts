@@ -13,7 +13,7 @@ export default defineConfig({
   expect: { timeout: 10_000 },
   fullyParallel: true,
   retries: process.env["CI"] ? 1 : 0,
-  reporter: process.env["CI"] ? "list" : [["list"]],
+  reporter: process.env["CI"] ? [["list"], ["./tests/e2e/annotate-reporter.ts"]] : [["list"]],
   use: {
     baseURL: process.env["E2E_BASE_URL"] ?? "http://localhost:8080",
     trace: "retain-on-failure",
