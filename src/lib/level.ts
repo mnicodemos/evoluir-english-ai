@@ -87,8 +87,14 @@ export type LevelState = {
 };
 
 export function findLevel(value: string | null | undefined): LevelInfo {
-  const normalized = String(value ?? "").toLowerCase();
-  const mapped = LEGACY_LEVELS[normalized] ?? normalized;
+  const normalized = String(value ?? "")
+    .trim()
+    .toLowerCase();
+  // Stored values are CEFR codes ("a1"), but a label ("A1 Beginner") or a
+  // padded code must still resolve to its own level, never the B1 fallback
+  // (test report, 2026-12-14: an A1 student's Listening Lab read B1).
+  const code = normalized.match(/^(a1|a2|b1|b2|c1|c2)\b/)?.[1];
+  const mapped = code ?? LEGACY_LEVELS[normalized] ?? normalized;
   return LEVELS.find((l) => l.value === mapped) ?? LEVELS[2];
 }
 

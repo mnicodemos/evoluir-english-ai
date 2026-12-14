@@ -727,7 +727,43 @@ function LessonPage() {
           </TabsContent>
 
           <TabsContent value="quiz" className="relative z-0 mt-5">
-            {needsQuizRepair ? (
+            {!data.userLesson?.completed_at &&
+            !isReviewUnit &&
+            !repairPlan?.isReviewTest &&
+            checklist.pending.some((id) => id !== "quiz") ? (
+              // The quiz is the last step (test report, 2026-12-14: lessons
+              // completed with "Listen to the lesson audio" still unticked).
+              // It opens only once the audio and the flashcards are done, so
+              // a completed lesson always means the whole checklist.
+              <div className="card-soft space-y-3 p-6">
+                <p className="text-sm font-semibold">
+                  {lang === "pt"
+                    ? "Quase lá — o quiz é o último passo"
+                    : "Almost there — the quiz is the last step"}
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  {lang === "pt"
+                    ? "Ouça o áudio da lição e revise os flashcards antes do quiz. Assim, a lição só conclui com tudo feito."
+                    : "Listen to the lesson audio and review the flashcards before the quiz, so the lesson only completes with everything done."}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {checklist.pending.includes("video") && (
+                    <Button variant="secondary" size="sm" onClick={() => setActiveTab("audio")}>
+                      {lang === "pt" ? "Ouvir o áudio" : "Listen to the audio"}
+                    </Button>
+                  )}
+                  {checklist.pending.includes("flashcards") && (
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => setActiveTab("flashcards")}
+                    >
+                      Flashcards
+                    </Button>
+                  )}
+                </div>
+              </div>
+            ) : needsQuizRepair ? (
               <div className="card-soft space-y-3 p-6 text-sm text-muted-foreground">
                 <p>
                   {repairLesson.isError

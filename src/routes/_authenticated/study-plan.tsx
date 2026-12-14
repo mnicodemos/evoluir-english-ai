@@ -197,8 +197,9 @@ function StudyPlanPage() {
                   ))}
                 </ul>
                 <p className="text-xs text-muted-foreground">
-                  A day is done when you practise its skill this week. When there is no new lesson
-                  of that skill, the plan sends you to its practice area.
+                  A day is done when you study on or after its date — its own skill first, any
+                  practice counts. When there is no new lesson of that skill, the plan sends you to
+                  its practice area.
                 </p>
               </section>
             </div>

@@ -147,7 +147,7 @@ function listeningTips(level: string): string[] {
 
 function ListeningPage() {
   const { lang } = useUiLang();
-  const { data: profile } = useProfile();
+  const { data: profile, isLoading: profileLoading } = useProfile();
   const { data: lessons } = useLessons();
   const queryClient = useQueryClient();
   const saveListening = useServerFn(persistListeningLegacy);
@@ -651,6 +651,20 @@ function ListeningPage() {
     setBest(0);
     operationKey.current = crypto.randomUUID();
     setCheckpointSavedIndex(-1);
+  }
+
+  // The drills and the Music Lab follow the profile level: before it loads,
+  // findLevel's fallback would label an A1 student as B1 (test report,
+  // 2026-12-14), so the page waits instead of guessing a level.
+  if (profileLoading || !profile) {
+    return (
+      <AppShell mobileOneScreen>
+        <div className="flex items-center gap-2 p-6 text-sm text-muted-foreground">
+          <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+          {lang === "pt" ? "Carregando seu nível…" : "Loading your level…"}
+        </div>
+      </AppShell>
+    );
   }
 
   return (

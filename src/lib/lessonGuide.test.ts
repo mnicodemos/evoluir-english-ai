@@ -50,6 +50,21 @@ describe("lesson learning guide", () => {
     sections.forEach((section) => expect(section.items.length).toBeLessThanOrEqual(8));
   });
 
+  it("drops a summary fragment cut mid-sentence", () => {
+    const guideText = buildLessonGuide(
+      {
+        ...lesson,
+        summary:
+          "The present perfect connects the past with now. You use it when the exact time is not",
+      },
+      cards,
+    )
+      .flatMap((section) => section.items)
+      .join(" ");
+    expect(guideText).toContain("connects the past with now");
+    expect(guideText).not.toContain("exact time is not");
+  });
+
   it("never copies a transcript, because it does not receive one", () => {
     const guideText = buildLessonGuide(lesson, cards)
       .flatMap((section) => section.items)

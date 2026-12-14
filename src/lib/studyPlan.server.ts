@@ -138,6 +138,7 @@ export async function loadStudyPlanFor(userId: string): Promise<StudyPlanResult>
     conversation_practice: "speaking",
     video_call: "speaking",
     vocabulary: "vocabulary",
+    vocabulary_reading: "vocabulary",
     flashcards: "vocabulary",
     teacher: "grammar",
     // Reading is the daily reading only (user decision, 2026-10-17): lessons
@@ -162,9 +163,9 @@ export async function loadStudyPlanFor(userId: string): Promise<StudyPlanResult>
     ...(doneRows ?? []).flatMap((row) => {
       const lesson = byLessonId.get(row.lesson_id);
       if (!lesson?.skill || !row.completed_at || row.completed_at < since) return [];
-      // A reading lesson's answers count for Grammar and Vocabulary, so it
-      // does not complete a Reading day; the daily reading does.
-      if (lesson.skill === "reading") return [];
+      // A reading lesson still counts as study: it completes a due day
+      // through the any-practice fallback, without becoming a Reading day
+      // (the daily reading is what a Reading day plans).
       return [
         {
           skill: lesson.skill === "talking" ? "speaking" : lesson.skill,

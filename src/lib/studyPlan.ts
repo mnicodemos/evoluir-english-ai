@@ -322,9 +322,17 @@ export function buildStudyPlan(input: StudyPlanInput): StudyPlan {
     // One distinct practice event can complete one slot only, and only on
     // or after that slot's scheduled date. Later practice may catch up missed
     // slots, but practice before a future slot must not complete it.
-    const matchedPractice = availablePractice.find(
-      (event) => event.skill === skill && event.date >= date && !usedPractice.has(event),
-    );
+    // Same skill first; then, for a slot already due (today or missed), any
+    // practice that day completes it (test report, 2026-12-14: a finished
+    // lesson and 3 minutes left the plan at 0/3 because the day's skill was
+    // Vocabulary). Future slots still never complete early.
+    const matchedPractice =
+      availablePractice.find(
+        (event) => event.skill === skill && event.date >= date && !usedPractice.has(event),
+      ) ??
+      (date <= today
+        ? availablePractice.find((event) => event.date >= date && !usedPractice.has(event))
+        : undefined);
     if (matchedPractice) {
       usedPractice.add(matchedPractice);
       if (matchedPractice.lessonId) used.add(matchedPractice.lessonId);
