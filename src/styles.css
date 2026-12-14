@@ -328,9 +328,10 @@
   }
 }
 
-/* Home is ALWAYS one page, mobile and desktop (owner decision, 2026-12-14):
-   the shell is exactly the viewport, nothing scrolls, no footer under the
-   cards; rows shrink (minmax(0, …)) instead of pushing the page taller. */
+/* Home is ALWAYS one page, mobile and desktop, footer and navigation
+   included (owner decisions, 2026-12-14): the shell is exactly the viewport,
+   nothing scrolls and no graphic element is removed; rows shrink
+   (minmax(0, …)) instead of pushing the page taller. */
 .dashboard-shell:has(.dashboard-one-screen.dashboard-home-layout) {
   height: 100dvh;
   min-height: 0;
@@ -340,10 +341,6 @@
 .dashboard-shell > main:has(.dashboard-one-screen.dashboard-home-layout) {
   min-height: 0;
   overflow: hidden;
-}
-
-.dashboard-shell > main:has(.dashboard-one-screen.dashboard-home-layout) ~ div {
-  display: none;
 }
 
 .dashboard-one-screen.dashboard-home-layout > * {
@@ -875,7 +872,7 @@
     height: 100%;
     min-height: 0;
     flex: 1 1 auto;
-    grid-template-rows: 4rem 3rem 5.75rem minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 7.25rem);
+    grid-template-rows: 3.5rem auto 5.5rem minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 7rem);
     align-content: stretch;
     row-gap: 0.5rem;
     padding-bottom: 0.5rem;
@@ -909,6 +906,32 @@
 
   .dashboard-one-screen.dashboard-home-layout > :nth-child(6) li {
     min-height: 0;
+  }
+}
+
+/* Home one page on shorter phones (360x740): every element stays, only the
+   vertical rhythm tightens — mission tiles, EVO image, progress ring area and
+   skill tiles shrink; no label is truncated or removed. */
+@media (max-width: 63.999rem) and (max-height: 50rem) {
+  .dashboard-one-screen.dashboard-home-layout {
+    gap: 0.375rem;
+  }
+
+  .dashboard-one-screen.dashboard-home-layout > :nth-child(2) {
+    padding-block: 0.375rem;
+  }
+
+  .dashboard-one-screen.dashboard-home-layout > :nth-child(2) a {
+    min-height: 3.5rem;
+    padding-block: 0.375rem;
+  }
+
+  .dashboard-one-screen.dashboard-home-layout > :nth-child(5) {
+    padding-block: 0.375rem;
+  }
+
+  .dashboard-one-screen.dashboard-home-layout > :nth-child(5) a {
+    padding-block: 0.25rem;
   }
 }
 

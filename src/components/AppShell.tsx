@@ -704,10 +704,13 @@ function AppShellContent({
           bare && "contents",
           desktopOneScreen && "desktop-one-screen",
           dashboardLayout
-            ? "h-dvh overflow-hidden lg:h-auto lg:overflow-visible lg:pb-0"
+            ? // Home is one page including footer and bottom navigation
+              // (owner report, 2026-12-14): reserve the tab bar's height on
+              // phones so the footer sits above it, inside the viewport.
+              "h-dvh overflow-hidden pb-[calc(4.275rem+_env(safe-area-inset-bottom))] lg:pb-0"
             : "pb-[calc(4.275rem+_env(safe-area-inset-bottom))] lg:pb-0",
           "lg:pl-[13.2rem]",
-          desktopOneScreen && "xl:h-dvh xl:min-h-[48rem]",
+          desktopOneScreen && "xl:h-dvh",
         )}
       >
         {bare ? null : (
@@ -823,7 +826,7 @@ function AppShellContent({
             !dashboardLayout && "flex-1",
             desktopOneScreen && "xl:flex xl:min-h-0 xl:flex-col",
             dashboardLayout &&
-              "h-[calc(100dvh-4.275rem)] overflow-hidden py-3 pb-[5px] lg:h-auto lg:overflow-visible lg:py-6 lg:pb-6 xl:flex xl:flex-1 xl:flex-col xl:px-5 xl:py-2",
+              "flex min-h-0 flex-1 flex-col overflow-hidden px-3 py-2.5 sm:px-6 lg:px-5 lg:py-3 xl:py-2",
           )}
         >
           {children}
@@ -876,13 +879,7 @@ function AppShellContent({
         )}
 
         {bare ? null : (
-          <div
-            className={cn(
-              "mb-0",
-              dashboardLayout && "hidden lg:block",
-              mobileOneScreen && "hidden sm:block",
-            )}
-          >
+          <div className={cn("mb-0 shrink-0", mobileOneScreen && "hidden sm:block")}>
             <Footer
               minimal
               lang={lang}
