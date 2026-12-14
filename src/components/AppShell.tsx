@@ -704,9 +704,10 @@ function AppShellContent({
           bare && "contents",
           desktopOneScreen && "desktop-one-screen",
           dashboardLayout
-            ? // Home is one page including footer and bottom navigation
-              // (owner report, 2026-12-14): reserve the tab bar's height on
-              // phones so the footer sits above it, inside the viewport.
+            ? // Home is one page with the bottom navigation on phones and
+              // the footer on desktop only (owner report, 2026-12-14: the
+              // mobile footer squeezed the EVO block). Reserve the tab
+              // bar's height so the blocks sit above it, inside the viewport.
               "h-dvh overflow-hidden pb-[calc(4.275rem+_env(safe-area-inset-bottom))] lg:pb-0"
             : "pb-[calc(4.275rem+_env(safe-area-inset-bottom))] lg:pb-0",
           "lg:pl-[13.2rem]",
@@ -879,7 +880,15 @@ function AppShellContent({
         )}
 
         {bare ? null : (
-          <div className={cn("mb-0 shrink-0", mobileOneScreen && "hidden sm:block")}>
+          <div
+            className={cn(
+              "mb-0 shrink-0",
+              // No footer on the mobile Home (owner report, 2026-12-14);
+              // desktop keeps it inside the one page.
+              dashboardLayout && "hidden lg:block",
+              mobileOneScreen && "hidden sm:block",
+            )}
+          >
             <Footer
               minimal
               lang={lang}
