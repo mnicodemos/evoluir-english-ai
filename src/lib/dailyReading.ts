@@ -263,6 +263,19 @@ export function wordCount(text: string) {
 }
 
 /**
+ * An answer option as shown to the student: sentence case, so a fragment
+ * written in lower case for use inside a sentence ("how films can connect
+ * people…") never sits beside capitalised options (owner report,
+ * 2026-12-14). Leading quotes or brackets are kept.
+ */
+export function readingOptionLabel(option: string): string {
+  return option.replace(
+    /^([\s"'“”‘’([\]]*)(\p{L})/u,
+    (_match, prefix: string, letter: string) => prefix + letter.toLocaleUpperCase("en"),
+  );
+}
+
+/**
  * The AI's JSON as a reading, or null when it does not fit the level: too short
  * or too long (with a 25% margin), or fewer questions than the level needs.
  * Distinct options and an answer inside them are required too.
@@ -288,11 +301,12 @@ export function parseDailyReading(raw: string, level: ReadingLevel): DailyReadin
   const flatText = flatten(parsed.data.text);
   const questions = parsed.data.questions
     .filter((item) => new Set(item.options.map((option) => option.toLowerCase())).size === 4)
-    .map(({ evidence, ...item }) =>
-      evidence && flatten(evidence).length >= 8 && flatText.includes(flatten(evidence))
-        ? { ...item, evidence }
-        : item,
-    );
+    .map(({ evidence, ...item }) => {
+      const labelled = { ...item, options: item.options.map(readingOptionLabel) };
+      return evidence && flatten(evidence).length >= 8 && flatText.includes(flatten(evidence))
+        ? { ...labelled, evidence }
+        : labelled;
+    });
   if (questions.length < spec.questions) return null;
   return {
     title: parsed.data.title,
@@ -1054,7 +1068,7 @@ function fallbackChoiceReading(level: ReadingLevel, choice: ReadingChoice): Dail
     {
       question: "What is the main subject of the text?",
       options: [
-        item.focus,
+        readingOptionLabel(item.focus),
         "A famous historical event",
         "A scientific experiment",
         "A sports competition",
@@ -1066,7 +1080,7 @@ function fallbackChoiceReading(level: ReadingLevel, choice: ReadingChoice): Dail
       question: "Which detail is mentioned in the text?",
       options: [
         FALLBACK_OTHER_ACTIONS[0]!,
-        item.detail,
+        readingOptionLabel(item.detail),
         FALLBACK_OTHER_ACTIONS[1]!,
         FALLBACK_OTHER_ACTIONS[2]!,
       ],
@@ -1078,7 +1092,7 @@ function fallbackChoiceReading(level: ReadingLevel, choice: ReadingChoice): Dail
       options: [
         FALLBACK_OTHER_ACTIONS[1]!,
         FALLBACK_OTHER_ACTIONS[2]!,
-        item.action,
+        readingOptionLabel(item.action),
         FALLBACK_OTHER_ACTIONS[0]!,
       ],
       answer: 2,
@@ -1112,7 +1126,7 @@ function fallbackChoiceReading(level: ReadingLevel, choice: ReadingChoice): Dail
           question: "What is the main message of the text?",
           options: [
             FALLBACK_OTHER_ACTIONS[2]!,
-            item.focus,
+            readingOptionLabel(item.focus),
             FALLBACK_OTHER_ACTIONS[0]!,
             FALLBACK_OTHER_ACTIONS[1]!,
           ],

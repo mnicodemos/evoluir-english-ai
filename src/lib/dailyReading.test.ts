@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+
 import { describe, expect, it } from "vitest";
 
 import {
@@ -10,6 +12,7 @@ import {
   readingReference,
   fallbackReading,
   gradeReading,
+  readingOptionLabel,
   readingOptionOrders,
   lookupTerm,
   parseDailyReading,
@@ -273,6 +276,60 @@ describe("daily reading rules", () => {
         }
       }
     }
+  });
+
+  it("shows the level-correct fixed text without a provisional banner", () => {
+    // Regression, 2026-12-14: on the first opening the "EVO is still
+    // writing" banner appeared over a complete C2 text, and loading again
+    // kept the same text with the banner gone.
+    const page = readFileSync("src/routes/_authenticated/reading.tsx", "utf8");
+    expect(page).not.toContain("reading-preparing");
+    expect(page).not.toContain("still writing today's text");
+    // preparing still makes the query stale, so the next visit asks again.
+    expect(page).toContain("query.state.data?.preparing ? 0");
+  });
+
+  it("capitalises every answer option, never a lower-case fragment beside the rest", () => {
+    // Regression, 2026-12-14: the C2 culture fallback asked its first
+    // question with "how films can connect people…" in lower case while the
+    // other options were capitalised.
+    expect(readingOptionLabel("how films can connect people")).toBe("How films can connect people");
+    expect(readingOptionLabel('"quoted answer"')).toBe('"Quoted answer"');
+    expect(readingOptionLabel("Already capitalised")).toBe("Already capitalised");
+    for (const level of ["a1", "a2", "b1", "b2", "c1", "c2"] as const) {
+      const readings = [
+        fallbackReading(level),
+        ...READING_CATEGORIES.flatMap((category) =>
+          READING_STYLES.map((style) => fallbackReading(level, { category, style })),
+        ),
+      ];
+      for (const reading of readings) {
+        for (const item of reading.questions) {
+          for (const option of item.options) {
+            expect(option).toBe(readingOptionLabel(option));
+            expect(option).not.toMatch(/^[a-z]/);
+          }
+        }
+      }
+    }
+    const culture = fallbackReading("c2", { category: "culture", style: "story" });
+    expect(culture.questions[0]!.options[0]).toBe(
+      "How films can connect people from different generations",
+    );
+  });
+
+  it("capitalises options the AI wrote in lower case", () => {
+    const raw = JSON.parse(reply(75, 3)) as {
+      questions: { options: string[] }[];
+    };
+    raw.questions[0]!.options = ["she runs", "she reads", "she sleeps", "she cooks"];
+    const reading = parseDailyReading(JSON.stringify(raw), "a1");
+    expect(reading?.questions[0]?.options).toEqual([
+      "She runs",
+      "She reads",
+      "She sleeps",
+      "She cooks",
+    ]);
   });
 
   it("never shows a short lower-level provisional text to a C2 student", () => {

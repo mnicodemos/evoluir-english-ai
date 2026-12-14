@@ -39,6 +39,7 @@ import {
   READING_STYLE_LABELS,
   READING_STYLES,
   readingChoiceKey,
+  readingOptionLabel,
   readingOptionOrders,
   readingEstimate,
   readingKindLabel,
@@ -632,8 +633,12 @@ function ReadingPage() {
         data: pastDay ? { choice: pastDay.choice, day: pastDay.day } : { choice },
       }),
     enabled: !!profile && choiceReady,
-    // The fixed text shown while today's is still being written is asked for
-    // again on the next visit; a real text is kept for half an hour.
+    // The fixed text shown while today's is still being written is a complete
+    // reading at the student's level, so it is shown without a provisional
+    // banner (owner report, 2026-12-14: the banner appeared on the first
+    // opening even though the text was already at the right level, and
+    // loading again kept the same text). It is asked for again on the next
+    // visit; a real text is kept for half an hour.
     staleTime: (query) => (query.state.data?.preparing ? 0 : 1000 * 60 * 30),
     retry: 1,
   });
@@ -952,28 +957,6 @@ function ReadingPage() {
                   </span>
                   <ReadingSize reading={reading} t={t} />
                 </div>
-                {reading.preparing ? (
-                  <div
-                    role="status"
-                    data-testid="reading-preparing"
-                    className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-white/10 bg-white/[0.04] p-3 text-sm"
-                  >
-                    <p className="min-w-0 flex-1 text-muted-foreground">
-                      {t(
-                        "EVO is still writing today's text. You can read this one meanwhile, or load today's text in a moment.",
-                      )}
-                    </p>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      disabled={readingFetching}
-                      onClick={() => void refetchReading()}
-                    >
-                      {readingFetching ? t("Loading…") : t("Load today's text")}
-                    </Button>
-                  </div>
-                ) : null}
                 <h2
                   id="reading-title"
                   translate="no"
@@ -1272,7 +1255,7 @@ function ReadingPage() {
                                   <X className="size-4 shrink-0" aria-hidden="true" />
                                 ) : null}
                                 <span translate="no" lang="en">
-                                  {option}
+                                  {readingOptionLabel(option)}
                                 </span>
                               </button>
                             );
