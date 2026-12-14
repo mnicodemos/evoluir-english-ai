@@ -227,8 +227,11 @@ export function PathProgressCard({
             </Link>
           )}
         </div>
-        <div className="mt-1.5 grid flex-1 grid-cols-2 content-between gap-1.5 lg:mt-3 lg:grid-cols-1 lg:gap-3 xl:mt-4 xl:gap-2">
-          {meterRows.map((row, rowIndex) => {
+        {/* Owner report, 2026-12-14: back to the reference rows (icon, label,
+            bar, %, badge on one line each) on phones too — the two-column
+            tiles took more height and squeezed the EVO card's pill row. */}
+        <div className="mt-1.5 grid flex-1 grid-cols-1 content-between gap-0.5 lg:mt-3 lg:gap-3 xl:mt-4 xl:gap-2">
+          {meterRows.map((row) => {
             const meta = SKILL_META[row.skill as keyof typeof SKILL_META];
             const tone = STATUS_TONE[row.status];
             const Icon = meta.icon;
@@ -245,7 +248,7 @@ export function PathProgressCard({
                 title={basis}
                 aria-label={`${t("Practise")}: ${t(meta.label)}`}
                 data-testid={`practise-${row.skill}`}
-                className={`grid min-w-0 grid-cols-[1.25rem_minmax(0,1fr)_auto] items-center gap-x-1.5 gap-y-1 rounded-xl bg-white/[0.03] px-2 py-1.5 text-xs ring-1 ring-inset ring-white/[0.06] transition-colors active:bg-white/[0.06] any-hover:bg-white/[0.06] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-green/60 lg:-mx-1.5 lg:grid-cols-[1.5rem_4.25rem_minmax(0,1fr)_2.25rem_4.75rem] lg:gap-2 lg:rounded-lg lg:bg-transparent lg:px-1.5 lg:py-0 lg:ring-0 sm:gap-2.5 ${rowIndex === meterRows.length - 1 ? "max-lg:col-span-2" : ""}`}
+                className="-mx-1.5 grid min-w-0 grid-cols-[1.25rem_4.5rem_minmax(0,1fr)_2.25rem_4.75rem] items-center gap-1.5 rounded-lg px-1.5 py-0.5 text-xs transition-colors active:bg-white/[0.06] any-hover:bg-white/[0.06] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-green/60 lg:grid-cols-[1.5rem_4.25rem_minmax(0,1fr)_2.25rem_4.75rem] lg:gap-2 lg:py-0"
               >
                 <Icon
                   className="size-5 text-foreground/70 lg:size-[1.65rem]"
@@ -259,14 +262,14 @@ export function PathProgressCard({
                   value={row.value ?? 0}
                   fillIn
                   aria-label={t(meta.label)}
-                  className={`bg-secondary/80 max-lg:order-4 max-lg:col-span-2 max-lg:h-1.5 ${RING_STROKE_BAR} ${tone.bar}`}
+                  className={`bg-secondary/80 ${RING_STROKE_BAR} ${tone.bar}`}
                 />
-                <span className="text-right font-semibold text-foreground max-lg:order-3">
+                <span className="text-right font-semibold text-foreground">
                   {skillsLoading ? "…" : row.value === null ? "" : `${row.value}%`}
                 </span>
                 <span
                   // Phones: a lighter badge, so it never outweighs the bar (user request).
-                  className={`rounded-full px-1.5 py-0.5 text-center text-[9.5px] font-medium leading-tight max-lg:order-5 lg:py-1 lg:text-[10px] lg:font-semibold ${tone.badge}`}
+                  className={`rounded-full px-1.5 py-0.5 text-center text-[9.5px] font-medium leading-tight lg:py-1 lg:text-[10px] lg:font-semibold ${tone.badge}`}
                 >
                   {t(STATUS_LABEL[row.status])}
                 </span>
