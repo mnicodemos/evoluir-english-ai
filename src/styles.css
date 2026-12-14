@@ -328,6 +328,21 @@
   }
 }
 
+/* When the Home's cards need more than the screen (owner report, 2026-12-13:
+   on a 1440x900 laptop the last row ran under the footer), the page grows and
+   scrolls: main never shrinks below its cards, so the footer always comes
+   after them instead of sitting over the last row. */
+@media (min-width: 80rem) {
+  .dashboard-shell > main:has(.dashboard-one-screen.dashboard-home-layout) {
+    flex-shrink: 0;
+    min-height: auto;
+  }
+
+  .dashboard-shell > main:has(.dashboard-one-screen.dashboard-home-layout) ~ div {
+    flex-shrink: 0;
+  }
+}
+
 /* Shorter desktop screens (user report: the goals row made the page scroll):
    the gaps between rows tighten from 20 px to 12 px, so the same cards fit. */
 @media (min-width: 80rem) and (max-height: 50rem) {

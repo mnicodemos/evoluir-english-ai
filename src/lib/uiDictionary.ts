@@ -1495,6 +1495,8 @@ const baseUiPt: Record<string, string> = {
   "Your first win": "Sua primeira vitória",
   "Your first win · 2 min": "Sua primeira vitória · 2 min",
   "First win done!": "Primeira vitória concluída!",
+  "First win": "Primeira vitória",
+  "Don't show this again": "Não mostrar de novo",
   "Your level": "Seu nível",
   "A short lesson": "Uma lição curta",
   "Start the lesson": "Começar a lição",
