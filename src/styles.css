@@ -328,10 +328,11 @@
   }
 }
 
-/* Home is ALWAYS one page, mobile and desktop, footer and navigation
-   included (owner decisions, 2026-12-14): the shell is exactly the viewport,
-   nothing scrolls and no graphic element is removed; rows shrink
-   (minmax(0, …)) instead of pushing the page taller. */
+/* Home is ALWAYS one page, mobile and desktop (owner decisions,
+   2026-12-14): the shell is exactly the viewport and nothing scrolls.
+   Phones keep the bottom navigation and every block at its original
+   height, with NO footer (it squeezed the EVO block); desktop keeps the
+   footer inside the page. */
 .dashboard-shell:has(.dashboard-one-screen.dashboard-home-layout) {
   height: 100dvh;
   min-height: 0;

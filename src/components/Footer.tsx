@@ -64,7 +64,7 @@ export function Footer({
               social icons on the right, on one line just under the divider. */}
           <div
             className={cn(
-              "flex w-full max-w-none flex-wrap items-center justify-center gap-x-4 gap-y-0.5 px-3 py-1.5 text-center text-[10px] leading-tight text-muted-foreground sm:justify-between sm:px-6 sm:py-2.5 sm:text-left sm:text-xs lg:px-8 xl:px-10 dark:text-[#A1A1AA]",
+              "flex w-full max-w-none flex-col items-start gap-1.5 px-4 py-2.5 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8 xl:px-10 dark:text-[#A1A1AA]",
               containerClassName,
             )}
           >
@@ -102,7 +102,7 @@ export function Footer({
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={social.label}
-                    className="grid size-7 place-items-center transition-colors hover:text-foreground sm:size-8 dark:hover:text-white"
+                    className="grid size-11 place-items-center transition-colors hover:text-foreground sm:size-8 dark:hover:text-white"
                   >
                     <social.icon className="size-4" />
                   </a>
