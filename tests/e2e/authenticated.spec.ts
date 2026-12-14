@@ -9,6 +9,18 @@ const authenticated = hasTestAccount ? test.describe : test.describe.skip;
 authenticated("authenticated smoke", () => {
   test.beforeEach(async ({ page }) => signIn(page));
 
+  // Surface the failure as a check-run annotation, readable without the log.
+  test.afterEach(async ({}, testInfo) => {
+    if (testInfo.status !== testInfo.expectedStatus) {
+      const message = (testInfo.error?.message ?? "unknown error")
+        .replace(/\s+/g, " ")
+        .slice(0, 900);
+      console.log(
+        `::error::signed-in e2e [${testInfo.project.name}] ${testInfo.title}: ${message}`,
+      );
+    }
+  });
+
   test("dashboard, progress, practice, teacher and Premium render", async ({ page }) => {
     // Each page is checked by its own main title (h1), which renders without
     // waiting for data; loose text matches were slow or hit hidden copies.
