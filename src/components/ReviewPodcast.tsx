@@ -582,63 +582,65 @@ export function LessonPodcast({
             finished: progress >= 100,
           });
           return (
-          <li key={index} className="flex items-start gap-1">
-            <button
-              type="button"
-              onClick={() => void playFrom(index)}
-              aria-label={visible ? undefined : `${t("Play line")} ${index + 1}`}
-              className={cn(
-                "flex min-w-0 flex-1 gap-3 rounded-lg p-2 text-left transition-colors",
-                index === current && (playing || current > 0 || turn !== null)
-                  ? "bg-white/[0.06] ring-1 ring-inset ring-white/10"
-                  : "hover:bg-white/[0.03]",
-              )}
-            >
-              <span
+            <li key={index} className="flex items-start gap-1">
+              <button
+                type="button"
+                onClick={() => void playFrom(index)}
+                aria-label={visible ? undefined : `${t("Play line")} ${index + 1}`}
                 className={cn(
-                  "mt-0.5 h-fit w-11 shrink-0 rounded-full py-0.5 text-center text-[10px] font-semibold ring-1 ring-inset",
-                  SPEAKER_TONE[line.speaker],
+                  "flex min-w-0 flex-1 gap-3 rounded-lg p-2 text-left transition-colors",
+                  index === current && (playing || current > 0 || turn !== null)
+                    ? "bg-white/[0.06] ring-1 ring-inset ring-white/10"
+                    : "hover:bg-white/[0.03]",
                 )}
               >
-                {PODCAST_SPEAKERS[line.speaker].name}
-              </span>
-              {visible ? (
-                <span className="min-w-0 space-y-0.5">
-                  {line.mark === "mistake" || line.mark === "correction" ? (
-                    <span
-                      className={cn(
-                        "inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold ring-1 ring-inset",
-                        MARK_TONE[line.mark],
-                      )}
-                      translate="yes"
-                    >
-                      {line.mark === "mistake" ? t("Common mistake") : t("Correction")}
-                    </span>
-                  ) : null}
-                  <span className="block text-sm leading-relaxed">{line.text}</span>
-                  {showPt && <span className="block text-xs text-muted-foreground">{line.pt}</span>}
-                </span>
-              ) : (
                 <span
-                  className="min-w-0 self-center text-xs text-muted-foreground"
-                  translate="yes"
-                  aria-hidden="true"
+                  className={cn(
+                    "mt-0.5 h-fit w-11 shrink-0 rounded-full py-0.5 text-center text-[10px] font-semibold ring-1 ring-inset",
+                    SPEAKER_TONE[line.speaker],
+                  )}
                 >
-                  {showText ? t("The answer appears after your try") : t("Listen to this line")}
+                  {PODCAST_SPEAKERS[line.speaker].name}
                 </span>
-              )}
-            </button>
-            {/* Hear only this line again (owner request, 2026-10-30). */}
-            <button
-              type="button"
-              className="mt-1.5 grid size-8 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-white/[0.06] hover:text-foreground"
-              aria-label={t("Hear this line again")}
-              title={t("Hear this line again")}
-              onClick={() => void playFrom(index, true)}
-            >
-              <RotateCcw className="size-3.5" aria-hidden="true" />
-            </button>
-          </li>
+                {visible ? (
+                  <span className="min-w-0 space-y-0.5">
+                    {line.mark === "mistake" || line.mark === "correction" ? (
+                      <span
+                        className={cn(
+                          "inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold ring-1 ring-inset",
+                          MARK_TONE[line.mark],
+                        )}
+                        translate="yes"
+                      >
+                        {line.mark === "mistake" ? t("Common mistake") : t("Correction")}
+                      </span>
+                    ) : null}
+                    <span className="block text-sm leading-relaxed">{line.text}</span>
+                    {showPt && (
+                      <span className="block text-xs text-muted-foreground">{line.pt}</span>
+                    )}
+                  </span>
+                ) : (
+                  <span
+                    className="min-w-0 self-center text-xs text-muted-foreground"
+                    translate="yes"
+                    aria-hidden="true"
+                  >
+                    {showText ? t("The answer appears after your try") : t("Listen to this line")}
+                  </span>
+                )}
+              </button>
+              {/* Hear only this line again (owner request, 2026-10-30). */}
+              <button
+                type="button"
+                className="mt-1.5 grid size-8 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-white/[0.06] hover:text-foreground"
+                aria-label={t("Hear this line again")}
+                title={t("Hear this line again")}
+                onClick={() => void playFrom(index, true)}
+              >
+                <RotateCcw className="size-3.5" aria-hidden="true" />
+              </button>
+            </li>
           );
         })}
       </ol>

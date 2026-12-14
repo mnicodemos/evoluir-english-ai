@@ -94,9 +94,7 @@ function paintTheme(theme: AppTheme) {
 }
 
 export function AppThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setThemeState] = useState<AppTheme>(
-    () => readDeviceTheme() ?? DEFAULT_APP_THEME,
-  );
+  const [theme, setThemeState] = useState<AppTheme>(() => readDeviceTheme() ?? DEFAULT_APP_THEME);
   const userId = useRef<string | null>(null);
   /** A signed-in account whose theme could not be read yet. */
   const pendingUser = useRef<string | null>(null);

@@ -834,7 +834,9 @@ function ReadingPage() {
       // text is still on screen and Listen starts the voice again.
       if (playRun.current === run)
         toast.error(
-          error instanceof Error ? error.message : t("The audio is unavailable right now. Please try again."),
+          error instanceof Error
+            ? error.message
+            : t("The audio is unavailable right now. Please try again."),
         );
     } finally {
       if (playRun.current === run) {
@@ -919,7 +921,11 @@ function ReadingPage() {
               <p className="text-sm text-muted-foreground">
                 {t("Check your connection and try again. Your progress is safe.")}
               </p>
-              <Button type="button" disabled={readingFetching} onClick={() => void refetchReading()}>
+              <Button
+                type="button"
+                disabled={readingFetching}
+                onClick={() => void refetchReading()}
+              >
                 {t("Try again")}
               </Button>
             </div>

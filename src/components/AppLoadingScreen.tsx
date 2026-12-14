@@ -38,8 +38,7 @@ export function AppLoadingScreen() {
         className="h-24 w-auto animate-pulse"
       />
       <span className="font-display text-base font-semibold" translate="no">
-        Evoluir<span className="text-brand-green">+</span>{" "}
-        English AI
+        Evoluir<span className="text-brand-green">+</span> English AI
       </span>
       {/* A moving bar, so the first load never looks frozen. */}
       <div className="h-1 w-32 overflow-hidden rounded-full bg-white/10" aria-hidden="true">
@@ -52,7 +51,7 @@ export function AppLoadingScreen() {
 /** A thin loader inside the page area: menus and bars stay where they are. */
 export function InlinePageLoader() {
   return (
-    <div className="flex min-h-[40vh] flex-1 items-center justify-center">
+    <div className="dashboard-shell dark flex min-h-[40vh] flex-1 items-center justify-center bg-background text-foreground">
       <LoadingNotice className="w-full max-w-xs" />
     </div>
   );

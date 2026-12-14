@@ -93,7 +93,12 @@ describe("nextPathLesson", () => {
 });
 
 describe("the lesson behind a path position", () => {
-  const shared = { id: "b", curriculum_key: "b1-u1-l2", created_by: null, created_at: "2026-09-18" };
+  const shared = {
+    id: "b",
+    curriculum_key: "b1-u1-l2",
+    created_by: null,
+    created_at: "2026-09-18",
+  };
   const own = { id: "a", curriculum_key: "b1-u1-l2", created_by: "me", created_at: "2026-10-01" };
 
   it("is the same whatever order the rows arrive in", async () => {

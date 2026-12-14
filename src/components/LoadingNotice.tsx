@@ -34,7 +34,10 @@ export function LoadingNotice({
         />
         <span>{label}</span>
       </p>
-      <div className="h-1 w-full max-w-xs overflow-hidden rounded-full bg-white/10" aria-hidden="true">
+      <div
+        className="h-1 w-full max-w-xs overflow-hidden rounded-full bg-white/10"
+        aria-hidden="true"
+      >
         <div className="loading-notice-bar h-full w-1/3 rounded-full bg-brand-green" />
       </div>
       {slow ? (

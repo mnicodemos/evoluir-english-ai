@@ -214,7 +214,6 @@ describe("lesson audio pauses", () => {
   });
 });
 
-
 describe("lesson audio transcript", () => {
   const lines = [
     { text: "Let's talk about routines." },
@@ -226,7 +225,12 @@ describe("lesson audio transcript", () => {
     transcriptLineVisible({ shown, lines, index, current, finished });
 
   it("hides every line until the listener asks for the transcript", () => {
-    expect(lines.map((_, index) => at(index, 3, false, true))).toEqual([false, false, false, false]);
+    expect(lines.map((_, index) => at(index, 3, false, true))).toEqual([
+      false,
+      false,
+      false,
+      false,
+    ]);
   });
 
   it("keeps the model answer hidden until playback has passed the challenge", () => {

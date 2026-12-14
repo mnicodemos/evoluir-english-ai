@@ -219,7 +219,10 @@ function Premium() {
           data-testid="premium-plan"
           data-plan={isPremium ? "premium" : "free"}
         >
-          <PageHeader icon={Crown} accent="amber" eyebrow={isPremium ? <>Your plan</> : <>Plans</>}
+          <PageHeader
+            icon={Crown}
+            accent="amber"
+            eyebrow={isPremium ? <>Your plan</> : <>Plans</>}
             title={<>Premium</>}
           />
 

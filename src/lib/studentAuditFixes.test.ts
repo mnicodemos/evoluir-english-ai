@@ -33,11 +33,16 @@ describe("vocabulary source for a new student", () => {
 
 describe("lesson completion cache", () => {
   const keys = [
-    ["today-study-metrics", "student"], ["next-step", "a1", "student"],
-    ["next-step", "a1", "student", "history"], ["weekly-league", "student", "a1"],
-    ["weekly-league-history", "student"], ["week-xp-history", "student"],
-    ["qualified-study-days", "student", "month"], ["progress-latest", "student", "a1"],
-    ["study-snapshot", "student"], ["user-lessons"],
+    ["today-study-metrics", "student"],
+    ["next-step", "a1", "student"],
+    ["next-step", "a1", "student", "history"],
+    ["weekly-league", "student", "a1"],
+    ["weekly-league-history", "student"],
+    ["week-xp-history", "student"],
+    ["qualified-study-days", "student", "month"],
+    ["progress-latest", "student", "a1"],
+    ["study-snapshot", "student"],
+    ["user-lessons"],
   ];
 
   it("drops the earlier reading of screens that are not open, so they load fresh", async () => {

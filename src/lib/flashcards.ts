@@ -74,7 +74,6 @@ export function isFlashcardReviewed(
   return (state?.times_reviewed ?? 0) > 0;
 }
 
-
 function sameText(a: string, b: string) {
   const fold = (value: string) =>
     value
