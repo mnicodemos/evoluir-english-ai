@@ -58,6 +58,36 @@ export function sessionCardState<T extends { id: string }>(
   return { index, inMainDeck, relearning, card, position };
 }
 
+/**
+ * The sentence a listen card plays: the card's own answer sentence only.
+ * Generated listen_text sometimes carried the neighbouring dialogue lines
+ * with it, so the audio read the question before the answer (test report,
+ * 2026-12-14, seen at every level). When the answer sentence is inside the
+ * stored text, that sentence alone is played; a multi-sentence text that
+ * does not contain the answer keeps its last sentence, the reply itself.
+ */
+export function listenAudioText(card: {
+  card_type?: string | null;
+  listen_text?: string | null;
+  answer?: string | null;
+  example?: string | null;
+}): string {
+  const stored =
+    card.listen_text?.trim() || (card.card_type === "listen" ? (card.example?.trim() ?? "") : "");
+  if (!stored) return "";
+  const answer = card.answer?.trim() ?? "";
+  const sentences = stored
+    .replace(/\s+/g, " ")
+    .split(/(?<=[.!?])\s+/)
+    .map((sentence) => sentence.trim())
+    .filter(Boolean);
+  if (sentences.length <= 1) return stored;
+  const own = answer
+    ? sentences.find((sentence) => sameText(sentence, answer) || sentence.includes(answer))
+    : undefined;
+  return own ?? sentences[sentences.length - 1]!;
+}
+
 /** A lesson the student opened or answered, whose cards join the review. */
 export function lessonStarted(lesson: {
   video_progress: number | null;

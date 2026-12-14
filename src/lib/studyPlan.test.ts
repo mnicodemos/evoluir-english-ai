@@ -223,6 +223,21 @@ describe("studyPlan week with real dates", () => {
     expect(plan.days.slice(1).every((day) => !day.completed)).toBe(true);
   });
 
+  it("completes today's slot with any practice, not only its own skill", () => {
+    // Test report, 2026-12-14: a finished lesson left the plan at 0/3
+    // because Monday's planned skill was Vocabulary.
+    const plan = buildStudyPlan(
+      input({
+        daysPerWeek: 3,
+        today: "2026-12-14", // Monday
+        practice: [{ skill: "reading", date: "2026-12-14" }],
+      }),
+    );
+    expect(plan.days[0]).toMatchObject({ day: "Monday", completed: true });
+    expect(plan.completedCount).toBe(1);
+    expect(plan.days.slice(1).every((day) => !day.completed)).toBe(true);
+  });
+
   it("allows a later practice day to catch up a missed slot without completing future slots", () => {
     const plan = buildStudyPlan(
       input({

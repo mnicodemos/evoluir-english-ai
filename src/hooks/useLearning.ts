@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { runProgressMutation } from "@/lib/auth-retry";
 import { QUIZ_PUBLIC_FIELDS } from "@/lib/quizPublicFields";
+import { fixGrammarTerms } from "@/lib/quizText";
 import { studyToday } from "@/lib/today";
 import { currentUserId } from "@/lib/currentUserId";
 
@@ -132,7 +133,13 @@ export function useLesson(lessonId: string) {
         flashcards: (flashcards.data ?? []) as Flashcard[],
         quiz: ((quiz.data ?? []) as unknown[]).map((q) => {
           const row = q as QuizQuestion & { options: unknown };
-          return { ...row, options: Array.isArray(row.options) ? (row.options as string[]) : [] };
+          return {
+            ...row,
+            // Stored explanations can carry generator typos ("adveb",
+            // 2026-12-14); heal them on read, no migration needed.
+            explanation: fixGrammarTerms(row.explanation ?? ""),
+            options: Array.isArray(row.options) ? (row.options as string[]) : [],
+          };
         }) as QuizQuestion[],
         userLesson: (mine.data ?? null) as UserLesson | null,
       };

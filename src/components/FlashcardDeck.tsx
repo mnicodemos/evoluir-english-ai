@@ -11,7 +11,12 @@ import {
   type UserFlashcard,
 } from "@/hooks/useLearning";
 import { usePersistentState } from "@/hooks/usePersistentState";
-import { cardTranslationLine, reversedCard, sessionCardState } from "@/lib/flashcards";
+import {
+  cardTranslationLine,
+  listenAudioText,
+  reversedCard,
+  sessionCardState,
+} from "@/lib/flashcards";
 import { speakEnglish, stopSpeaking } from "@/lib/speech";
 import { useUiLang } from "@/lib/uiLang";
 import { uiPt } from "@/lib/uiDictionary";
@@ -175,8 +180,7 @@ export function FlashcardDeck({
   const answerText = reversed
     ? card.word
     : card.answer?.trim() || card.definition?.trim() || card.example?.trim() || card.word;
-  const listenText =
-    card.listen_text?.trim() || (card.card_type === "listen" ? card.example?.trim() : "");
+  const listenText = listenAudioText(card);
   const isListenCard = card.card_type === "listen";
   const state = states.find((s) => s.flashcard_id === card.id);
   const days = (rating: "easy" | "medium") => nextReviewDays(rating, state);

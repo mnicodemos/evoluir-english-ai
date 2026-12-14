@@ -46,7 +46,10 @@ function sentences(text: string): string[] {
     .replace(/\s+/g, " ")
     .split(/(?<=[.!?])\s+/)
     .map((sentence) => sentence.trim())
-    .filter((sentence) => sentence.length > 15);
+    // Only complete sentences: a stored summary cut mid-sentence (test
+    // report, 2026-12-14: A2/B1 guides ended phrases halfway) must not show
+    // its dangling fragment as if it were a finished line.
+    .filter((sentence) => sentence.length > 15 && /[.!?]["')\]]?$/.test(sentence));
 }
 
 function unique(items: string[]): string[] {

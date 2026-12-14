@@ -59,10 +59,14 @@ authenticated("authenticated smoke", () => {
     await page.getByRole("tab", { name: "Quiz" }).click();
     const quiz = page.getByRole("tabpanel", { name: "Quiz" });
     await expect(quiz).toBeVisible();
-    // One question at a time behind numbered tabs, sent with "Finish quiz".
-    await expect(quiz.getByRole("button", { name: /Finish quiz/ })).toBeVisible({
-      timeout: 20_000,
-    });
+    // One question at a time behind numbered tabs, sent with "Finish quiz";
+    // on a lesson whose audio/flashcards are still pending, the quiz tab
+    // shows its gate instead (the quiz is the last step, 2026-12-14).
+    await expect(
+      quiz
+        .getByRole("button", { name: /Finish quiz/ })
+        .or(quiz.getByText(/the quiz is the last step/i)),
+    ).toBeVisible({ timeout: 20_000 });
   });
 
   test("lesson search finds a lesson by name and hides the units", async ({ page }) => {

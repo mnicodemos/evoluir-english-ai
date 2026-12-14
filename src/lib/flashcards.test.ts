@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   isFlashcardDue,
+  listenAudioText,
   isFlashcardReviewed,
   lessonStarted,
   reversedCard,
@@ -96,6 +97,32 @@ describe("sessionCardState (session ends at 10/10, the Again queue keeps showing
     const state = sessionCardState(cards, { index: 0, done: false }, []);
     expect(state.card?.id).toBe("c1");
     expect(state.inMainDeck).toBe(true);
+  });
+});
+
+describe("listenAudioText (the card plays its own sentence, never the neighbours)", () => {
+  it("drops the dialogue question stored before the answer sentence", () => {
+    expect(
+      listenAudioText({
+        card_type: "listen",
+        listen_text: "Okay, can you show me an example of a profile? I am a driver.",
+        answer: "I am a driver.",
+      }),
+    ).toBe("I am a driver.");
+  });
+
+  it("keeps a single-sentence text and falls back to the last sentence", () => {
+    expect(
+      listenAudioText({ card_type: "listen", listen_text: "We have English on Monday." }),
+    ).toBe("We have English on Monday.");
+    expect(
+      listenAudioText({
+        card_type: "listen",
+        listen_text: "Where do you live? I live in Rio.",
+        answer: "Rio de Janeiro",
+      }),
+    ).toBe("I live in Rio.");
+    expect(listenAudioText({ card_type: "question", listen_text: "" })).toBe("");
   });
 });
 

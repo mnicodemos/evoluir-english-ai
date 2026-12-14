@@ -10,6 +10,7 @@ import type { Database } from "@/integrations/supabase/types";
 import { getCurriculum, type CurriculumLesson } from "@/lib/curriculum";
 import { flashcardCount, listenCardCount, quizQuestionCount } from "@/lib/lessonPlanSizing";
 import { resolveQuizEvidenceSkill, type QuizEvidenceSkill } from "@/lib/pedagogy/quizSkill";
+import { fixGrammarTerms } from "@/lib/quizText";
 
 import { callGateway } from "./ai-gateway.server";
 import { hashAiRequest } from "./ai-usage.server";
@@ -128,7 +129,7 @@ export const quizItemSchema = z
     question: z.string().trim().min(1).max(400),
     options: z.array(z.string().trim().min(1).max(240)).length(4),
     correct_answer: z.string().trim().min(1).max(240),
-    explanation: z.string().trim().min(1).max(400),
+    explanation: z.string().trim().min(1).max(400).transform(fixGrammarTerms),
     pedagogical_skill: z.string().trim().max(40).optional(),
   })
   .strict()
@@ -172,7 +173,7 @@ export async function insertQuizQuestions(
     question_type: "multiple_choice",
     options: q.options as string[],
     correct_answer: String(q.correct_answer),
-    explanation: String(q.explanation ?? "").slice(0, 400),
+    explanation: fixGrammarTerms(String(q.explanation ?? "")).slice(0, 400),
     sort_order: sortOrderOffset + index,
     created_by: userId,
     pedagogical_skill: resolveQuizEvidenceSkill(q.pedagogical_skill, structuralDefault),
