@@ -812,29 +812,29 @@
    squeezed. The original composition (header 4rem, indicators
    7.59rem, EVO row with its 17.5rem floor, skills row, bottom row
    from 6.5rem, footer) needs roughly 61.5rem of height; on shorter
-   screens the whole Home — sidebar, main and footer together —
-   scales down proportionally (zoom), so every block keeps its
-   original proportions, nothing is cut, overlapped or truncated,
-   and the flexible EVO/skills rows absorb any slack. Only the
-   non-block space tightens (row gap and bottom padding). Widths are
-   compensated so the scaled main/footer still fill the column beside
-   the sidebar. Mobile is untouched; the mission is not a band: it
+   screens the whole Home scales down proportionally, so every block
+   keeps its original proportions, nothing is cut, overlapped or
+   truncated, and the flexible EVO/skills rows absorb any slack.
+   Only the non-block space tightens (row gap and bottom padding).
+   The zoom sits on the SHELL itself, like a browser zoom-out: every
+   width stays the original one (sidebar 13.2rem, the shell's
+   lg:pl-[13.2rem], main w-full) and the scaled shell still fills
+   the viewport exactly. Zooming main/footer separately and
+   compensating with width: calc(100% / zoom) overflowed past the
+   right edge and cut the last column (owner report, 2026-12-14) —
+   never compensate widths. Only heights are divided by the zoom,
+   so the shell and the fixed sidebar still end at the viewport's
+   bottom edge. Mobile is untouched; the mission is not a band: it
    lives in the header subtitle's own line. */
 @media (min-width: 80rem) and (max-height: 62rem) {
   .dashboard-shell:has(.dashboard-one-screen.dashboard-home-layout) {
     --home-zoom: 0.96;
-    padding-left: calc(13.2rem * var(--home-zoom));
-  }
-
-  .dashboard-shell:has(.dashboard-one-screen.dashboard-home-layout) > aside {
     zoom: var(--home-zoom);
     height: calc(100dvh / var(--home-zoom));
   }
 
-  .dashboard-shell > main:has(.dashboard-one-screen.dashboard-home-layout),
-  .dashboard-shell:has(.dashboard-one-screen.dashboard-home-layout) > .dashboard-home-footer {
-    zoom: var(--home-zoom);
-    width: calc(100% / var(--home-zoom));
+  .dashboard-shell:has(.dashboard-one-screen.dashboard-home-layout) > aside {
+    height: calc(100dvh / var(--home-zoom));
   }
 
   .dashboard-one-screen.dashboard-home-layout {
