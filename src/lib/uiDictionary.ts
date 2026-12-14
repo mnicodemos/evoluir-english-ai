@@ -2565,8 +2565,8 @@ const baseUiPt: Record<string, string> = {
     "O pagamento seguro é processado pela Stripe. Os dados do seu cartão nunca chegam ao Evoluir+.",
   "This week ·": "Esta semana ·",
   "Your week": "Sua semana",
-  "A day is done when you practise its skill this week. When there is no new lesson of that skill, the plan sends you to its practice area.":
-    "Um dia fica concluído quando você pratica a habilidade dele nesta semana. Quando não há lição nova dessa habilidade, o plano leva você à área de prática dela.",
+  "A day is done when you study on or after its date — its own skill first, any practice counts. When there is no new lesson of that skill, the plan sends you to its practice area.":
+    "Um dia fica concluído quando você estuda na data dele ou depois — primeiro a habilidade dele, qualquer prática conta. Quando não há lição nova dessa habilidade, o plano leva você à área de prática dela.",
   "Adjust my plan": "Ajustar meu plano",
   "Save and rebuild my week": "Salvar e refazer minha semana",
   "Days per week": "Dias por semana",
