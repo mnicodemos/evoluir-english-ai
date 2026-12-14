@@ -51,7 +51,7 @@ export function AppLoadingScreen() {
 /** A thin loader inside the page area: menus and bars stay where they are. */
 export function InlinePageLoader() {
   return (
-    <div className="flex min-h-[40vh] flex-1 items-center justify-center">
+    <div className="dashboard-shell dark flex min-h-[40vh] flex-1 items-center justify-center bg-background text-foreground">
       <LoadingNotice className="w-full max-w-xs" />
     </div>
   );
