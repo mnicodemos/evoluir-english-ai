@@ -1,4 +1,3 @@
-import { Link } from "@tanstack/react-router";
 import { ArrowRight, Check } from "lucide-react";
 import { missionPrimaryStep, type MissionStep } from "@/lib/todayMission";
 import { cn } from "@/lib/utils";
@@ -12,6 +11,14 @@ import { cn } from "@/lib/utils";
  * the primary step's one-word label shows beside the numbers, so no label
  * is ever truncated; from sm up every step is named with its minutes.
  * The blocks below keep their original heights and positions.
+ *
+ * Desktop fix (owner report, 2026-12-14): the steps opened on phones but
+ * not on desktop. The desktop header row has a fixed height and the
+ * mission line sits at its lower edge, where the following card row could
+ * intercept the clicks. The nav therefore carries its own stacking layer
+ * (relative + z-50 + pointer-events-auto) and each step is a plain anchor
+ * to the same destination the phone tap opens, so a desktop click always
+ * navigates exactly like the mobile one.
  */
 export function TodayMission({
   steps,
@@ -24,7 +31,7 @@ export function TodayMission({
   return (
     <nav
       aria-label={translate("Today's mission")}
-      className="mt-0.5 flex min-w-0 items-center gap-1.5 whitespace-nowrap text-[11px] leading-tight text-muted-foreground sm:mt-1 sm:gap-2 sm:text-sm"
+      className="pointer-events-auto relative z-50 mt-0.5 flex min-w-0 items-center gap-1.5 whitespace-nowrap text-[11px] leading-tight text-muted-foreground sm:mt-1 sm:gap-2 sm:text-sm"
     >
       <span className="font-semibold text-foreground/85">
         {/* Phones keep it to one word so the line fits beside the header
@@ -39,13 +46,13 @@ export function TodayMission({
           const isPrimary = primary?.key === step.key;
           return (
             <li key={step.key} className="min-w-0">
-              <Link
-                to={step.to}
+              <a
+                href={step.to}
                 aria-current={isPrimary ? "step" : undefined}
                 aria-label={`${translate(step.label)} · ${step.minutes} min`}
                 title={`${translate(step.label)} · ${step.minutes} min`}
                 className={cn(
-                  "flex items-center gap-1 rounded-full py-0.5 pl-0.5 pr-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/60",
+                  "pointer-events-auto relative z-50 flex cursor-pointer items-center gap-1 rounded-full py-0.5 pl-0.5 pr-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/60",
                   isPrimary
                     ? "font-semibold text-foreground"
                     : "text-muted-foreground hover:text-foreground",
@@ -80,7 +87,7 @@ export function TodayMission({
                     aria-hidden="true"
                   />
                 ) : null}
-              </Link>
+              </a>
             </li>
           );
         })}
