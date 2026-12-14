@@ -120,7 +120,14 @@ function AuthPage() {
         navigate({ to: "/dashboard", replace: true });
       }
     } catch (err) {
-      if (mode === "signup" && !forgot && err && typeof err === "object" && "code" in err && err.code === "weak_password") {
+      if (
+        mode === "signup" &&
+        !forgot &&
+        err &&
+        typeof err === "object" &&
+        "code" in err &&
+        err.code === "weak_password"
+      ) {
         setPasswordError(true);
       }
       toast.error(authErrorMessage(err));
@@ -393,13 +400,20 @@ function AuthPage() {
                           value={password}
                           onChange={(e) => {
                             setPassword(e.target.value);
-                            if (passwordError && validSignupPassword(e.target.value)) setPasswordError(false);
+                            if (passwordError && validSignupPassword(e.target.value))
+                              setPasswordError(false);
                           }}
                           placeholder={t(mode === "signup" ? "Create a password" : "Your password")}
                           minLength={6}
                           required
                           autoComplete={mode === "signup" ? "new-password" : "current-password"}
-                          aria-describedby={mode === "signup" ? (passwordError ? "password-hint password-error" : "password-hint") : undefined}
+                          aria-describedby={
+                            mode === "signup"
+                              ? passwordError
+                                ? "password-hint password-error"
+                                : "password-hint"
+                              : undefined
+                          }
                           aria-invalid={mode === "signup" && passwordError}
                           className="scroll-mt-20 pr-12"
                         />

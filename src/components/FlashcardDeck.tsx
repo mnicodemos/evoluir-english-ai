@@ -316,71 +316,73 @@ export function FlashcardDeck({
 
       {flipped && (
         <>
-        {feedback ? (
-          <p
-            className="flex items-center justify-center gap-2 text-center text-sm text-muted-foreground"
-            aria-live="polite"
-          >
-            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-            {t("Saving your answer…")}
-          </p>
-        ) : audioFailed ? (
-          <p className="text-center text-sm text-muted-foreground" role="status">
-            {t("The audio did not play. Read the answer and rate the card, or try the audio again.")}
-          </p>
-        ) : isListenCard && !hasListened ? (
-          <p className="text-center text-sm text-muted-foreground" role="status">
-            {t("Listen to the answer first to unlock Again, Hard and Easy.")}
-          </p>
-        ) : null}
-        <div className="grid grid-cols-3 gap-2">
-          {(
-            [
-              {
-                rating: "again" as const,
-                label: t("Again"),
-                when: relearning ? t("Comes back now") : t("Now and tomorrow"),
-                icon: X,
-                tone: "bg-destructive text-destructive-foreground",
-              },
-              {
-                rating: "hard" as const,
-                label: t("Hard"),
-                when: relearning ? t("Practice only") : dayLabel(days("medium")),
-                icon: Check,
-                tone: "bg-amber-500 text-black",
-              },
-              {
-                rating: "easy" as const,
-                label: t("Easy"),
-                when: relearning ? t("Practice only") : dayLabel(days("easy")),
-                icon: Check,
-                tone: "bg-success text-success-foreground",
-              },
-            ] satisfies {
-              rating: Rating;
-              label: string;
-              when: string;
-              icon: typeof Check;
-              tone: string;
-            }[]
-          ).map(({ rating, label, when, icon: Icon, tone }) => (
-            <Button
-              key={rating}
-              onClick={() => void rate(rating)}
-              disabled={feedback !== null || (isListenCard && !hasListened && !audioFailed)}
-              className={cn(
-                "flex h-auto flex-col items-center justify-center gap-0.5 rounded-lg px-2 py-2.5 text-sm font-semibold transition-transform hover:scale-[1.02]",
-                tone,
-              )}
+          {feedback ? (
+            <p
+              className="flex items-center justify-center gap-2 text-center text-sm text-muted-foreground"
+              aria-live="polite"
             >
-              <span className="flex items-center gap-1.5">
-                <Icon className="size-4" aria-hidden="true" /> {label}
-              </span>
-              <span className="text-[10px] font-medium opacity-80">{when}</span>
-            </Button>
-          ))}
-        </div>
+              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+              {t("Saving your answer…")}
+            </p>
+          ) : audioFailed ? (
+            <p className="text-center text-sm text-muted-foreground" role="status">
+              {t(
+                "The audio did not play. Read the answer and rate the card, or try the audio again.",
+              )}
+            </p>
+          ) : isListenCard && !hasListened ? (
+            <p className="text-center text-sm text-muted-foreground" role="status">
+              {t("Listen to the answer first to unlock Again, Hard and Easy.")}
+            </p>
+          ) : null}
+          <div className="grid grid-cols-3 gap-2">
+            {(
+              [
+                {
+                  rating: "again" as const,
+                  label: t("Again"),
+                  when: relearning ? t("Comes back now") : t("Now and tomorrow"),
+                  icon: X,
+                  tone: "bg-destructive text-destructive-foreground",
+                },
+                {
+                  rating: "hard" as const,
+                  label: t("Hard"),
+                  when: relearning ? t("Practice only") : dayLabel(days("medium")),
+                  icon: Check,
+                  tone: "bg-amber-500 text-black",
+                },
+                {
+                  rating: "easy" as const,
+                  label: t("Easy"),
+                  when: relearning ? t("Practice only") : dayLabel(days("easy")),
+                  icon: Check,
+                  tone: "bg-success text-success-foreground",
+                },
+              ] satisfies {
+                rating: Rating;
+                label: string;
+                when: string;
+                icon: typeof Check;
+                tone: string;
+              }[]
+            ).map(({ rating, label, when, icon: Icon, tone }) => (
+              <Button
+                key={rating}
+                onClick={() => void rate(rating)}
+                disabled={feedback !== null || (isListenCard && !hasListened && !audioFailed)}
+                className={cn(
+                  "flex h-auto flex-col items-center justify-center gap-0.5 rounded-lg px-2 py-2.5 text-sm font-semibold transition-transform hover:scale-[1.02]",
+                  tone,
+                )}
+              >
+                <span className="flex items-center gap-1.5">
+                  <Icon className="size-4" aria-hidden="true" /> {label}
+                </span>
+                <span className="text-[10px] font-medium opacity-80">{when}</span>
+              </Button>
+            ))}
+          </div>
         </>
       )}
     </div>

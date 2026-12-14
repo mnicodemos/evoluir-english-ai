@@ -148,7 +148,12 @@ export function useLearningPath(reviewLevel?: string | null) {
  * oldest; it used to be whichever the database listed last.
  */
 export function lessonRowsByKey<
-  T extends { id: string; curriculum_key?: string | null; created_by?: string | null; created_at?: string | null },
+  T extends {
+    id: string;
+    curriculum_key?: string | null;
+    created_by?: string | null;
+    created_at?: string | null;
+  },
 >(lessons: readonly T[], mine: readonly { lesson_id: string }[]): Map<string, T> {
   const started = new Set(mine.map((row) => row.lesson_id));
   const rank = (row: T) => (started.has(row.id) ? 0 : row.created_by ? 1 : 2);

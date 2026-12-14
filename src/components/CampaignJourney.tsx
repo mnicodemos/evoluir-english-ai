@@ -55,9 +55,7 @@ export function CampaignJourneyChip({
         <p className="mt-1 font-display text-base font-semibold">
           {fill(translate(message.title))}
         </p>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {fill(translate(message.body))}
-        </p>
+        <p className="mt-1 text-sm text-muted-foreground">{fill(translate(message.body))}</p>
         <Button asChild size="sm" className="mt-3 w-full">
           <Link to={message.to}>
             {translate(message.cta)} <ArrowRight aria-hidden="true" />

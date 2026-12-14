@@ -4,13 +4,20 @@ import { appGuidePt } from "./appGuidePt";
 import { referralPt } from "./referral/referralPt";
 
 const baseUiPt: Record<string, string> = {
-  "At least 6 characters, including letters and numbers.": "Pelo menos 6 caracteres, incluindo letras e números.",
-  "Use at least 6 characters, including letters and numbers.": "Use pelo menos 6 caracteres, incluindo letras e números.",
-  "Listen to the answer first to unlock Again, Hard and Easy.": "Ouça a resposta primeiro para liberar De novo, Difícil e Fácil.",
-  "The AI returned an invalid vocabulary list. Please try again.": "Não foi possível preparar as palavras agora. Tente novamente.",
-  "The AI could not pick today's words. Please try again in a moment.": "Não foi possível preparar as palavras de hoje. Tente novamente em instantes.",
-  "The lesson audio could not be prepared right now. Open the Summary tab and continue the lesson.": "Não foi possível preparar o áudio agora. Abra a aba Resumo e continue a lição.",
-  "30 questions. Score 70% or more to complete C2, the highest CEFR level.": "30 questões. Acerte 70% ou mais para concluir o C2, o nível mais alto do CEFR.",
+  "At least 6 characters, including letters and numbers.":
+    "Pelo menos 6 caracteres, incluindo letras e números.",
+  "Use at least 6 characters, including letters and numbers.":
+    "Use pelo menos 6 caracteres, incluindo letras e números.",
+  "Listen to the answer first to unlock Again, Hard and Easy.":
+    "Ouça a resposta primeiro para liberar De novo, Difícil e Fácil.",
+  "The AI returned an invalid vocabulary list. Please try again.":
+    "Não foi possível preparar as palavras agora. Tente novamente.",
+  "The AI could not pick today's words. Please try again in a moment.":
+    "Não foi possível preparar as palavras de hoje. Tente novamente em instantes.",
+  "The lesson audio could not be prepared right now. Open the Summary tab and continue the lesson.":
+    "Não foi possível preparar o áudio agora. Abra a aba Resumo e continue a lição.",
+  "30 questions. Score 70% or more to complete C2, the highest CEFR level.":
+    "30 questões. Acerte 70% ou mais para concluir o C2, o nível mais alto do CEFR.",
   "Help center": "Central de Ajuda",
   "Help & Support": "Ajuda e suporte",
   "Planned day": "Dia planejado",
@@ -3015,7 +3022,7 @@ export const uiPt: Record<string, string> = {
   "Loading…": "Carregando…",
   "This is taking longer than usual. Your connection may be slow.":
     "Está demorando mais que o normal. Sua conexão pode estar lenta.",
-  "Reload": "Recarregar",
+  Reload: "Recarregar",
   "Loading your conversation…": "Carregando sua conversa…",
   "Loading your words…": "Carregando suas palavras…",
   "Opening your lesson…": "Abrindo sua lição…",
@@ -3026,16 +3033,14 @@ export const uiPt: Record<string, string> = {
   "Lesson practice": "Prática da lição",
   "Listening practice": "Prática de escuta",
   "Writing practice": "Prática de escrita",
-  "Acoustic": "Acústico",
+  Acoustic: "Acústico",
   "Everyday vocabulary": "Vocabulário do dia a dia",
   "Pronunciation & rhythm": "Pronúncia e ritmo",
   "Phrasal verbs & expressions": "Phrasal verbs e expressões",
   "Grammar in context": "Gramática em contexto",
   // Test report fixes, 2026-12-11.
-  "Playing…":
-    "Tocando…",
-  "Saving your answer…":
-    "Salvando sua resposta…",
+  "Playing…": "Tocando…",
+  "Saving your answer…": "Salvando sua resposta…",
   "EVO's voice did not play. Read her message above, or tap the speaker to try again.":
     "A voz da EVO não tocou. Leia a mensagem dela acima ou toque no alto-falante para tentar de novo.",
   "EVO's voice is busy, so your device's voice is reading. Tap the speaker to hear EVO again.":
@@ -3046,26 +3051,16 @@ export const uiPt: Record<string, string> = {
     "A palavra vai para Aprendidas depois que você lembra dela de novo nas próximas revisões (1, 3 e 7 dias). Uma pronúncia de 70% ou mais leva a palavra na hora.",
   "Your skills are strong. Keep this one sharp.":
     "Suas habilidades estão fortes. Mantenha esta em dia.",
-  "AI Teacher: up to":
-    "Professor de IA: até",
-  "messages a day":
-    "mensagens por dia",
-  "AI Speaking and video calls: up to":
-    "Fala com IA e videochamadas: até",
-  "replies from EVO a day":
-    "respostas da EVO por dia",
-  "Writing: up to":
-    "Escrita: até",
-  "corrections a day":
-    "correções por dia",
-  "Each day, up to":
-    "Por dia, até",
-  "AI Teacher messages,":
-    "mensagens ao Professor de IA,",
-  "replies from EVO and":
-    "respostas da EVO e",
-  "Writing corrections":
-    "correções de Escrita",
+  "AI Teacher: up to": "Professor de IA: até",
+  "messages a day": "mensagens por dia",
+  "AI Speaking and video calls: up to": "Fala com IA e videochamadas: até",
+  "replies from EVO a day": "respostas da EVO por dia",
+  "Writing: up to": "Escrita: até",
+  "corrections a day": "correções por dia",
+  "Each day, up to": "Por dia, até",
+  "AI Teacher messages,": "mensagens ao Professor de IA,",
+  "replies from EVO and": "respostas da EVO e",
+  "Writing corrections": "correções de Escrita",
   "Your conversation is back where you stopped. Tap the speaker to hear EVO's last message, or the microphone to answer.":
     "Sua conversa voltou de onde você parou. Toque no alto-falante para ouvir a última mensagem da EVO ou no microfone para responder.",
 };

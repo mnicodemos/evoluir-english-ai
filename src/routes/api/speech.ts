@@ -101,10 +101,7 @@ export const Route = createFileRoute("/api/speech")({
           const startedAt = Date.now();
           const cached = await readTtsCache(cacheKey);
           // An improvised answer cached before the transcript framing is not served.
-          if (
-            cached &&
-            speechPlausibility(parsed.data.text, base64PcmSeconds(cached)) === "ok"
-          ) {
+          if (cached && speechPlausibility(parsed.data.text, base64PcmSeconds(cached)) === "ok") {
             // Cache HIT: no provider call and no AI usage reservation.
             console.log(`[tts-cache] hit ${cacheKey.slice(0, 12)} ${Date.now() - startedAt}ms`);
             const encoder = new TextEncoder();
