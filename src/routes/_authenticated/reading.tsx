@@ -23,6 +23,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { AppShell } from "@/components/AppShell";
+import { ActivityDoneNext } from "@/components/ActivityDoneNext";
 import { PageHeader } from "@/components/PageHeader";
 import { CopyButton, EmailButton, WhatsAppButton } from "@/components/ShareActions";
 import { Button } from "@/components/ui/button";
@@ -1356,10 +1357,10 @@ function ReadingPage() {
                     {t("Extra practice: today's reading already counts as a study day.")}
                   </p>
                 ) : finish.isSuccess || doneHere ? (
-                  <p className="mt-3 flex items-center gap-1.5 text-sm font-medium text-brand-green">
-                    <CircleCheck className="size-4 shrink-0" aria-hidden="true" />
-                    {t("Reading done: today counts as a study day.")}
-                  </p>
+                  <ActivityDoneNext
+                    doneLabel="Reading done: today counts as a study day."
+                    translate={t}
+                  />
                 ) : finish.isError ? (
                   <p className="mt-3 flex flex-wrap items-center gap-2 text-sm text-destructive">
                     <span>{t("Your answers could not be saved.")}</span>

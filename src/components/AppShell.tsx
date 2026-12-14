@@ -69,19 +69,22 @@ import { studyToday } from "@/lib/today";
 
 // Mobile sheet menu: excludes the four items already in the bottom navigation bar.
 // My Subscription sits with the settings rows at the bottom, as on desktop.
+// Same groups and order as the desktop sidebar (Plan / Practice / With EVO),
+// so the student learns one map; bottom-tab items stay out of the sheet.
 const mobileSheetNav = [
-  { to: "/life", label: "Life+ AI", icon: Sprout },
+  { to: "/life", label: "Life+ AI", icon: Sprout, group: "Plan" },
+  { to: "/study-plan", label: "Study Plan", icon: CalendarCheck },
   { to: "/learning", label: "Learning", icon: GraduationCap },
   { to: "/adventures", label: "English Adventures", icon: Compass },
-  // Shorts are one of the app's flagships (owner request, 2026-11-01).
-  { to: "/shorts", label: "Shorts", icon: Clapperboard },
   { to: "/business", label: "Business English", icon: Briefcase },
+  { to: "/vocabulary", label: "Vocabulary", icon: BookOpen, group: "Practice" },
   { to: "/listening", label: "Listening", icon: Headphones },
   { to: "/reading", label: "Reading", icon: BookOpenText },
   { to: "/writing", label: "Writing", icon: PenLine },
-  { to: "/vocabulary", label: "Vocabulary", icon: BookOpen },
   { to: "/mistakes", label: "My mistakes", icon: SpellCheck },
   { to: "/league", label: "Weekly league", icon: Trophy },
+  // Shorts are one of the app's flagships (owner request, 2026-11-01).
+  { to: "/shorts", label: "Shorts", icon: Clapperboard, group: "With EVO" },
 ] as const;
 
 // One list in study order, in small titled groups: plan, practise, talk with
@@ -108,6 +111,14 @@ const dashboardSidebarNav = [
   { to: "/call", label: "Video call", icon: Video },
   { to: "/teacher", label: "AI Teacher", icon: Sparkles },
 ] as const;
+
+/**
+ * Exactly one nav item lit at a time: exact match, except sections with
+ * sub-routes (Learning lessons, Life+ tabs) which keep their parent lit.
+ */
+function navActiveOptions(to: string) {
+  return { exact: to !== "/learning" && to !== "/life" };
+}
 
 /** The Goals screen is a Life+ AI tab, so the Life+ AI menu item stays lit there. */
 function lifeTabOpen(pathname: string, to: string) {
@@ -296,9 +307,15 @@ export function MobileNavigationMenu({
           {visibleMobileSheetNav.map((item) => {
             return (
               <div key={item.to}>
+                {"group" in item && item.group ? (
+                  <p className="px-2.5 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-wider text-sidebar-foreground/45">
+                    {translate(item.group)}
+                  </p>
+                ) : null}
                 <SheetClose asChild>
                   <Link
                     to={item.to}
+                    activeOptions={navActiveOptions(item.to)}
                     className="grid min-h-10 grid-cols-[2rem_minmax(0,1fr)] items-center gap-2 rounded-lg px-2.5 text-sm font-medium transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground"
                     activeProps={{ className: "bg-sidebar-accent text-brand-green" }}
                     inactiveProps={{
@@ -724,6 +741,7 @@ function AppShellContent({
                   ) : null}
                   <Link
                     to={item.to}
+                    activeOptions={navActiveOptions(item.to)}
                     aria-label={translate(item.label)}
                     className="grid h-10 grid-cols-[2.4rem_minmax(0,1fr)] items-center rounded-lg px-2 text-sm font-medium transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground"
                     // Just a soft background and green text: no border or side bar.
@@ -828,6 +846,7 @@ function AppShellContent({
               <Link
                 key={item.to}
                 to={item.to}
+                activeOptions={{ exact: true }}
                 className="group flex min-w-0 flex-col items-center pt-1.5 transition-colors"
                 activeProps={{ className: "text-brand-green" }}
                 inactiveProps={{ className: "text-muted-foreground" }}

@@ -68,6 +68,8 @@ import { profileIsPremium } from "@/lib/billing/subscriptionView";
 import { BLACK_FRIDAY, blackFridayPhase, daysUntilBlackFriday } from "@/lib/billing/blackFriday";
 import { PathProgressCard } from "@/components/PathProgressCard";
 import { NextStepCard } from "@/components/NextStepCard";
+import { TodayMission } from "@/components/TodayMission";
+import { todayMission } from "@/lib/todayMission";
 import { SmartReviewCard } from "@/components/SmartReviewCard";
 import { useDailyReadingDone } from "@/hooks/useDailyReadingDone";
 import { useFlashcardsDue } from "@/hooks/useFlashcardsDue";
@@ -848,7 +850,7 @@ function Dashboard() {
   const showSplash = isLoading || !profile || (!splashWaited && !blocksReady);
 
   return (
-    <AppShell dashboardLayout desktopOneScreen>
+    <AppShell dashboardLayout mobileOneScreen desktopOneScreen>
       {showSplash || !profile ? (
         <AppLoadingScreen />
       ) : (
@@ -861,7 +863,7 @@ function Dashboard() {
             lang={lang === "pt" ? "pt" : "en"}
             translate={t}
           />
-          <div className="dashboard-one-screen dashboard-home-layout flex h-full flex-col gap-[7px] lg:h-auto lg:grid lg:gap-[7px] xl:grid-rows-[4rem_7.59rem_minmax(min-content,1.2fr)_minmax(min-content,1fr)_minmax(6.5rem,auto)] xl:gap-5 xl:pb-5 2xl:gap-y-3 2xl:pb-2">
+          <div className="dashboard-one-screen dashboard-home-layout flex h-full flex-col gap-[7px] lg:h-auto lg:grid lg:gap-[7px] xl:grid-rows-[4rem_3.25rem_6.2rem_minmax(0,1.2fr)_minmax(0,1fr)_minmax(5.5rem,auto)] xl:gap-5 xl:pb-5 2xl:gap-y-3 2xl:pb-2">
             <header className="animate-rise min-w-0 xl:h-16">
               <EvoDailyReflection
                 userId={profile.id}
@@ -955,6 +957,20 @@ function Dashboard() {
                 }
               />
             </header>
+
+            {/* Today's mission: 3 numbered steps, one primary CTA. The strip
+              takes its height from the indicator/goals rows (grid template),
+              so the Home stays one page on mobile and desktop. */}
+            <TodayMission
+              translate={t}
+              steps={todayMission({
+                priorityLabel: progressNextStep?.activity.title ?? null,
+                priorityTo: progressNextStep?.activity.to ?? null,
+                priorityDone: minutesToday >= profile.daily_minutes && profile.daily_minutes > 0,
+                reviewDue: mistakesDue + cardsDue,
+                trackDone: (progress?.metrics.lessonsCompleted ?? 0) > 0,
+              })}
+            />
 
             {/* The level selector has its own card, apart from the three
               indicators (user request), with the same gap as the cards below. */}
@@ -1241,7 +1257,9 @@ function Dashboard() {
             </div>
 
             <div className="order-3 grid min-w-0 gap-[5px] lg:order-none lg:grid-cols-12 lg:gap-3 xl:min-h-0">
-              <div className="min-w-0 lg:col-span-5 xl:h-full">
+              {/* Phones: the mission strip carries the path; Practise by skill
+                would push the Home past one screen. */}
+              <div className="hidden min-w-0 lg:col-span-5 lg:block xl:h-full">
                 <PathProgressCard compact />
               </div>
               <div className="hidden min-w-0 lg:col-span-4 lg:block xl:h-full">
