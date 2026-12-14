@@ -13,5 +13,8 @@ describe("fixGrammarTerms", () => {
   it("leaves correct text and other words untouched", () => {
     expect(fixGrammarTerms("The adverb is correct here.")).toBe("The adverb is correct here.");
     expect(fixGrammarTerms("")).toBe("");
+    expect(fixGrammarTerms("An adjective and its pronunciation.")).toBe(
+      "An adjective and its pronunciation.",
+    );
   });
 });
