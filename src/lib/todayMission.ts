@@ -2,6 +2,7 @@ export type MissionStep = {
   key: "priority" | "review" | "track";
   label: string;
   detail: string;
+  detailCount?: number;
   to: string;
   done: boolean;
   minutes: number;
@@ -28,8 +29,9 @@ export function todayMission(input: TodayMissionInput): MissionStep[] {
     },
     {
       key: "review",
-      label: input.reviewDue > 0 ? `Review ${input.reviewDue} due` : "Review due",
+      label: "Review due",
       detail: "Mistakes and cards",
+      detailCount: input.reviewDue,
       to: "/mistakes",
       done: input.reviewDue === 0,
       minutes: 3,

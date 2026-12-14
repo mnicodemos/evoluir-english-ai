@@ -732,7 +732,7 @@ export function NextStepCard({ compact = false }: { compact?: boolean }) {
             image in the same place): the image on the left, the priority beside it. */}
         <div className="dashboard-evo-grid grid h-full min-w-0 grid-cols-[minmax(0,42%)_minmax(0,1fr)] sm:grid-cols-[16rem_minmax(0,1fr)]">
           <div
-            className="relative min-h-[11.5rem] w-full self-stretch overflow-hidden bg-transparent sm:min-h-[13.5rem] lg:min-h-[10.5rem] xl:min-h-0"
+            className="relative min-h-[8.5rem] w-full self-stretch overflow-hidden bg-transparent sm:min-h-[13.5rem] lg:min-h-[10.5rem] xl:min-h-0"
             aria-hidden="true"
           >
             <div className="absolute inset-2.5 flex overflow-hidden rounded-lg sm:inset-3">
@@ -772,7 +772,7 @@ export function NextStepCard({ compact = false }: { compact?: boolean }) {
               with room for the scope badge. From xl: top-aligned, the EVO label
               level with "Why this matters now" (same 12 px top padding and 22 px
               icon row; user request). */}
-          <div className="relative z-10 flex min-w-0 flex-col justify-center gap-1.5 py-3 pl-1 pr-3 sm:gap-2 sm:justify-center sm:pb-4 sm:pt-10 xl:justify-start xl:pb-6 xl:pt-3 sm:pl-6 sm:pr-5 xl:order-2 xl:px-3 xl:text-left">
+          <div className="relative z-10 flex min-w-0 flex-col justify-center gap-1 py-2 pl-1 pr-3 sm:gap-2 sm:justify-center sm:pb-4 sm:pt-10 xl:justify-start xl:pb-6 xl:pt-3 sm:pl-6 sm:pr-5 xl:order-2 xl:px-3 xl:text-left">
             {/* Top-right of the priority column below xl; from xl it moves to the
                 "Why this matters now" column (see the aside). */}
             {/* Coach label: white, with the AI icon in the brand colour (the
@@ -817,7 +817,7 @@ export function NextStepCard({ compact = false }: { compact?: boolean }) {
                   <p className="whitespace-nowrap text-[11px] font-bold leading-none tracking-[0.08em] text-brand-green sm:text-xs">
                     {t("TODAY'S PRIORITY")}
                   </p>
-                  <h2 className="mt-2 flex min-w-0 items-center gap-2 break-words text-xl font-bold leading-tight text-sidebar-foreground sm:mt-2 sm:text-2xl xl:text-3xl">
+                  <h2 className="mt-2 flex min-w-0 items-center gap-2 break-words text-lg font-bold leading-tight text-sidebar-foreground sm:mt-2 sm:text-2xl xl:text-3xl">
                     <PriorityIcon
                       className="size-5 shrink-0 text-warning sm:size-[1.375rem]"
                       aria-hidden="true"
@@ -830,7 +830,7 @@ export function NextStepCard({ compact = false }: { compact?: boolean }) {
             <p
               className={
                 data.reason === "lowest_score"
-                  ? "mt-1 max-w-full whitespace-nowrap text-[10px] leading-tight text-sidebar-foreground/70 sm:mt-3 sm:text-[clamp(0.625rem,0.85vw,0.75rem)]"
+                  ? "mt-1 max-w-full break-words text-[10px] leading-tight text-sidebar-foreground/70 sm:mt-3 sm:text-[clamp(0.625rem,0.85vw,0.75rem)]"
                   : "mt-1 max-w-full text-[11px] leading-snug text-sidebar-foreground/70 sm:mt-3 sm:whitespace-normal sm:text-[clamp(0.625rem,0.85vw,0.75rem)]"
               }
             >
@@ -842,7 +842,7 @@ export function NextStepCard({ compact = false }: { compact?: boolean }) {
                   : t("Lowest skill score.")
                 : tNextStepReason(NEXT_STEP_REASON_TEXT[data.reason])}
             </p>
-            <p className="mt-1 line-clamp-2 text-xs text-sidebar-foreground/85 sm:mt-1 sm:line-clamp-1 sm:text-sm">
+            <p className="mt-1 break-words text-xs text-sidebar-foreground/85 sm:mt-1 sm:text-sm">
               {t("How to practice")}: <span className="font-semibold">{data.activity.title}</span>
             </p>
             {mainAvailable && (
@@ -872,7 +872,7 @@ export function NextStepCard({ compact = false }: { compact?: boolean }) {
               The priority, pills and reason line breathe evenly through the
               card's free height instead of crowding under the EVO label
               (user report). */}
-          <div className="col-span-2 flex flex-nowrap items-center gap-1.5 px-2.5 pb-2.5 sm:hidden">
+          <div className="col-span-2 flex flex-nowrap items-center gap-1.5 px-2.5 pb-2 sm:hidden">
             {shownFirstPill
               ? renderMobilePill(shownFirstPill)
               : firstPillReady

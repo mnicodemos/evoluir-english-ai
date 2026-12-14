@@ -850,7 +850,7 @@ function Dashboard() {
   const showSplash = isLoading || !profile || (!splashWaited && !blocksReady);
 
   return (
-    <AppShell dashboardLayout mobileOneScreen desktopOneScreen>
+    <AppShell dashboardLayout desktopOneScreen>
       {showSplash || !profile ? (
         <AppLoadingScreen />
       ) : (
@@ -863,7 +863,7 @@ function Dashboard() {
             lang={lang === "pt" ? "pt" : "en"}
             translate={t}
           />
-          <div className="dashboard-one-screen dashboard-home-layout flex h-full flex-col gap-[7px] lg:h-auto lg:grid lg:gap-[7px] xl:grid-rows-[4rem_3.25rem_6.2rem_minmax(0,1.2fr)_minmax(0,1fr)_minmax(5.5rem,auto)] xl:gap-5 xl:pb-5 2xl:gap-y-3 2xl:pb-2">
+          <div className="dashboard-one-screen dashboard-home-layout grid h-full min-h-0 grid-rows-[auto_auto_minmax(0,1fr)_auto] gap-[7px] lg:grid-rows-[3.5rem_auto_5.75rem_minmax(0,1.2fr)_minmax(0,1fr)_minmax(5.5rem,auto)] lg:gap-3 xl:grid-rows-[4rem_auto_6.2rem_minmax(0,1.2fr)_minmax(0,1fr)_minmax(5.5rem,auto)]">
             <header className="animate-rise min-w-0 xl:h-16">
               <EvoDailyReflection
                 userId={profile.id}
@@ -1042,7 +1042,7 @@ function Dashboard() {
               </div>
             </div>
 
-            <div className="order-2 flex min-h-0 min-w-0 flex-1 flex-col gap-[5px] lg:order-none lg:grid lg:grid-cols-12 lg:gap-3 xl:min-h-[17.5rem]">
+            <div className="order-2 flex min-h-0 min-w-0 flex-col gap-[5px] lg:order-none lg:grid lg:grid-cols-12 lg:gap-3">
               <section className="flex min-h-0 min-w-0 flex-1 flex-col lg:col-span-9 lg:flex lg:h-full lg:flex-col">
                 <NextStepCard compact />
               </section>
@@ -1072,11 +1072,11 @@ function Dashboard() {
                     />
                   </Link>
                 </div>
-                <div className="mt-3 grid h-[7.1rem] w-full flex-none -translate-y-2 grid-cols-[6rem_minmax(0,1fr)] items-center justify-center gap-x-1 gap-y-1.5 lg:mb-0 lg:mt-2 lg:h-auto lg:translate-y-0 lg:justify-normal lg:gap-x-2 lg:pl-0 lg:grid-cols-1 lg:items-center lg:gap-2 xl:min-h-0 xl:mt-1 xl:grid-cols-[5.5rem_minmax(0,1fr)] xl:gap-4 xl:gap-x-4 2xl:mt-2 2xl:grid-cols-[7rem_minmax(0,1fr)]">
-                  <div className="flex translate-x-[calc(2rem+6px)] flex-col items-center lg:mx-auto lg:translate-x-[6px] xl:mx-0">
+                <div className="mt-2 grid h-[5.75rem] w-full flex-none grid-cols-[5rem_minmax(0,1fr)] items-center justify-center gap-x-1 gap-y-1.5 lg:mb-0 lg:mt-2 lg:h-auto lg:translate-y-0 lg:justify-normal lg:gap-x-2 lg:pl-0 lg:grid-cols-1 lg:items-center lg:gap-2 xl:min-h-0 xl:mt-1 xl:grid-cols-[5.5rem_minmax(0,1fr)] xl:gap-4 xl:gap-x-4 2xl:mt-2 2xl:grid-cols-[7rem_minmax(0,1fr)]">
+                  <div className="flex translate-x-[calc(1rem+6px)] flex-col items-center lg:mx-auto lg:translate-x-[6px] xl:mx-0">
                     <div
                       className={cn(
-                        "relative grid size-[6.52rem] place-items-center justify-self-center text-brand-green lg:translate-y-2 lg:size-24 lg:justify-self-start 2xl:size-30",
+                        "relative grid size-[5.25rem] place-items-center justify-self-center text-brand-green lg:translate-y-2 lg:size-24 lg:justify-self-start 2xl:size-30",
                         celebrateGoal && "animate-celebrate",
                       )}
                     >
@@ -1257,9 +1257,10 @@ function Dashboard() {
             </div>
 
             <div className="order-3 grid min-w-0 gap-[5px] lg:order-none lg:grid-cols-12 lg:gap-3 xl:min-h-0">
-              {/* Phones: the mission strip carries the path; Practise by skill
-                would push the Home past one screen. */}
-              <div className="hidden min-w-0 lg:col-span-5 lg:block xl:h-full">
+              {/* Practise by skill stays on phones too (owner report,
+                2026-12-14: no graphic element leaves the Home); its compact
+                presentation fits the one page. */}
+              <div className="min-w-0 lg:col-span-5 xl:h-full">
                 <PathProgressCard compact />
               </div>
               <div className="hidden min-w-0 lg:col-span-4 lg:block xl:h-full">
