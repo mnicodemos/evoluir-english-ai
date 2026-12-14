@@ -783,7 +783,7 @@
    remain unchanged. The shell can still grow naturally if content needs it. */
 @media (min-width: 80rem) and (max-height: 52.5rem) {
   .dashboard-one-screen.dashboard-home-layout {
-    grid-template-rows: 3.5rem 3rem 5.25rem minmax(0, 1.2fr) minmax(0, 1fr) minmax(4.75rem, auto);
+    grid-template-rows: 3.5rem 5.25rem minmax(0, 1.2fr) minmax(0, 1fr) minmax(4.75rem, auto);
     row-gap: 0.5rem;
     padding-bottom: 0.5rem;
   }
@@ -855,7 +855,8 @@
    no way to scroll to it). The fixed bands, gaps and bottom row shrink and
    the EVO row loses its 17.5rem floor, so all six bands fit the viewport;
    nothing scrolls. Placed after the older compact-desktop blocks above so
-   it wins over their natural-height exception. Mobile is untouched. */
+   it wins over their natural-height exception. Mobile is untouched. The
+   mission is not a band: it lives in the header subtitle's own line. */
 @media (min-width: 80rem) and (max-height: 62rem) {
   .dashboard-shell:has(.dashboard-one-screen.dashboard-home-layout) {
     height: 100dvh;
@@ -873,65 +874,52 @@
     height: 100%;
     min-height: 0;
     flex: 1 1 auto;
-    grid-template-rows: 3.5rem auto 5.5rem minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 7rem);
+    grid-template-rows: 3.5rem 5.5rem minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 7rem);
     align-content: stretch;
     row-gap: 0.5rem;
     padding-bottom: 0.5rem;
   }
 
-  /* Mission strip: tighter vertical padding so it fits its 3rem band. */
-  .dashboard-one-screen.dashboard-home-layout > :nth-child(2) {
-    padding-block: 0.375rem;
-  }
-
   /* Indicator band and EVO row: drop their fixed height / floor. */
-  .dashboard-one-screen.dashboard-home-layout > :nth-child(3) {
+  .dashboard-one-screen.dashboard-home-layout > :nth-child(2) {
     height: auto;
     min-height: 0;
   }
 
-  .dashboard-one-screen.dashboard-home-layout > :nth-child(4) {
+  .dashboard-one-screen.dashboard-home-layout > :nth-child(3) {
     min-height: 0;
   }
 
   /* Bottom Life+/Aventuras row: cards and goal slots shrink to the band
      instead of forcing it past the viewport edge. */
-  .dashboard-one-screen.dashboard-home-layout > :nth-child(6) {
+  .dashboard-one-screen.dashboard-home-layout > :nth-child(5) {
     min-height: 0;
     overflow: hidden;
   }
 
-  .dashboard-one-screen.dashboard-home-layout > :nth-child(6) .card-soft {
+  .dashboard-one-screen.dashboard-home-layout > :nth-child(5) .card-soft {
     padding-block: 0.5rem;
   }
 
-  .dashboard-one-screen.dashboard-home-layout > :nth-child(6) li {
+  .dashboard-one-screen.dashboard-home-layout > :nth-child(5) li {
     min-height: 0;
   }
 }
 
 /* Home one page on shorter phones (360x740): every element stays, only the
-   vertical rhythm tightens — mission tiles, EVO image, progress ring area and
-   skill tiles shrink; no label is truncated or removed. */
+   vertical rhythm tightens — gaps and the skill tiles' padding shrink; block
+   heights and positions stay original and no label is truncated or removed.
+   The mission adds no height: it sits in the header subtitle's own line. */
 @media (max-width: 63.999rem) and (max-height: 50rem) {
   .dashboard-one-screen.dashboard-home-layout {
     gap: 0.375rem;
   }
 
-  .dashboard-one-screen.dashboard-home-layout > :nth-child(2) {
+  .dashboard-one-screen.dashboard-home-layout > :nth-child(4) {
     padding-block: 0.375rem;
   }
 
-  .dashboard-one-screen.dashboard-home-layout > :nth-child(2) a {
-    min-height: 3.5rem;
-    padding-block: 0.375rem;
-  }
-
-  .dashboard-one-screen.dashboard-home-layout > :nth-child(5) {
-    padding-block: 0.375rem;
-  }
-
-  .dashboard-one-screen.dashboard-home-layout > :nth-child(5) a {
+  .dashboard-one-screen.dashboard-home-layout > :nth-child(4) a {
     padding-block: 0.25rem;
   }
 }

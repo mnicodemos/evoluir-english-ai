@@ -863,12 +863,25 @@ function Dashboard() {
             lang={lang === "pt" ? "pt" : "en"}
             translate={t}
           />
-          <div className="dashboard-one-screen dashboard-home-layout grid h-full min-h-0 grid-rows-[auto_auto_auto_auto] content-start lg:content-stretch gap-[7px] lg:grid-rows-[3.5rem_auto_5.75rem_minmax(0,1.2fr)_minmax(0,1fr)_minmax(5.5rem,auto)] lg:gap-3 xl:grid-rows-[4rem_auto_6.2rem_minmax(0,1.2fr)_minmax(0,1fr)_minmax(5.5rem,auto)]">
+          <div className="dashboard-one-screen dashboard-home-layout flex h-full flex-col gap-[7px] lg:h-auto lg:grid lg:gap-[7px] xl:grid-rows-[4rem_7.59rem_minmax(min-content,1.2fr)_minmax(min-content,1fr)_minmax(6.5rem,auto)] xl:gap-5 xl:pb-5 2xl:gap-y-3 2xl:pb-2">
             <header className="animate-rise min-w-0 xl:h-16">
               <EvoDailyReflection
                 userId={profile.id}
                 name={profile.name}
                 placement="dashboard-header"
+                missionLine={
+                  <TodayMission
+                    translate={t}
+                    steps={todayMission({
+                      priorityLabel: progressNextStep?.activity.title ?? null,
+                      priorityTo: progressNextStep?.activity.to ?? null,
+                      priorityDone:
+                        minutesToday >= profile.daily_minutes && profile.daily_minutes > 0,
+                      reviewDue: mistakesDue + cardsDue,
+                      trackDone: (progress?.metrics.lessonsCompleted ?? 0) > 0,
+                    })}
+                  />
+                }
                 desktopSubtitleTrailing={
                   <div className="flex items-center gap-1.5">
                     <FirstWinChip profile={profile} translate={t} placement="desktop" />
@@ -958,21 +971,6 @@ function Dashboard() {
               />
             </header>
 
-            {/* Today's mission: 3 numbered steps, one primary CTA, readable
-              tiles. On phones every block keeps its original height (owner
-              report, 2026-12-14): natural grid rows, no footer, and the EVO
-              block is never squeezed into the remaining space. */}
-            <TodayMission
-              translate={t}
-              steps={todayMission({
-                priorityLabel: progressNextStep?.activity.title ?? null,
-                priorityTo: progressNextStep?.activity.to ?? null,
-                priorityDone: minutesToday >= profile.daily_minutes && profile.daily_minutes > 0,
-                reviewDue: mistakesDue + cardsDue,
-                trackDone: (progress?.metrics.lessonsCompleted ?? 0) > 0,
-              })}
-            />
-
             {/* The level selector has its own card, apart from the three
               indicators (user request), with the same gap as the cards below. */}
             {/* From 2xl Your week sits in the right column, over Today's
@@ -1043,8 +1041,8 @@ function Dashboard() {
               </div>
             </div>
 
-            <div className="order-2 flex min-h-0 min-w-0 flex-none flex-col gap-[5px] lg:order-none lg:grid lg:grid-cols-12 lg:gap-3">
-              <section className="flex min-h-0 min-w-0 flex-none flex-col lg:col-span-9 lg:flex lg:h-full lg:flex-col">
+            <div className="order-2 flex min-h-0 min-w-0 flex-1 flex-col gap-[5px] lg:order-none lg:grid lg:grid-cols-12 lg:gap-3 xl:min-h-[17.5rem]">
+              <section className="flex min-h-0 min-w-0 flex-1 flex-col lg:col-span-9 lg:flex lg:h-full lg:flex-col">
                 <NextStepCard compact />
               </section>
               <section
@@ -1258,9 +1256,6 @@ function Dashboard() {
             </div>
 
             <div className="order-3 grid min-w-0 gap-[5px] lg:order-none lg:grid-cols-12 lg:gap-3 xl:min-h-0">
-              {/* Practise by skill stays on phones too (owner report,
-                2026-12-14: no graphic element leaves the Home); its compact
-                presentation fits the one page. */}
               <div className="min-w-0 lg:col-span-5 xl:h-full">
                 <PathProgressCard compact />
               </div>

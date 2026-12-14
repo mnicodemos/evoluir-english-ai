@@ -11,6 +11,7 @@ describe("todayMission", () => {
       trackDone: false,
     });
     expect(steps.map((s) => s.key)).toEqual(["priority", "review", "track"]);
+    expect(steps.map((s) => s.shortLabel)).toEqual(["Priority", "Review", "Your track"]);
     expect(missionPrimaryStep(steps)?.key).toBe("review");
   });
 

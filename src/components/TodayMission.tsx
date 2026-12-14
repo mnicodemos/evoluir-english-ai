@@ -4,10 +4,14 @@ import { missionPrimaryStep, type MissionStep } from "@/lib/todayMission";
 import { cn } from "@/lib/utils";
 
 /**
- * Today's mission: 3 numbered step tiles, exactly one filled CTA (the first
- * open step). Labels and details wrap inside their tile — never truncated —
- * so the whole path stays readable on a 360 px phone (owner report,
- * 2026-12-14: the one-line strip cut every label with an ellipsis).
+ * Today's mission, rethought after the tile block overlapped the blocks
+ * below it on phones (owner report, 2026-12-14): it is NOT a block of its
+ * own and it moves nothing. It lives in the header subtitle's own line —
+ * space the Home already had — as three numbered step links, with exactly
+ * one primary step (the first still open) filled and named. On phones only
+ * the primary step's one-word label shows beside the numbers, so no label
+ * is ever truncated; from sm up every step is named with its minutes.
+ * The blocks below keep their original heights and positions.
  */
 export function TodayMission({
   steps,
@@ -18,25 +22,19 @@ export function TodayMission({
 }) {
   const primary = missionPrimaryStep(steps);
   return (
-    <section
+    <nav
       aria-label={translate("Today's mission")}
-      className="card-soft order-1 flex min-w-0 items-stretch gap-3 px-3 py-2.5 lg:order-none"
+      className="mt-0.5 flex min-w-0 items-center gap-1.5 whitespace-nowrap text-[11px] leading-tight text-muted-foreground sm:mt-1 sm:gap-2 sm:text-sm"
     >
-      <div className="hidden shrink-0 flex-col justify-center sm:flex">
-        <h2 className="font-display text-sm font-semibold leading-tight">
-          {translate("Today's mission")}
-        </h2>
-        {primary ? (
-          <p className="mt-0.5 text-[11px] leading-tight text-muted-foreground">
-            {steps.reduce((total, step) => total + step.minutes, 0)} min
-          </p>
-        ) : (
-          <p className="mt-0.5 text-[11px] font-semibold leading-tight text-brand-green">
-            {translate("Mission done")}
-          </p>
-        )}
-      </div>
-      <ol className="grid min-w-0 flex-1 grid-cols-3 gap-1.5 sm:gap-2">
+      <span className="font-semibold text-foreground/85">
+        {/* Phones keep it to one word so the line fits beside the header
+            icons without pushing or cutting anything. */}
+        <span className="sm:hidden">{translate("Mission")}</span>
+        <span className="hidden sm:inline">
+          {primary ? translate("Today's mission") : translate("Mission done")}
+        </span>
+      </span>
+      <ol className="flex min-w-0 items-center gap-1.5 sm:gap-2">
         {steps.map((step, index) => {
           const isPrimary = primary?.key === step.key;
           return (
@@ -45,59 +43,48 @@ export function TodayMission({
                 to={step.to}
                 aria-current={isPrimary ? "step" : undefined}
                 aria-label={`${translate(step.label)} · ${step.minutes} min`}
+                title={`${translate(step.label)} · ${step.minutes} min`}
                 className={cn(
-                  "flex h-full min-h-[4.25rem] flex-col justify-between gap-1.5 rounded-xl px-2.5 py-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/60 sm:min-h-[3.75rem]",
+                  "flex items-center gap-1 rounded-full py-0.5 pl-0.5 pr-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/60",
                   isPrimary
-                    ? "bg-brand-green text-black hover:bg-brand-green/90"
-                    : "bg-white/[0.04] text-foreground ring-1 ring-inset ring-white/10 hover:bg-white/[0.08]",
-                  step.done && "opacity-75",
+                    ? "font-semibold text-foreground"
+                    : "text-muted-foreground hover:text-foreground",
+                  step.done && "opacity-70",
                 )}
               >
-                <span className="flex items-center gap-1.5">
-                  <span
-                    className={cn(
-                      "grid size-5 shrink-0 place-items-center rounded-full border text-[11px] font-bold",
-                      step.done
-                        ? "border-brand-green bg-brand-green/15 text-brand-green"
-                        : isPrimary
-                          ? "border-black/40"
-                          : "border-border text-muted-foreground",
-                    )}
-                    aria-hidden="true"
-                  >
-                    {step.done ? <Check className="size-3" strokeWidth={3} /> : index + 1}
-                  </span>
-                  <span
-                    className={cn(
-                      "text-[10px] font-semibold leading-none",
-                      isPrimary ? "text-black/70" : "text-muted-foreground",
-                    )}
-                  >
-                    {step.minutes} min
-                  </span>
-                  {isPrimary ? (
-                    <ArrowRight className="ml-auto size-4 shrink-0" aria-hidden="true" />
-                  ) : null}
+                <span
+                  className={cn(
+                    "grid size-[18px] shrink-0 place-items-center rounded-full border text-[10px] font-bold leading-none sm:size-5 sm:text-[11px]",
+                    step.done
+                      ? "border-brand-green bg-brand-green/15 text-brand-green"
+                      : isPrimary
+                        ? "border-brand-green bg-brand-green text-black"
+                        : "border-border text-muted-foreground",
+                  )}
+                  aria-hidden="true"
+                >
+                  {step.done ? <Check className="size-3" strokeWidth={3} /> : index + 1}
                 </span>
-                <span className="min-w-0">
-                  <span className="block break-words text-[13px] font-semibold leading-tight">
+                {/* Phones name only the primary step (one word, never cut);
+                    wider screens name every step with its minutes. */}
+                <span className={cn("min-w-0", !isPrimary && "max-sm:hidden")}>
+                  <span className="sm:hidden">{translate(step.shortLabel)}</span>
+                  <span className="hidden sm:inline">
                     {translate(step.label)}
-                  </span>
-                  <span
-                    className={cn(
-                      "mt-0.5 block break-words text-[10px] leading-tight",
-                      isPrimary ? "text-black/70" : "text-muted-foreground",
-                    )}
-                  >
-                    {step.detailCount ? `${step.detailCount} · ` : null}
-                    {translate(step.detail)}
+                    <span className="text-muted-foreground"> · {step.minutes} min</span>
                   </span>
                 </span>
+                {isPrimary ? (
+                  <ArrowRight
+                    className="size-3.5 shrink-0 text-brand-green max-sm:hidden"
+                    aria-hidden="true"
+                  />
+                ) : null}
               </Link>
             </li>
           );
         })}
       </ol>
-    </section>
+    </nav>
   );
 }

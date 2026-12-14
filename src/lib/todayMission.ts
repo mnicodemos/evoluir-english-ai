@@ -1,6 +1,8 @@
 export type MissionStep = {
   key: "priority" | "review" | "track";
   label: string;
+  /** One-word label for the phone header line, where space is tight. */
+  shortLabel: string;
   detail: string;
   detailCount?: number;
   to: string;
@@ -22,6 +24,7 @@ export function todayMission(input: TodayMissionInput): MissionStep[] {
     {
       key: "priority",
       label: input.priorityLabel ?? "Your next step",
+      shortLabel: "Priority",
       detail: "EVO priority",
       to: input.priorityTo ?? "/dashboard",
       done: input.priorityDone,
@@ -30,6 +33,7 @@ export function todayMission(input: TodayMissionInput): MissionStep[] {
     {
       key: "review",
       label: "Review due",
+      shortLabel: "Review",
       detail: "Mistakes and cards",
       detailCount: input.reviewDue,
       to: "/mistakes",
@@ -39,6 +43,7 @@ export function todayMission(input: TodayMissionInput): MissionStep[] {
     {
       key: "track",
       label: "Continue your track",
+      shortLabel: "Your track",
       detail: "Next lesson",
       to: "/learning",
       done: input.trackDone,
