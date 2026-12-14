@@ -95,9 +95,7 @@ export async function approvedLessonVideo(key: string): Promise<LessonVideo | nu
  */
 async function foundLessonVideo(key: string): Promise<LessonVideo | null> {
   try {
-    const { data } = await (
-      await contentWriter()
-    )
+    const { data } = await (await contentWriter())
       .from("lessons")
       .select("video_url, video_duration_seconds")
       .eq("curriculum_key", key)

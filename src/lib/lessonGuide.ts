@@ -42,14 +42,16 @@ const SKILL_ATTENTION: Record<string, string> = {
 };
 
 function sentences(text: string): string[] {
-  return String(text ?? "")
-    .replace(/\s+/g, " ")
-    .split(/(?<=[.!?])\s+/)
-    .map((sentence) => sentence.trim())
-    // Only complete sentences: a stored summary cut mid-sentence (test
-    // report, 2026-12-14: A2/B1 guides ended phrases halfway) must not show
-    // its dangling fragment as if it were a finished line.
-    .filter((sentence) => sentence.length > 15 && /[.!?]["')\]]?$/.test(sentence));
+  return (
+    String(text ?? "")
+      .replace(/\s+/g, " ")
+      .split(/(?<=[.!?])\s+/)
+      .map((sentence) => sentence.trim())
+      // Only complete sentences: a stored summary cut mid-sentence (test
+      // report, 2026-12-14: A2/B1 guides ended phrases halfway) must not show
+      // its dangling fragment as if it were a finished line.
+      .filter((sentence) => sentence.length > 15 && /[.!?]["')\]]?$/.test(sentence))
+  );
 }
 
 function unique(items: string[]): string[] {
