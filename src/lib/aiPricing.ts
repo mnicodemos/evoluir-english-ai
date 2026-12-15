@@ -23,6 +23,15 @@ export const AI_MODEL_PRICING: Record<
     inputPricePerMillionTokens: 0.5,
     outputPricePerMillionTokens: 10.0,
   },
+  // Gemini 3.8 TTS (the voice since 2026-12-15, Interactions API): Google's
+  // list price read 2026-12-15, text in / audio out per 1M tokens. Both rates
+  // double on 2027-01-01 (Flash $1.00/$18.00, Lite $1.00/$12.00) — update
+  // this table then; the Admin re-prices from tokens, so past calls follow.
+  "gemini-3.8-flash-tts": { inputPricePerMillionTokens: 0.5, outputPricePerMillionTokens: 9.0 },
+  "gemini-3.8-flash-lite-tts": {
+    inputPricePerMillionTokens: 0.5,
+    outputPricePerMillionTokens: 6.0,
+  },
 };
 
 /**
