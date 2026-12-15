@@ -20,7 +20,13 @@ import { Progress } from "@/components/ui/progress";
 import { listeningLevelConfig } from "@/lib/listeningLevels";
 import { loadLessonPodcast } from "@/lib/reviewPodcast.functions";
 import { afterPodcastLine, PODCAST_SPEAKERS, transcriptLineVisible } from "@/lib/reviewPodcast";
-import { prepareSpeech, SpeechPartialError, speakEnglish, stopSpeaking } from "@/lib/speech";
+import {
+  prepareSpeech,
+  SpeechPartialError,
+  SpeechTimeoutError,
+  speakEnglish,
+  stopSpeaking,
+} from "@/lib/speech";
 import { transcribeAudio } from "@/lib/transcribe";
 import {
   cancelVoiceRecording,
@@ -198,9 +204,13 @@ export function LessonPodcast({
           // One more try after a short pause before the student sees an error.
           // Only the part not heard yet is asked again, so a line whose first
           // half already played (the challenge's question) is never repeated.
+          // A timeout already spent the whole voice budget (owner retest,
+          // 2026-12-15: retrying it kept "Preparando o áudio…" up for about
+          // 100 s): it goes straight to the error with Continue without audio.
+          if (error instanceof SpeechTimeoutError) throw error;
           if (run.current !== id) return;
           setWaiting(true);
-          await new Promise((resolve) => setTimeout(resolve, 2_000));
+          await new Promise((resolve) => setTimeout(resolve, 1_000));
           if (run.current !== id) return;
           await speakLine(error instanceof SpeechPartialError ? error.remaining : line.text);
         }
