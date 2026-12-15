@@ -108,11 +108,30 @@ const SPEECH_REJOIN_GRACE_MS = 400;
  * unlocks from the written answer; the lesson offers continuing without
  * audio) instead of waiting forever.
  */
-export const SPEECH_SESSION_MS = 8_000;
-export const SPEECH_FIRST_AUDIO_MS = 15_000;
+export const SPEECH_SESSION_MS = 3_000;
+export const SPEECH_FIRST_AUDIO_MS = 6_000;
 /** A stalled audio stream is dropped after this long without new sound. */
-export const SPEECH_STALL_MS = 20_000;
-export const SPEECH_TOTAL_MS = 45_000;
+export const SPEECH_STALL_MS = 6_000;
+export const SPEECH_TOTAL_MS = 12_000;
+/**
+ * One budget for the whole request, retries and pauses included (owner
+ * retest, 2026-12-15: two 45 s streams back to back still left the lesson
+ * line on "Preparando o áudio desta fala…" for about 100 s before the error
+ * path). A retry only starts when a useful first-sound window still fits,
+ * so the screen always reaches its fallback — browser voice where allowed,
+ * the written answer / Continue without audio where it is not — in seconds.
+ */
+export const SPEECH_REQUEST_MS = 14_000;
+
+/** Milliseconds left in the whole-request budget; <= 0 means it is spent. */
+export function speechRequestRemainingMs(startedAt: number, now: number): number {
+  return startedAt + SPEECH_REQUEST_MS - now;
+}
+
+/** A retry fits only if, after its pause, a first sound could still arrive. */
+export function speechRetryFits(startedAt: number, now: number, pauseMs: number): boolean {
+  return speechRequestRemainingMs(startedAt, now) > pauseMs + SPEECH_FIRST_AUDIO_MS;
+}
 
 /** The voice did not answer in time; retrying the same request is pointless. */
 export class SpeechTimeoutError extends Error {
@@ -350,16 +369,22 @@ async function requestSpeech(
   // while anyone is still waiting for it.
   const requestController = new AbortController();
   const requestSignal = requestController.signal;
+  const requestStartedAt = Date.now();
 
   // One stream from /api/speech. The voice model now and then answers with no
   // sound at all (about 1 in 10 in the Admin alerts); that answer is asked
   // again once, before the student sees an error.
   const fetchOnce = async () => {
+    const remainingMs = speechRequestRemainingMs(requestStartedAt, Date.now());
+    if (remainingMs <= 0) throw new SpeechTimeoutError();
     let sessionTimer: ReturnType<typeof setTimeout> | undefined;
     const { data } = await Promise.race([
       supabase.auth.getSession(),
       new Promise<never>((_, reject) => {
-        sessionTimer = setTimeout(() => reject(new SpeechTimeoutError()), SPEECH_SESSION_MS);
+        sessionTimer = setTimeout(
+          () => reject(new SpeechTimeoutError()),
+          Math.min(SPEECH_SESSION_MS, remainingMs),
+        );
       }),
     ]).finally(() => clearTimeout(sessionTimer));
     const token = data.session?.access_token;
@@ -374,10 +399,16 @@ async function requestSpeech(
     const onRequestAbort = () => fetchController.abort();
     if (requestSignal.aborted) fetchController.abort();
     else requestSignal.addEventListener("abort", onRequestAbort, { once: true });
-    const deadlineTimer = setTimeout(() => {
-      timedOut = true;
-      fetchController.abort();
-    }, SPEECH_TOTAL_MS);
+    const deadlineTimer = setTimeout(
+      () => {
+        timedOut = true;
+        fetchController.abort();
+      },
+      Math.min(
+        SPEECH_TOTAL_MS,
+        Math.max(0, speechRequestRemainingMs(requestStartedAt, Date.now())),
+      ),
+    );
     try {
       return await fetchStream(
         startedAt,
@@ -535,8 +566,11 @@ async function requestSpeech(
       if (error instanceof SpeechTimeoutError) throw error;
       if (error instanceof SpeechLimitHit) {
         // Asked again once after a short wait, before any notice (owner
-        // request, 2026-12-11): most of these pass by themselves.
-        await wait(voiceLimitRetryWaitMs(error.retryAfterSeconds));
+        // request, 2026-12-11): most of these pass by themselves. Only while
+        // the whole-request budget still leaves room for a first sound.
+        const pauseMs = voiceLimitRetryWaitMs(error.retryAfterSeconds);
+        if (!speechRetryFits(requestStartedAt, Date.now(), pauseMs)) throw limitReached(error);
+        await wait(pauseMs);
         try {
           first = await fetchOnce();
         } catch (again) {
@@ -553,20 +587,26 @@ async function requestSpeech(
         // A passing provider error (5xx), or a refusal because the previous audio
         // is still closing, is asked again once, after a pause.
         const passing = error instanceof SpeechHttpError && PASSING_REFUSALS.has(error.code);
+        const pauseMs = passing ? 2_500 : 1_500;
         if (
           !(error instanceof SpeechHttpError) ||
           (error.status < 500 && !passing) ||
           requestSignal.aborted ||
-          Date.now() < aiSpeechUnavailableUntil
+          Date.now() < aiSpeechUnavailableUntil ||
+          !speechRetryFits(requestStartedAt, Date.now(), pauseMs)
         )
           throw error;
-        await wait(passing ? 2_500 : 1_500);
+        await wait(pauseMs);
         first = await fetchOnce();
       }
     }
     let { chunks, streamError } = first;
     // No sound, or audio the server refused as not being this text's reading.
-    if (streamError && !requestSignal.aborted) {
+    if (
+      streamError &&
+      !requestSignal.aborted &&
+      speechRetryFits(requestStartedAt, Date.now(), 1_500)
+    ) {
       // A short pause first, so the voice service's "too quickly" guard lets it through.
       await wait(1_500);
       if (chunks.length > 0) onReset?.();
@@ -716,7 +756,7 @@ async function speakWithBrowser(value: string, rate = 1): Promise<void> {
     // A queue stuck "speaking" (a known Chrome hang) is also given up on
     // after the time this text could plausibly take to read aloud.
     const words = value.split(/\s+/).filter(Boolean).length;
-    const capMs = Math.min(90_000, Math.max(8_000, 3_000 + (words * 700) / clampRate(rate)));
+    const capMs = Math.min(45_000, Math.max(4_000, 1_500 + (words * 450) / clampRate(rate)));
     const startedAt = Date.now();
     const timer = window.setInterval(() => {
       if (!synth.speaking && !synth.pending) finish();
