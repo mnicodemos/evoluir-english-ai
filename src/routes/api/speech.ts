@@ -145,9 +145,7 @@ export const Route = createFileRoute("/api/speech")({
               body: ttsInteractionBody(model, parsed.data.text, voiceName),
               signal: upstreamController.signal,
             },
-          ).catch((error: unknown) =>
-            error instanceof Error ? error : new Error(String(error)),
-          );
+          ).catch((error: unknown) => (error instanceof Error ? error : new Error(String(error))));
         const upstreamRequest = startUpstream(GEMINI_TTS_MODEL);
 
         let ticket;

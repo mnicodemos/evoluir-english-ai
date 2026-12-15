@@ -76,7 +76,11 @@ export function parseTtsStreamEvent(data: string): TtsStreamEvent {
     return {};
   }
   const event: TtsStreamEvent = {};
-  if (payload.event_type === "step.delta" && payload.delta?.type === "audio" && payload.delta.data) {
+  if (
+    payload.event_type === "step.delta" &&
+    payload.delta?.type === "audio" &&
+    payload.delta.data
+  ) {
     event.audio = payload.delta.data;
   }
   const usage = payload.interaction?.usage;
