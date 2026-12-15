@@ -1342,6 +1342,11 @@ const baseUiPt: Record<string, string> = {
   "Your English level": "Seu nível de inglês",
   "Your CEFR level": "Seu nível CEFR",
   "Current level": "Nível atual",
+  Student: "Aluno",
+  "Last login": "Último login",
+  "Time in last login": "Tempo no último login",
+  "Not tracked yet": "Ainda não registrado",
+  "Student activity": "Atividade do aluno",
   "Your starting level": "Seu nível inicial",
   "Everything was reset to zero so you start this level fresh.":
     "Tudo foi zerado para você começar este nível do zero.",

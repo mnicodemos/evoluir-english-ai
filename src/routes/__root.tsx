@@ -13,6 +13,7 @@ import {
 import { useEffect, useLayoutEffect, type ReactNode } from "react";
 
 import { Toaster } from "@/components/ui/sonner";
+import { SessionHeartbeat } from "@/components/SessionHeartbeat";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { UiLangProvider, useUiLang } from "@/lib/uiLang";
@@ -298,6 +299,7 @@ function RootComponent() {
       <ScrollToTop />
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
+      <SessionHeartbeat />
       <Toaster
         className="dashboard-shell dark"
         position="top-right"
