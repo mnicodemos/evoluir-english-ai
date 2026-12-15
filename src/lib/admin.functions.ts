@@ -8,6 +8,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { latencyByDay } from "@/lib/aiLatencyTrend";
 import { estimateAiCost } from "@/lib/aiPricing";
 import { studyToday } from "@/lib/today";
+import { sessionDurationMinutes } from "@/lib/sessionHeartbeat";
 import { assertCampaignDeliveryCanStart } from "@/lib/email-templates/campaign-delivery";
 
 async function hasAdminRole(
@@ -136,6 +137,23 @@ export const listRegisteredUsers = createServerFn({ method: "GET" })
       );
     }
     const campaign = new Set(((grants ?? []) as { user_id: string }[]).map((row) => row.user_id));
+    // Session heartbeats (migration 0127) feed "Time in last login"; before
+    // the migration is applied the read fails and the column keeps its
+    // "Not tracked yet" fallback instead of breaking the panel.
+    const sessionMinutes = new Map<string, number | null>();
+    if (ids.length) {
+      // The table is not in the generated DB types yet.
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const { data: heartbeatRows, error: heartbeatError } = await (supabaseAdmin as any)
+        .from("user_session_heartbeats")
+        .select("user_id, accumulated_seconds")
+        .in("user_id", ids);
+      if (!heartbeatError) {
+        for (const row of heartbeatRows ?? []) {
+          sessionMinutes.set(row.user_id, sessionDurationMinutes(row.accumulated_seconds));
+        }
+      }
+    }
     const lastLogin = new Map(
       (authUsers.data?.users ?? []).map((user) => [user.id, user.last_sign_in_at ?? null]),
     );
@@ -168,7 +186,7 @@ export const listRegisteredUsers = createServerFn({ method: "GET" })
           campaign: campaign.has(row.id),
           lastLoginAt: lastLogin.get(row.id) ?? null,
           currentLevel: levels.get(row.id) ?? row.level ?? null,
-          lastLoginDurationMinutes: null,
+          lastLoginDurationMinutes: sessionMinutes.get(row.id) ?? null,
         };
       }),
     };
