@@ -123,14 +123,47 @@ export const SPEECH_TOTAL_MS = 12_000;
  */
 export const SPEECH_REQUEST_MS = 14_000;
 
+export type SpeechDeadlines = {
+  firstAudioMs: number;
+  totalMs: number;
+  requestMs: number;
+};
+
+/**
+ * Deadlines grow with the line (owner test, 2026-12-15: the C2 lesson's last
+ * lines are long theoretical sentences, and the flat 6 s first-sound / 12 s
+ * stream / 14 s request budget cut their generation off, so the audio failed
+ * on every retry and the quiz stayed locked). Short lines keep the fast
+ * fallback above; a long block gets time proportional to its length, capped
+ * so a dead voice still reaches the error path.
+ */
+export function speechDeadlinesFor(text: string): SpeechDeadlines {
+  const extra = Math.max(0, text.trim().length - 120);
+  const firstAudioMs = Math.min(18_000, SPEECH_FIRST_AUDIO_MS + extra * 30);
+  const totalMs = Math.min(40_000, SPEECH_TOTAL_MS + extra * 70);
+  return { firstAudioMs, totalMs, requestMs: Math.min(45_000, totalMs + 2_000) };
+}
+
 /** Milliseconds left in the whole-request budget; <= 0 means it is spent. */
-export function speechRequestRemainingMs(startedAt: number, now: number): number {
-  return startedAt + SPEECH_REQUEST_MS - now;
+export function speechRequestRemainingMs(
+  startedAt: number,
+  now: number,
+  requestMs: number = SPEECH_REQUEST_MS,
+): number {
+  return startedAt + requestMs - now;
 }
 
 /** A retry fits only if, after its pause, a first sound could still arrive. */
-export function speechRetryFits(startedAt: number, now: number, pauseMs: number): boolean {
-  return speechRequestRemainingMs(startedAt, now) > pauseMs + SPEECH_FIRST_AUDIO_MS;
+export function speechRetryFits(
+  startedAt: number,
+  now: number,
+  pauseMs: number,
+  deadlines: SpeechDeadlines = speechDeadlinesFor(""),
+): boolean {
+  return (
+    speechRequestRemainingMs(startedAt, now, deadlines.requestMs) >
+    pauseMs + deadlines.firstAudioMs
+  );
 }
 
 /** The voice did not answer in time; retrying the same request is pointless. */
@@ -150,10 +183,11 @@ export function speechStreamWaitMs(
   startedAt: number,
   lastAudioAt: number | null,
   now: number,
+  deadlines: SpeechDeadlines = speechDeadlinesFor(""),
 ): number {
   const soundDeadline =
-    lastAudioAt === null ? startedAt + SPEECH_FIRST_AUDIO_MS : lastAudioAt + SPEECH_STALL_MS;
-  return Math.min(soundDeadline, startedAt + SPEECH_TOTAL_MS) - now;
+    lastAudioAt === null ? startedAt + deadlines.firstAudioMs : lastAudioAt + SPEECH_STALL_MS;
+  return Math.min(soundDeadline, startedAt + deadlines.totalMs) - now;
 }
 
 /** The voice's per-minute limit answered: asked again once before the pause. */
@@ -370,12 +404,13 @@ async function requestSpeech(
   const requestController = new AbortController();
   const requestSignal = requestController.signal;
   const requestStartedAt = Date.now();
+  const deadlines = speechDeadlinesFor(value);
 
   // One stream from /api/speech. The voice model now and then answers with no
   // sound at all (about 1 in 10 in the Admin alerts); that answer is asked
   // again once, before the student sees an error.
   const fetchOnce = async () => {
-    const remainingMs = speechRequestRemainingMs(requestStartedAt, Date.now());
+    const remainingMs = speechRequestRemainingMs(requestStartedAt, Date.now(), deadlines.requestMs);
     if (remainingMs <= 0) throw new SpeechTimeoutError();
     let sessionTimer: ReturnType<typeof setTimeout> | undefined;
     const { data } = await Promise.race([
@@ -405,8 +440,8 @@ async function requestSpeech(
         fetchController.abort();
       },
       Math.min(
-        SPEECH_TOTAL_MS,
-        Math.max(0, speechRequestRemainingMs(requestStartedAt, Date.now())),
+        deadlines.totalMs,
+        Math.max(0, speechRequestRemainingMs(requestStartedAt, Date.now(), deadlines.requestMs)),
       ),
     );
     try {
@@ -505,7 +540,7 @@ async function requestSpeech(
       // Keep-alives do not count as sound: the wait is measured from the last
       // audio delta (or the start, for the first one), never from the last
       // chunk of any kind.
-      const waitMs = speechStreamWaitMs(startedAt, lastAudioAt(), Date.now());
+      const waitMs = speechStreamWaitMs(startedAt, lastAudioAt(), Date.now(), deadlines);
       if (waitMs <= 0) {
         void reader.cancel().catch(() => undefined);
         throw new SpeechTimeoutError();
@@ -569,7 +604,7 @@ async function requestSpeech(
         // request, 2026-12-11): most of these pass by themselves. Only while
         // the whole-request budget still leaves room for a first sound.
         const pauseMs = voiceLimitRetryWaitMs(error.retryAfterSeconds);
-        if (!speechRetryFits(requestStartedAt, Date.now(), pauseMs)) throw limitReached(error);
+        if (!speechRetryFits(requestStartedAt, Date.now(), pauseMs, deadlines)) throw limitReached(error);
         await wait(pauseMs);
         try {
           first = await fetchOnce();
@@ -593,7 +628,7 @@ async function requestSpeech(
           (error.status < 500 && !passing) ||
           requestSignal.aborted ||
           Date.now() < aiSpeechUnavailableUntil ||
-          !speechRetryFits(requestStartedAt, Date.now(), pauseMs)
+          !speechRetryFits(requestStartedAt, Date.now(), pauseMs, deadlines)
         )
           throw error;
         await wait(pauseMs);
@@ -605,7 +640,7 @@ async function requestSpeech(
     if (
       streamError &&
       !requestSignal.aborted &&
-      speechRetryFits(requestStartedAt, Date.now(), 1_500)
+      speechRetryFits(requestStartedAt, Date.now(), 1_500, deadlines)
     ) {
       // A short pause first, so the voice service's "too quickly" guard lets it through.
       await wait(1_500);

@@ -5,6 +5,7 @@ import {
   SPEECH_REQUEST_MS,
   SPEECH_STALL_MS,
   SPEECH_TOTAL_MS,
+  speechDeadlinesFor,
   speechRequestRemainingMs,
   speechRetryFits,
   speechStreamWaitMs,
@@ -47,5 +48,29 @@ describe("whole-request voice budget", () => {
     expect(speechRetryFits(0, 1_000, 1_500)).toBe(true);
     expect(speechRetryFits(0, SPEECH_REQUEST_MS - 5_000, 1_500)).toBe(false);
     expect(speechRetryFits(0, SPEECH_REQUEST_MS, 0)).toBe(false);
+  });
+});
+
+describe("speechDeadlinesFor", () => {
+  it("keeps short lines on the fast fallback budget", () => {
+    expect(speechDeadlinesFor("City")).toEqual({
+      firstAudioMs: SPEECH_FIRST_AUDIO_MS,
+      totalMs: SPEECH_TOTAL_MS,
+      requestMs: SPEECH_REQUEST_MS,
+    });
+  });
+
+  it("gives a long C2 line time proportional to its length, capped", () => {
+    const long = "x".repeat(440);
+    const deadlines = speechDeadlinesFor(long);
+    expect(deadlines.firstAudioMs).toBeGreaterThan(SPEECH_FIRST_AUDIO_MS);
+    expect(deadlines.totalMs).toBeGreaterThan(SPEECH_TOTAL_MS);
+    expect(deadlines.requestMs).toBeGreaterThan(deadlines.totalMs);
+    const huge = speechDeadlinesFor("x".repeat(5_000));
+    expect(huge.firstAudioMs).toBeLessThanOrEqual(18_000);
+    expect(huge.totalMs).toBeLessThanOrEqual(40_000);
+    expect(huge.requestMs).toBeLessThanOrEqual(45_000);
+    // The stream wait honours the longer deadlines for that line.
+    expect(speechStreamWaitMs(0, null, SPEECH_FIRST_AUDIO_MS, deadlines)).toBeGreaterThan(0);
   });
 });
