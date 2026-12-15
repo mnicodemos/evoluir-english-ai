@@ -99,6 +99,44 @@ const pendingAudio = new Map<string, PendingAudio>();
 /** After the last listener leaves, a moment for a new tap on the same audio to join. */
 const SPEECH_REJOIN_GRACE_MS = 400;
 
+/**
+ * Every wait for the voice is bounded (owner report, 2026-12-15: the lesson
+ * audio sat on "Preparando o áudio desta fala…" and a flashcard on "Tocando…"
+ * for minutes, so the quiz never unlocked). A stream that sends only
+ * keep-alives, a fetch that never answers, or a session read that hangs now
+ * fails in seconds and the screen shows its error path (the flashcard rating
+ * unlocks from the written answer; the lesson offers continuing without
+ * audio) instead of waiting forever.
+ */
+export const SPEECH_SESSION_MS = 8_000;
+export const SPEECH_FIRST_AUDIO_MS = 15_000;
+/** A stalled audio stream is dropped after this long without new sound. */
+export const SPEECH_STALL_MS = 20_000;
+export const SPEECH_TOTAL_MS = 45_000;
+
+/** The voice did not answer in time; retrying the same request is pointless. */
+export class SpeechTimeoutError extends Error {
+  constructor() {
+    super("Audio stopped arriving.");
+  }
+}
+
+/**
+ * Milliseconds left before a speech stream is given up on: the first sound
+ * must arrive within SPEECH_FIRST_AUDIO_MS, later sound within
+ * SPEECH_STALL_MS of the previous sound (keep-alives do not extend it), and
+ * the whole stream within SPEECH_TOTAL_MS. <= 0 means the wait is over.
+ */
+export function speechStreamWaitMs(
+  startedAt: number,
+  lastAudioAt: number | null,
+  now: number,
+): number {
+  const soundDeadline =
+    lastAudioAt === null ? startedAt + SPEECH_FIRST_AUDIO_MS : lastAudioAt + SPEECH_STALL_MS;
+  return Math.min(soundDeadline, startedAt + SPEECH_TOTAL_MS) - now;
+}
+
 /** The voice's per-minute limit answered: asked again once before the pause. */
 class SpeechLimitHit extends Error {
   constructor(
@@ -317,10 +355,53 @@ async function requestSpeech(
   // sound at all (about 1 in 10 in the Admin alerts); that answer is asked
   // again once, before the student sees an error.
   const fetchOnce = async () => {
-    const { data } = await supabase.auth.getSession();
+    let sessionTimer: ReturnType<typeof setTimeout> | undefined;
+    const { data } = await Promise.race([
+      supabase.auth.getSession(),
+      new Promise<never>((_, reject) => {
+        sessionTimer = setTimeout(() => reject(new SpeechTimeoutError()), SPEECH_SESSION_MS);
+      }),
+    ]).finally(() => clearTimeout(sessionTimer));
     const token = data.session?.access_token;
     if (!token) throw new Error("Please sign in again to use audio.");
 
+    // The whole answer (headers and stream) shares one deadline, so a fetch
+    // that never starts answering cannot hang the screen either.
+    const startedAt = Date.now();
+    let lastAudioAt: number | null = null;
+    let timedOut = false;
+    const fetchController = new AbortController();
+    const onRequestAbort = () => fetchController.abort();
+    if (requestSignal.aborted) fetchController.abort();
+    else requestSignal.addEventListener("abort", onRequestAbort, { once: true });
+    const deadlineTimer = setTimeout(() => {
+      timedOut = true;
+      fetchController.abort();
+    }, SPEECH_TOTAL_MS);
+    try {
+      return await fetchStream(
+        startedAt,
+        () => lastAudioAt,
+        (at) => (lastAudioAt = at),
+        token,
+        fetchController.signal,
+      );
+    } catch (error) {
+      if (timedOut) throw new SpeechTimeoutError();
+      throw error;
+    } finally {
+      clearTimeout(deadlineTimer);
+      requestSignal.removeEventListener("abort", onRequestAbort);
+    }
+  };
+
+  const fetchStream = async (
+    startedAt: number,
+    lastAudioAt: () => number | null,
+    markAudio: (at: number) => void,
+    token: string,
+    signal: AbortSignal,
+  ) => {
     const response = await fetch("/api/speech", {
       method: "POST",
       headers: {
@@ -332,7 +413,7 @@ async function requestSpeech(
         cacheable: cacheMode === "persistent",
         ...(voice === "evo" ? {} : { voice }),
       }),
-      signal: requestSignal,
+      signal,
     });
     if (!response.ok || !response.body) {
       const body = (await response.json().catch(() => null)) as {
@@ -375,6 +456,7 @@ async function requestSpeech(
             message?: string;
           };
           if (payload.type === "speech.audio.delta" && payload.audio) {
+            markAudio(Date.now());
             const decoded = decodeBase64(payload.audio);
             chunks.push(decoded);
             onChunk?.(decoded);
@@ -389,12 +471,20 @@ async function requestSpeech(
 
     const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
     while (true) {
+      // Keep-alives do not count as sound: the wait is measured from the last
+      // audio delta (or the start, for the first one), never from the last
+      // chunk of any kind.
+      const waitMs = speechStreamWaitMs(startedAt, lastAudioAt(), Date.now());
+      if (waitMs <= 0) {
+        void reader.cancel().catch(() => undefined);
+        throw new SpeechTimeoutError();
+      }
       let stallTimer: ReturnType<typeof setTimeout> | undefined;
       const stalled = new Promise<never>((_, reject) => {
         stallTimer = setTimeout(() => {
           void reader.cancel().catch(() => undefined);
-          reject(new Error("Audio stopped arriving."));
-        }, SPEECH_STALL_MS);
+          reject(new SpeechTimeoutError());
+        }, waitMs);
       });
       const { value: chunk, done } = await Promise.race([reader.read(), stalled]).finally(() =>
         clearTimeout(stallTimer),
@@ -442,6 +532,7 @@ async function requestSpeech(
     try {
       first = await fetchOnce();
     } catch (error) {
+      if (error instanceof SpeechTimeoutError) throw error;
       if (error instanceof SpeechLimitHit) {
         // Asked again once after a short wait, before any notice (owner
         // request, 2026-12-11): most of these pass by themselves.
@@ -524,9 +615,6 @@ async function requestSpeech(
 export const PLAYBACK_END_GRACE_MS = 2_500;
 /** How long a blocked audio output is given to wake up before the voice call fails. */
 export const AUDIO_RESUME_WAIT_MS = 1_500;
-/** A stalled audio stream is dropped after this long without new sound. */
-export const SPEECH_STALL_MS = 20_000;
-
 /**
  * Resolves once the scheduled sound has played. Waiting only for `onended`
  * froze AI Speaking: that event never fires again for a sound that already
@@ -625,8 +713,17 @@ async function speakWithBrowser(value: string, rate = 1): Promise<void> {
     };
 
     // Some browsers never fire onend; resolve once the speech queue is idle.
+    // A queue stuck "speaking" (a known Chrome hang) is also given up on
+    // after the time this text could plausibly take to read aloud.
+    const words = value.split(/\s+/).filter(Boolean).length;
+    const capMs = Math.min(90_000, Math.max(8_000, 3_000 + (words * 700) / clampRate(rate)));
+    const startedAt = Date.now();
     const timer = window.setInterval(() => {
       if (!synth.speaking && !synth.pending) finish();
+      else if (Date.now() - startedAt >= capMs) {
+        synth.cancel();
+        finish();
+      }
     }, 400) as unknown as number;
 
     try {
@@ -850,7 +947,12 @@ export async function speakEnglish(text: string, options: SpeechOptions = {}): P
     }
 
     if (requestId !== playRequest) return;
-    if (context.state === "suspended") await context.resume();
+    if (context.state === "suspended") {
+      await Promise.race([
+        context.resume().catch(() => undefined),
+        new Promise<void>((resolve) => window.setTimeout(resolve, AUDIO_RESUME_WAIT_MS)),
+      ]);
+    }
     const finalSource: AudioBufferSourceNode | undefined = lastSource;
     if (!finalSource) throw new Error("Audio could not start on this device. Please tap again.");
     const remainingMs = Math.max(0, playhead - context.currentTime) * 1000;
