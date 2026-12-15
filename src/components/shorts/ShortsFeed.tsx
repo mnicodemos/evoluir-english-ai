@@ -264,6 +264,9 @@ function ShortSlide({
 }) {
   const reel = video.url ? reelEmbedUrl(video.url) : null;
   const vimeo = !reel && video.url ? vimeoEmbedUrl(video.url) : null;
+  // "Conheça o app" tutorials are static mp4 files (public/shorts-tutoriais).
+  const mp4 = !reel && !vimeo && video.url?.endsWith(".mp4") ? video.url : null;
+  const mp4Ref = useRef<HTMLVideoElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const [paused, setPaused] = useState(false);
   const [burst, setBurst] = useState(0);
@@ -389,7 +392,10 @@ function ShortSlide({
     lastTap.current = now;
     tapTimer.current = window.setTimeout(() => {
       tapTimer.current = null;
-      tellVimeo(paused ? "play" : "pause");
+      if (mp4Ref.current) {
+        if (paused) void mp4Ref.current.play().catch(() => undefined);
+        else mp4Ref.current.pause();
+      } else tellVimeo(paused ? "play" : "pause");
       setPaused(!paused);
     }, DOUBLE_TAP_MS);
   };
@@ -410,7 +416,17 @@ function ShortSlide({
         className="relative overflow-hidden bg-neutral-950 sm:rounded-2xl"
         style={{ aspectRatio: "9 / 16", height: "min(100dvh, calc(100vw * 16 / 9))" }}
       >
-        {active && src ? (
+        {active && mp4 ? (
+          <video
+            ref={mp4Ref}
+            className="absolute inset-0 size-full object-cover"
+            src={mp4}
+            title={video.title}
+            autoPlay
+            loop
+            playsInline
+          />
+        ) : active && src ? (
           <iframe
             ref={frame}
             className="absolute inset-0 size-full"
@@ -426,7 +442,7 @@ function ShortSlide({
           </div>
         )}
 
-        {active && vimeo ? (
+        {active && (vimeo || mp4) ? (
           <button
             type="button"
             onClick={onTap}
