@@ -20,7 +20,8 @@ export const GEMINI_TTS_FALLBACK_MODEL = "gemini-3.8-flash-lite-tts";
 export const GEMINI_TTS_VOICES = { evo: "Kore", host: "Puck" } as const;
 
 /** Delivery direction for every line; the transcript itself stays verbatim. */
-export const TTS_STYLE = "clearly and naturally in English for a Brazilian learner";
+export const TTS_STYLE =
+  "clearly and naturally in English for a Brazilian learner, reading the text exactly as written, never translating it or adding words";
 
 /** The Interactions request body for one line, streamed as raw PCM. */
 export function ttsInteractionBody(model: string, text: string, voiceName: string): string {

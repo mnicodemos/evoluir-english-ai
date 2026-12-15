@@ -162,8 +162,14 @@ export function LessonPodcast({
     list.scrollTo({ top: item.offsetTop - list.offsetTop - 8, behavior: "smooth" });
   }, [current]);
 
-  /** Plays from a line to the end, or only that line (single, the ↻ button). */
-  async function playFrom(start: number, single = false) {
+  /**
+   * Plays from a line to the end, or only that line (single, the ↻ button).
+   * After the student chose Continue without audio once, later lines that
+   * also fail count as read and playback moves on (owner test, 2026-12-15:
+   * the C2 lesson's last lines failed one after another, each demanding its
+   * own Continue tap, so the lesson could not be concluded).
+   */
+  async function playFrom(start: number, single = false, continueOnFailure = false) {
     const id = ++run.current;
     setStarted(true);
     setPlaybackError(null);
@@ -217,6 +223,20 @@ export function LessonPodcast({
       } catch (error) {
         if (run.current !== id) return;
         setWaiting(false);
+        if (continueOnFailure && !single) {
+          const percent = Math.floor(((index + 1) / lines.length) * 4) * 25;
+          if (percent > reported.current) {
+            reported.current = percent;
+            onProgress(percent);
+          }
+          const after = afterPodcastLine(line, !!next, false);
+          if (after.kind === "turn") {
+            setTurn(index);
+            setPlaying(false);
+            return;
+          }
+          continue;
+        }
         setPlaybackError(
           error instanceof Error
             ? error.message
@@ -305,7 +325,7 @@ export function LessonPodcast({
       setPlaying(false);
       return;
     }
-    if (hasNext) void playFrom(index + 1);
+    if (hasNext) void playFrom(index + 1, false, true);
     else setPlaying(false);
   }
 

@@ -46,7 +46,8 @@ const requestSchema = z.object({
  * regenerated once by the new one instead of being served forever. A cached
  * audio that is not a believable reading of its text is ignored and replaced.
  */
-const TTS_CACHE_PROMPT_KEY = "Say clearly and naturally in English for a Brazilian learner:";
+const TTS_CACHE_PROMPT_KEY =
+  "Say clearly and naturally in English for a Brazilian learner, exactly as written, never translating:";
 
 export const Route = createFileRoute("/api/speech")({
   server: {
