@@ -17,6 +17,7 @@ import { findLevel, isReviewLevel, LEVELS } from "@/lib/level";
 import { reelEmbedUrl, shortsNewestFirst, type PremiumVideo } from "@/lib/premiumVideos";
 import { cleanVimeoPlayerUrl, vimeoEmbedUrl } from "@/lib/lessonVideoDisplay";
 import { loadPremiumVideos } from "@/lib/premiumVideos.functions";
+import { isTutorialShortId, tutorialShortsForLevel } from "@/lib/tutorialShorts";
 import { recordVideoView, type VideoSocialCounts } from "@/lib/premiumVideoSocial.functions";
 import { studyToday } from "@/lib/today";
 import { cn } from "@/lib/utils";
@@ -73,15 +74,18 @@ function ShortsPage() {
   );
   const [picked, setPicked] = useState<string | null>(null);
   const level = picked ?? studentLevel;
+  // "Conheça o app" tutorials (owner, 2026-12-15): the EVO screen-explainer
+  // series registered for this level, in order, before the Premium shorts.
+  // They are free for every student; Premium gating below is unchanged.
   const levelShorts = useMemo(
-    () => shorts.filter((video) => video.level === level),
+    () => [...tutorialShortsForLevel(level), ...shorts.filter((video) => video.level === level)],
     [shorts, level],
   );
   const playable = useMemo(() => levelShorts.filter((video) => !!video.url), [levelShorts]);
 
   const social = useVideoSocial(
     profile?.id,
-    levelShorts.map((video) => video.id),
+    levelShorts.filter((video) => !isTutorialShortId(video.id)).map((video) => video.id),
   );
   const likes = social.ready
     ? levelShorts.reduce((sum, video) => sum + (social.counts[video.id]?.likes ?? 0), 0)
@@ -92,6 +96,7 @@ function ShortsPage() {
   const queryClient = useQueryClient();
   const sendView = useServerFn(recordVideoView);
   const recordView = (id: string) => {
+    if (isTutorialShortId(id)) return;
     void sendView({ data: { videoId: id } })
       .then((result) => {
         if (result.recorded)
@@ -118,8 +123,8 @@ function ShortsPage() {
   useEffect(() => {
     if (search.play !== 1 || autoplayed.current || !query.data) return;
     autoplayed.current = true;
-    if (premium && playable.length > 0) setFeedStart(0);
-  }, [search.play, query.data, premium, playable.length]);
+    if (playable.length > 0) setFeedStart(0);
+  }, [search.play, query.data, playable.length]);
 
   // Seeing the student's own level clears the phone shortcut's dot.
   const { markSeen } = useShortsShortcut(profile?.id, profile?.level);
@@ -182,7 +187,7 @@ function ShortsPage() {
               </dl>
             )}
           </div>
-          {premium && playable.length > 0 ? (
+          {playable.length > 0 ? (
             <Button
               className="hidden shrink-0 gap-1.5 sm:inline-flex"
               onClick={() => setFeedStart(0)}
@@ -192,7 +197,7 @@ function ShortsPage() {
             </Button>
           ) : null}
         </header>
-        {premium && playable.length > 0 ? (
+        {playable.length > 0 ? (
           <Button className="mt-4 w-full gap-1.5 sm:hidden" onClick={() => setFeedStart(0)}>
             <Play className="size-4 fill-current" aria-hidden="true" />
             Watch
@@ -285,7 +290,7 @@ function ShortsPage() {
         </div>
       </div>
 
-      {feedStart !== null && premium ? (
+      {feedStart !== null ? (
         <ShortsFeed
           videos={playable}
           startIndex={Math.min(feedStart, Math.max(0, playable.length - 1))}
@@ -312,7 +317,7 @@ function ShortTile({
   counts: VideoSocialCounts | undefined;
   onOpen: () => void;
 }) {
-  const playable = premium && !!video.url;
+  const playable = !!video.url && (premium || isTutorialShortId(video.id));
   const reelUrl = video.url ? reelEmbedUrl(video.url) : null;
   const vimeoUrl = !reelUrl && video.url ? vimeoEmbedUrl(video.url) : null;
   return (
@@ -324,7 +329,16 @@ function ShortTile({
         aria-label={video.title}
         className="group relative block aspect-[9/16] w-full overflow-hidden bg-black bg-[radial-gradient(circle_at_50%_30%,rgb(34_211_238/0.22),transparent_60%),radial-gradient(circle_at_80%_90%,rgb(236_72_153/0.18),transparent_55%)] text-left disabled:cursor-default"
       >
-        {video.thumbnail ? (
+        {video.url?.endsWith(".mp4") ? (
+          <video
+            src={`${video.url}#t=0.1`}
+            muted
+            playsInline
+            preload="metadata"
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 size-full object-cover"
+          />
+        ) : video.thumbnail ? (
           <img
             src={video.thumbnail}
             alt=""
