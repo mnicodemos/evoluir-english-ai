@@ -16,8 +16,14 @@ import {
   maxSpeechSeconds,
   SPEECH_TEXT_MAX_CHARS,
   speechPlausibility,
-  ttsPrompt,
 } from "@/lib/speechPlausibility";
+import {
+  GEMINI_TTS_FALLBACK_MODEL,
+  GEMINI_TTS_MODEL,
+  GEMINI_TTS_VOICES,
+  parseTtsStreamEvent,
+  ttsInteractionBody,
+} from "@/lib/ttsInteractions";
 import { readTtsCache, writeTtsCache } from "@/lib/tts-cache.server";
 import { ttsCacheKey } from "@/lib/ttsCacheKey";
 
@@ -29,16 +35,16 @@ const requestSchema = z.object({
 });
 
 // The Lovable audio gateway needs workspace credits; this project has its own
-// Google Gemini key connected, so speech is generated there instead.
-const GEMINI_TTS_MODEL = "gemini-2.5-flash-preview-tts";
-
-const GEMINI_VOICES = { evo: "Kore", host: "Puck" } as const;
+// Google Gemini key connected, so speech is generated there instead. The
+// model and request shape live in src/lib/ttsInteractions.ts (Gemini 3.8 TTS
+// on the Interactions API since 2026-12-15; the 2.5 preview it replaced
+// shuts down on 2026-12-18).
 
 /**
- * Part of the shared cache's key only. The request itself is ttsPrompt (the
- * text framed as a transcript to read, 2026-12-11); the key keeps this older
- * wording so the audio already cached for everyone stays valid. A cached audio
- * that is not a believable reading of its text is ignored and replaced.
+ * Part of the shared cache's key only, kept from the pre-3.8 request wording.
+ * The model is part of the key too, so audio cached from the old model is
+ * regenerated once by the new one instead of being served forever. A cached
+ * audio that is not a believable reading of its text is ignored and replaced.
  */
 const TTS_CACHE_PROMPT_KEY = "Say clearly and naturally in English for a Brazilian learner:";
 
@@ -77,8 +83,7 @@ export const Route = createFileRoute("/api/speech")({
           return Response.json({ message: "Audio is not configured yet." }, { status: 500 });
         }
 
-        const prompt = ttsPrompt(parsed.data.text);
-        const voiceName = GEMINI_VOICES[parsed.data.voice];
+        const voiceName = GEMINI_TTS_VOICES[parsed.data.voice];
         // Shared cache only for audio the client already marks as reusable.
         const cacheKey = parsed.data.cacheable
           ? await ttsCacheKey({
@@ -123,36 +128,25 @@ export const Route = createFileRoute("/api/speech")({
           console.log(`[tts-cache] miss ${cacheKey.slice(0, 12)}`);
         }
 
-        const body = JSON.stringify({
-          contents: [
-            {
-              role: "user",
-              parts: [{ text: prompt }],
-            },
-          ],
-          generationConfig: {
-            responseModalities: ["AUDIO"],
-            speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } } },
-          },
-        });
-
         // The voice request starts while the reservation is checked (the voice
         // model is the slow part, about 3 s to the first sound); a refused
         // reservation cancels it before any audio is produced.
         const upstreamController = new AbortController();
-        const upstreamRequest = fetch(
-          `https://connector-gateway.lovable.dev/udc_marcelo_s_google_gemini_key/v1beta/models/${GEMINI_TTS_MODEL}:streamGenerateContent?alt=sse`,
-          {
-            method: "POST",
-            headers: {
-              Authorization: `Bearer ${apiKey}`,
-              "X-Connection-Api-Key": geminiKey,
-              "Content-Type": "application/json",
+        const startUpstream = (model: string) =>
+          fetch(
+            "https://connector-gateway.lovable.dev/udc_marcelo_s_google_gemini_key/v1beta/interactions",
+            {
+              method: "POST",
+              headers: {
+                Authorization: `Bearer ${apiKey}`,
+                "X-Connection-Api-Key": geminiKey,
+                "Content-Type": "application/json",
+              },
+              body: ttsInteractionBody(model, parsed.data.text, voiceName),
+              signal: upstreamController.signal,
             },
-            body,
-            signal: upstreamController.signal,
-          },
-        ).catch((error: unknown) => (error instanceof Error ? error : new Error(String(error))));
+          ).catch((error: unknown) => (error instanceof Error ? error : new Error(String(error))));
+        const upstreamRequest = startUpstream(GEMINI_TTS_MODEL);
 
         let ticket;
         try {
@@ -183,7 +177,23 @@ export const Route = createFileRoute("/api/speech")({
           );
         }
 
-        const upstream = await upstreamRequest;
+        let upstream = await upstreamRequest;
+        // Reserve tier (2026-12-15 audit: the old TTS had a single model, so a
+        // provider failure meant no audio at all): a busy or failing Flash is
+        // asked once more on Flash-Lite, same voices, before the student sees
+        // an error. The reservation above already covers this one request.
+        if (
+          upstream instanceof Error ||
+          (!upstream.ok && (upstream.status === 429 || upstream.status >= 500))
+        ) {
+          console.error(
+            `[speech] tts ${GEMINI_TTS_MODEL} failed [${
+              upstream instanceof Error ? "unreachable" : upstream.status
+            }]; trying ${GEMINI_TTS_FALLBACK_MODEL}`,
+          );
+          if (!(upstream instanceof Error)) await upstream.text().catch(() => "");
+          upstream = await startUpstream(GEMINI_TTS_FALLBACK_MODEL);
+        }
         if (upstream instanceof Error) {
           console.error(`[speech] tts upstream unreachable: ${upstream.message}`);
           await finishAiUsage(ticket, {
@@ -265,46 +275,38 @@ export const Route = createFileRoute("/api/speech")({
               for (const line of event.split(/\r?\n/)) {
                 if (!line.startsWith("data:")) continue;
                 try {
-                  const payload = JSON.parse(line.slice(5).trim()) as {
-                    candidates?: Array<{
-                      content?: { parts?: Array<{ inlineData?: { data?: string } }> };
-                    }>;
-                    usageMetadata?: GeminiUsageMetadata;
-                  };
-                  if (payload.usageMetadata) usage = payload.usageMetadata;
-                  for (const candidate of payload.candidates ?? []) {
-                    for (const part of candidate.content?.parts ?? []) {
-                      const audio = part.inlineData?.data;
-                      if (!audio) continue;
-                      // Time to the first sound: what the listener actually waits for.
-                      if (!sentAudio) firstAudioAt = Date.now();
-                      sentAudio = true;
-                      audioSeconds += base64PcmSeconds([audio]);
-                      if (audioSeconds > maxSeconds) {
-                        // The model is improvising instead of reading: stop it,
-                        // keep nothing and let the browser ask again.
-                        refused = true;
-                        upstreamController.abort();
-                        console.error("[speech] tts audio longer than its text allows; discarded");
-                        controller.enqueue(
-                          encoder.encode(
-                            `data: ${JSON.stringify({
-                              type: "speech.audio.error",
-                              message: "The voice did not read this line correctly.",
-                            })}\n\n`,
-                          ),
-                        );
-                        void settle(false, "runaway_audio", "Audio longer than its text allows");
-                        controller.terminate();
-                        return;
-                      }
-                      audioChunks.push(audio);
+                  const parsedEvent = parseTtsStreamEvent(line.slice(5).trim());
+                  if (parsedEvent.usage) usage = parsedEvent.usage;
+                  const audio = parsedEvent.audio;
+                  if (audio) {
+                    // Time to the first sound: what the listener actually waits for.
+                    if (!sentAudio) firstAudioAt = Date.now();
+                    sentAudio = true;
+                    audioSeconds += base64PcmSeconds([audio]);
+                    if (audioSeconds > maxSeconds) {
+                      // The model is improvising instead of reading: stop it,
+                      // keep nothing and let the browser ask again.
+                      refused = true;
+                      upstreamController.abort();
+                      console.error("[speech] tts audio longer than its text allows; discarded");
                       controller.enqueue(
                         encoder.encode(
-                          `data: ${JSON.stringify({ type: "speech.audio.delta", audio })}\n\n`,
+                          `data: ${JSON.stringify({
+                            type: "speech.audio.error",
+                            message: "The voice did not read this line correctly.",
+                          })}\n\n`,
                         ),
                       );
+                      void settle(false, "runaway_audio", "Audio longer than its text allows");
+                      controller.terminate();
+                      return;
                     }
+                    audioChunks.push(audio);
+                    controller.enqueue(
+                      encoder.encode(
+                        `data: ${JSON.stringify({ type: "speech.audio.delta", audio })}\n\n`,
+                      ),
+                    );
                   }
                 } catch {
                   // Ignore provider keep-alives and metadata-only events.
