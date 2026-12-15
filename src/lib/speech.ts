@@ -161,8 +161,7 @@ export function speechRetryFits(
   deadlines: SpeechDeadlines = speechDeadlinesFor(""),
 ): boolean {
   return (
-    speechRequestRemainingMs(startedAt, now, deadlines.requestMs) >
-    pauseMs + deadlines.firstAudioMs
+    speechRequestRemainingMs(startedAt, now, deadlines.requestMs) > pauseMs + deadlines.firstAudioMs
   );
 }
 
@@ -604,7 +603,8 @@ async function requestSpeech(
         // request, 2026-12-11): most of these pass by themselves. Only while
         // the whole-request budget still leaves room for a first sound.
         const pauseMs = voiceLimitRetryWaitMs(error.retryAfterSeconds);
-        if (!speechRetryFits(requestStartedAt, Date.now(), pauseMs, deadlines)) throw limitReached(error);
+        if (!speechRetryFits(requestStartedAt, Date.now(), pauseMs, deadlines))
+          throw limitReached(error);
         await wait(pauseMs);
         try {
           first = await fetchOnce();
