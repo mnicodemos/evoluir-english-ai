@@ -1,0 +1,15 @@
+title = "Evoluir+English AI gitleaks config"
+
+[extend]
+useDefault = true
+
+# Shorts videos are stored base64-encoded in the repo (owner decision,
+# 2026-12-16): random base64 lines trip secret-pattern rules although
+# they are just mp4 bytes. Allowlist only those generated asset files;
+# every other path keeps the full default scan.
+[allowlist]
+description = "Base64-encoded Shorts mp4 assets (false positives)"
+paths = [
+  '''src/assets/shorts-natal/.*\.b64$''',
+  '''src/assets/shorts-tutoriais/.*\.b64$''',
+]
