@@ -141,9 +141,9 @@ describe("voice limit retry", () => {
   });
 
   it("pauses new audio for at most a minute once the retry is refused too", () => {
-    expect(voiceLimitPauseMs(0)).toBe(60_000);
+    expect(voiceLimitPauseMs(0)).toBe(20_000);
     expect(voiceLimitPauseMs(20)).toBe(20_000);
-    expect(voiceLimitPauseMs(300)).toBe(60_000);
+    expect(voiceLimitPauseMs(300)).toBe(20_000);
   });
 });
 

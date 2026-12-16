@@ -143,3 +143,26 @@ export function cardMeaning(card: {
   const candidates = [card.answer, card.definition].map((value) => String(value ?? "").trim());
   return candidates.find((value) => value && !sameText(value, card.word)) ?? "";
 }
+
+/** Generated fields must belong to same item (2026-12-16: "then" with "after that"). */
+export function flashcardCoherent(card: {
+  word?: string | null;
+  example?: string | null;
+  answer?: string | null;
+  listen_text?: string | null;
+}): boolean {
+  const word = (card.word ?? "")
+    .trim()
+    .toLowerCase()
+    .replace(/^to\s+/, "");
+  if (!word) return false;
+  const core =
+    word
+      .split(/\s+/)
+      .filter((w) => w.length > 2)
+      .at(-1) ?? word;
+  return [card.example, card.answer, card.listen_text].some((v) => {
+    const f = (v ?? "").toLowerCase();
+    return f.includes(word) || f.includes(core);
+  });
+}
