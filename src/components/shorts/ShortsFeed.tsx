@@ -476,7 +476,7 @@ function ShortSlide({
 
         {active && vimeo && captionsEnabled && captionsVisible && captionText ? (
           <div
-            className="pointer-events-none absolute inset-x-3 bottom-[4.5rem] z-20 mx-auto w-fit max-w-[88%] whitespace-pre-line rounded-sm px-2 py-1 text-center font-semibold leading-snug shadow"
+            className="pointer-events-none absolute inset-x-3 bottom-[8rem] z-20 mx-auto w-fit max-w-[88%] whitespace-pre-line break-words rounded-sm px-2 py-1 text-center font-semibold leading-snug shadow"
             style={{
               fontFamily: "inherit",
               fontSize: `${captionQuery.data?.fontSize ?? 20}px`,
@@ -505,7 +505,10 @@ function ShortSlide({
         {/* Title over a soft gradient, as on the platforms students know. */}
         {!reel ? (
           <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/75 via-black/30 to-transparent px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-16 pr-20">
-            <p className="line-clamp-3 text-sm font-semibold leading-snug" translate="no">
+            <p
+              className="line-clamp-2 break-words text-sm font-semibold leading-snug"
+              translate="no"
+            >
               {video.title}
             </p>
           </div>

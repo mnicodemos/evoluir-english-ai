@@ -70,9 +70,16 @@ export function takeStreamBlocks(
  * the same as before — only the waiting is shorter.
  */
 export const FIRST_BLOCK_MAX_CHARS = 120;
-export const FOLLOWING_BLOCK_MIN_CHARS = 220;
+/**
+ * Following blocks stay modest (owner test, 2026-12-16: a C2 lesson's final
+ * lines, one 300-character block each, failed generation on every retry).
+ * A block of about 150 characters generates faster and more reliably, and
+ * the next block is prepared while this one plays, so the dialogue does not
+ * stall; every block is cached and shared like the whole line was.
+ */
+export const FOLLOWING_BLOCK_MIN_CHARS = 150;
 /** Keeps one spoken answer from turning into many small audio requests. */
-export const MAX_SPEECH_BLOCKS = 4;
+export const MAX_SPEECH_BLOCKS = 5;
 
 function cutAtPause(value: string, minChars: number, maxChars: number): number {
   PAUSE.lastIndex = 0;

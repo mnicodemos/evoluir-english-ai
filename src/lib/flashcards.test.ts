@@ -1,12 +1,15 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  coherentExample,
+  flashcardCoherent,
   isFlashcardDue,
   listenAudioText,
   isFlashcardReviewed,
   lessonStarted,
   reversedCard,
   sessionCardState,
+  textUsesWord,
 } from "./flashcards";
 
 const card = { card_type: "word", translation: "casa" };
@@ -135,5 +138,63 @@ describe("isFlashcardReviewed (new cards are not due reviews)", () => {
   it("includes only cards the student has actually rated", () => {
     expect(isFlashcardReviewed({ times_reviewed: 1 })).toBe(true);
     expect(isFlashcardReviewed({ times_reviewed: 3 })).toBe(true);
+  });
+});
+
+describe("flashcard coherence (every sentence uses the card's own word)", () => {
+  it("refuses the incoherent cards of the 2026-12-16 tests", () => {
+    expect(
+      flashcardCoherent({ word: "wake up", example: "I get up at 7 every day.", answer: "get up" }),
+    ).toBe(false);
+    expect(
+      flashcardCoherent({ word: "then", example: "After that, we left.", answer: "after that" }),
+    ).toBe(false);
+    expect(
+      flashcardCoherent({
+        word: "look into",
+        example: "We will investigate the problem.",
+        answer: "investigate",
+      }),
+    ).toBe(false);
+    expect(flashcardCoherent({ word: "wake up", example: "I wake up at 7…" })).toBe(false);
+  });
+
+  it("accepts the word in its forms, a synonym definition and grammar labels", () => {
+    expect(flashcardCoherent({ word: "wake up", example: "I woke up early today." })).toBe(true);
+    expect(
+      flashcardCoherent({ word: "take up", example: "She took up running.", answer: "start" }),
+    ).toBe(true);
+    expect(flashcardCoherent({ word: "take up", answer: "start a new activity" })).toBe(true);
+    expect(
+      flashcardCoherent({ word: "Past simple -ed", example: "I visited Rio last year." }),
+    ).toBe(true);
+    expect(textUsesWord("She goes to work by bus.", "go")).toBe(true);
+    expect(textUsesWord("I found it out yesterday.", "find out")).toBe(true);
+  });
+
+  it("hides an incoherent or truncated example instead of showing it", () => {
+    expect(coherentExample({ word: "wake up", example: "I get up at 7…" })).toBe("");
+    expect(coherentExample({ word: "wake up", example: "I wake up at 7." })).toBe(
+      "I wake up at 7.",
+    );
+  });
+
+  it("never plays a neighbouring sentence for a listen card", () => {
+    expect(
+      listenAudioText({
+        card_type: "listen",
+        word: "isn't",
+        listen_text: "Thank you very much.",
+        answer: "It isn't ready.",
+      }),
+    ).toBe("It isn't ready.");
+    expect(
+      listenAudioText({
+        card_type: "listen",
+        word: "is",
+        listen_text: "How are you today? I am fine, thank you, and my brother is at home now.",
+        answer: "is",
+      }),
+    ).toBe("is");
   });
 });

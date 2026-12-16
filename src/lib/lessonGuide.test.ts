@@ -87,3 +87,30 @@ describe("lesson learning guide", () => {
     expect(attention.items.join(" ")).toContain("have been");
   });
 });
+
+describe("lesson guide truncation", () => {
+  it("drops a truncated objective and incoherent or cut examples", () => {
+    const guideText = buildLessonGuide(
+      { ...lesson, objective: "Talk about your routine and the things you…" },
+      [
+        {
+          word: "wake up",
+          definition: "stop sleeping",
+          answer: "get up",
+          example: "I get up at 7…",
+        },
+        {
+          word: "then",
+          definition: "after that",
+          answer: "after that",
+          example: "After that we left.",
+        },
+      ],
+    )
+      .flatMap((section) => section.items)
+      .join(" ");
+    expect(guideText).not.toContain("things you…");
+    expect(guideText).not.toContain("I get up at 7");
+    expect(guideText).not.toContain("After that we left");
+  });
+});

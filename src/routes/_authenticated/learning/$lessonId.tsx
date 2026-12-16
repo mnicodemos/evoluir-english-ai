@@ -361,8 +361,10 @@ function LessonPage() {
               {lesson.level}
             </span>
           </div>
-          <h1 className="mt-3 text-3xl font-bold">{lesson.title}</h1>
-          <p className="mt-2 max-w-2xl text-sm text-muted-foreground">{lesson.objective}</p>
+          <h1 className="mt-3 break-words text-3xl font-bold">{lesson.title}</h1>
+          <p className="mt-2 max-w-2xl break-words text-sm text-muted-foreground">
+            {lesson.objective}
+          </p>
         </header>
 
         <EvoGuide
@@ -555,6 +557,7 @@ function LessonPage() {
                       progress={progress}
                       onProgress={handleProgress}
                       t={t}
+                      lang={lang}
                     />
                     <p className="text-xs text-muted-foreground">
                       {t("Tap a line to hear it again from there.")}
@@ -677,12 +680,12 @@ function LessonPage() {
                         key={item}
                         className={
                           section.id === "quick"
-                            ? "rounded-lg border border-border/60 bg-background/60 px-3 py-2 text-sm leading-relaxed"
+                            ? "min-w-0 break-words rounded-lg border border-border/60 bg-background/60 px-3 py-2 text-sm leading-relaxed"
                             : section.id === "attention"
-                              ? "rounded-lg border border-amber-500/20 bg-amber-500/5 px-3 py-2.5 text-sm leading-relaxed"
+                              ? "min-w-0 break-words rounded-lg border border-amber-500/20 bg-amber-500/5 px-3 py-2.5 text-sm leading-relaxed"
                               : section.id === "before-quiz"
-                                ? "flex gap-3 rounded-lg bg-primary/5 px-3 py-2.5 text-sm leading-relaxed"
-                                : "rounded-lg bg-secondary/40 px-3 py-2.5 text-sm leading-relaxed"
+                                ? "flex min-w-0 gap-3 break-words rounded-lg bg-primary/5 px-3 py-2.5 text-sm leading-relaxed"
+                                : "min-w-0 break-words rounded-lg bg-secondary/40 px-3 py-2.5 text-sm leading-relaxed"
                         }
                       >
                         {section.id === "before-quiz" && (
@@ -690,7 +693,7 @@ function LessonPage() {
                             {itemIndex + 1}.
                           </span>
                         )}
-                        <span>{item}</span>
+                        <span className="min-w-0 break-words">{item}</span>
                       </li>
                     ))}
                   </ul>

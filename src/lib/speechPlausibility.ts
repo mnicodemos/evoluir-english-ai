@@ -12,9 +12,14 @@ export const SPEECH_SAMPLE_RATE = 24_000;
 /** 16-bit mono PCM: two bytes per sample. */
 export const SPEECH_BYTES_PER_SECOND = SPEECH_SAMPLE_RATE * 2;
 
-/** Longest believable audio for a text: generous for slow, careful speech. */
+/**
+ * Longest believable audio for a text: generous for slow, careful speech,
+ * but a single word may not take five seconds (owner test, 2026-12-16: the
+ * flashcard "isn't" played repetitions and a neighbouring line, and the old
+ * flat 5 s allowance let that audio through as a reading of one word).
+ */
 export function maxSpeechSeconds(text: string): number {
-  return 5 + text.trim().length * 0.18;
+  return 2.2 + text.trim().length * 0.15;
 }
 
 /** Shortest believable audio: nobody reads faster than about 28 characters a second. */
@@ -67,4 +72,68 @@ export const TTS_CACHE_MAX_BYTES = 8 * 1024 * 1024;
  *  characters a second) plus the JSON around its chunks. */
 export function ttsCacheBytes(seconds: number): number {
   return Math.ceil(seconds * 64_000 * 1.02) + 1024;
+}
+
+/**
+ * The text actually asked of the voice. An isolated word or short phrase
+ * (flashcard, vocabulary) is sent as a finished utterance, with its final
+ * full stop: a bare "is" invited the model to complete it ("is is Thank
+ * you.", owner test, 2026-12-16), while "is." is read as the word alone.
+ * The full stop also gives the word fresh cache keys, so audio generated
+ * from the bare word is never served again. Sentences are untouched.
+ */
+export function speechRequestText(text: string): string {
+  const value = text.trim().replace(/\s+/g, " ");
+  if (!value || /[.!?…]["')\]]?$/.test(value)) return value;
+  const words = value.split(/\s+/).filter(Boolean).length;
+  return words <= 3 && value.length <= 40 ? `${value}.` : value;
+}
+
+/**
+ * How many separate bursts of voice an audio holds, silences between them
+ * ignored up to a natural pause. One word is one burst; a word repeated, or
+ * a word plus a neighbouring line, is several — the shape of the flashcard
+ * audio the owner heard on 2026-12-16, which duration alone cannot refuse
+ * ("is is Thank you." is short enough to pass as a slow "is").
+ */
+export function speechBursts(samples: Float32Array, sampleRate = SPEECH_SAMPLE_RATE): number {
+  if (samples.length === 0) return 0;
+  let peak = 0;
+  for (const sample of samples) peak = Math.max(peak, Math.abs(sample));
+  if (peak <= 0) return 0;
+  const threshold = Math.max(0.015, peak * 0.1);
+  const windowSize = Math.max(1, Math.round(sampleRate * 0.04));
+  // A pause shorter than this is inside one utterance, not between lines.
+  const mergeGapWindows = 5;
+  let bursts = 0;
+  let voicedRun = 0;
+  let silentRun = mergeGapWindows + 1;
+  for (let start = 0; start < samples.length; start += windowSize) {
+    let energy = 0;
+    const end = Math.min(samples.length, start + windowSize);
+    for (let index = start; index < end; index += 1) energy += samples[index]! ** 2;
+    const rms = Math.sqrt(energy / (end - start));
+    if (rms > threshold) {
+      if (silentRun > mergeGapWindows && voicedRun === 0) bursts += 1;
+      voicedRun += 1;
+      silentRun = 0;
+    } else {
+      silentRun += 1;
+      if (silentRun > mergeGapWindows) voicedRun = 0;
+    }
+  }
+  return bursts;
+}
+
+/**
+ * A short text's audio is believable only as one utterance of it: duration
+ * in range and no extra bursts of voice. Longer texts keep the duration
+ * rule alone (their pauses are natural and numerous).
+ */
+export function shortSpeechPlausible(text: string, samples: Float32Array): boolean {
+  const value = text.trim();
+  const words = value.split(/\s+/).filter(Boolean).length;
+  if (words > 4 || value.length > 32) return true;
+  if (speechPlausibility(value, samples.length / SPEECH_SAMPLE_RATE) !== "ok") return false;
+  return speechBursts(samples) <= words + 1;
 }

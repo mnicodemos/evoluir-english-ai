@@ -399,7 +399,7 @@ function ShortTile({
         ) : null}
         <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent px-2 pb-2 pt-10">
           <span
-            className="line-clamp-2 text-[11px] font-semibold leading-snug text-white sm:text-xs"
+            className="line-clamp-2 break-words text-[11px] font-semibold leading-snug text-white sm:text-xs"
             translate="no"
           >
             {video.title}

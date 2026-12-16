@@ -57,6 +57,7 @@ describe("speechDeadlinesFor", () => {
       firstAudioMs: SPEECH_FIRST_AUDIO_MS,
       totalMs: SPEECH_TOTAL_MS,
       requestMs: SPEECH_REQUEST_MS,
+      stallMs: SPEECH_STALL_MS,
     });
   });
 
@@ -67,6 +68,8 @@ describe("speechDeadlinesFor", () => {
     expect(deadlines.totalMs).toBeGreaterThan(SPEECH_TOTAL_MS);
     expect(deadlines.requestMs).toBeGreaterThan(deadlines.totalMs);
     const huge = speechDeadlinesFor("x".repeat(5_000));
+    expect(deadlines.stallMs).toBeGreaterThan(SPEECH_STALL_MS);
+    expect(huge.stallMs).toBeLessThanOrEqual(12_000);
     expect(huge.firstAudioMs).toBeLessThanOrEqual(18_000);
     expect(huge.totalMs).toBeLessThanOrEqual(40_000);
     expect(huge.requestMs).toBeLessThanOrEqual(45_000);
