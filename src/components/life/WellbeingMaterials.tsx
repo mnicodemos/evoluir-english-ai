@@ -1,26 +1,24 @@
 import { Link } from "@tanstack/react-router";
-import { BriefcaseBusiness, Crown, Download, FileText, HeartHandshake } from "lucide-react";
+import { Crown, Download, FileText, HeartHandshake } from "lucide-react";
 import { useState } from "react";
 
 import { LifeSectionTitle, useLifeT } from "@/components/life/LifeNav";
 import { useLife } from "@/hooks/useLife";
 import { useProfile } from "@/hooks/useProfile";
 import {
-  BUSINESS_MATERIAL,
   WELLBEING_LEVELS,
   WELLBEING_MATERIALS,
   normalizeWellbeingLevel,
   wellbeingMaterialUrl,
   type WellbeingMaterial,
 } from "@/lib/wellbeingMaterials";
-import { cn } from "@/lib/utils";
 
 /**
  * Wellbeing in English (2026-12-16): two bilingual PDFs per CEFR level, the
  * student's own level first, wellbeing used as a study tool (vocabulary,
  * phrases to repeat with EVO and a short quiz in each PDF). Downloads follow
- * the Life+ Premium model, like routine, habits and meditations; the
- * Business interview guide sits with them as its own download.
+ * the Life+ Premium model, like routine, habits and meditations. The Business
+ * interview guide lives on the Business English page, not here.
  */
 export function WellbeingMaterials() {
   const { t, lang } = useLifeT();
@@ -53,7 +51,6 @@ export function WellbeingMaterials() {
         {own.map((material) => (
           <MaterialCard key={material.id} material={material} premium={premium} lang={lang} />
         ))}
-        <MaterialCard material={BUSINESS_MATERIAL} premium={premium} lang={lang} business />
       </ul>
       <button
         type="button"
@@ -94,28 +91,22 @@ function MaterialCard({
   material,
   premium,
   lang,
-  business = false,
 }: {
   material: WellbeingMaterial;
   premium: boolean;
   lang: string;
-  business?: boolean;
 }) {
   const { t } = useLifeT();
   const title = lang === "pt" ? material.titlePt : material.titleEn;
   const otherTitle = lang === "pt" ? material.titleEn : material.titlePt;
-  const Icon = business ? BriefcaseBusiness : FileText;
   return (
     <li className="min-w-0">
       <article
-        className={cn(
-          "flex h-full min-w-0 flex-col gap-2 rounded-xl bg-secondary/50 p-3",
-          business && "ring-1 ring-brand-green/40",
-        )}
+        className="flex h-full min-w-0 flex-col gap-2 rounded-xl bg-secondary/50 p-3"
       >
         <div className="flex min-w-0 items-start gap-2.5">
           <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-brand-green/15 text-brand-green">
-            <Icon className="size-4" aria-hidden="true" />
+            <FileText className="size-4" aria-hidden="true" />
           </span>
           <div className="min-w-0 flex-1">
             <h3 className="break-words text-sm font-semibold leading-snug">{title}</h3>
@@ -128,9 +119,7 @@ function MaterialCard({
           </span>
         </div>
         <p className="break-words text-xs leading-snug text-muted-foreground">
-          {business
-            ? t("Phrases and confidence for interviews and work communication.")
-            : t("Bilingual PDF with vocabulary, phrases and a short quiz.")}
+          {t("Bilingual PDF with vocabulary, phrases and a short quiz.")}
         </p>
         <div className="mt-auto pt-1">
           {premium ? (

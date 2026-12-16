@@ -8,6 +8,7 @@ import {
   ChevronRight,
   Crown,
   Download,
+  FileText,
   Loader2,
   Lock,
   MessageSquareText,
@@ -36,6 +37,7 @@ import { uiPt } from "@/lib/uiDictionary";
 import { useUiLang } from "@/lib/uiLang";
 import { cn } from "@/lib/utils";
 import { PremiumBadge } from "@/components/PremiumBadge";
+import { BUSINESS_MATERIAL, wellbeingMaterialUrl } from "@/lib/wellbeingMaterials";
 
 export const Route = createFileRoute("/_authenticated/business")({
   head: () => ({
@@ -202,6 +204,47 @@ function BusinessPage() {
                 </Button>
               </section>
             )}
+
+            <section
+              className="card-soft min-w-0 p-4"
+              aria-labelledby="business-interview-guide-heading"
+            >
+              <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center">
+                <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-brand-green/15 text-brand-green">
+                  <FileText className="size-5" aria-hidden="true" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <h2
+                    id="business-interview-guide-heading"
+                    className="break-words text-sm font-semibold leading-snug"
+                  >
+                    {lang === "pt" ? BUSINESS_MATERIAL.titlePt : BUSINESS_MATERIAL.titleEn}
+                  </h2>
+                  <p className="mt-0.5 break-words text-xs leading-snug text-muted-foreground">
+                    {t("Phrases and confidence for interviews and work communication.")}
+                  </p>
+                </div>
+                {premium ? (
+                  <a
+                    href={wellbeingMaterialUrl(BUSINESS_MATERIAL)}
+                    download={BUSINESS_MATERIAL.file}
+                    className="inline-flex min-h-9 shrink-0 items-center gap-2 self-start rounded-lg bg-brand-green/15 px-3 text-xs font-semibold text-brand-green transition-colors hover:bg-brand-green/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/60 sm:self-center"
+                  >
+                    <Download className="size-3.5 shrink-0" aria-hidden="true" />
+                    {t("Download PDF")}
+                  </a>
+                ) : (
+                  <Link
+                    to="/premium"
+                    aria-label={`${lang === "pt" ? BUSINESS_MATERIAL.titlePt : BUSINESS_MATERIAL.titleEn} · Premium`}
+                    className="inline-flex min-h-9 shrink-0 items-center gap-2 self-start rounded-lg bg-secondary/70 px-3 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/60 sm:self-center"
+                  >
+                    <Crown className="size-3.5 shrink-0 text-amber-400" aria-hidden="true" />
+                    {t("Download with Premium")}
+                  </Link>
+                )}
+              </div>
+            </section>
 
             <LevelIntroVideo
               level="business"
