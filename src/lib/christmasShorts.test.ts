@@ -12,14 +12,8 @@ describe("christmasShortsForLevel", () => {
     for (const level of PREMIUM_VIDEO_LEVELS) {
       const shorts = christmasShortsForLevel(level);
       expect(shorts).toHaveLength(CHRISTMAS_SHORTS.length);
-      expect(
-        shorts.every(
-          (short) => short.level === level && short.kind === "short",
-        ),
-      ).toBe(true);
-      expect(
-        shorts.every((short) => short.url?.startsWith("/shorts-natal/")),
-      ).toBe(true);
+      expect(shorts.every((short) => short.level === level && short.kind === "short")).toBe(true);
+      expect(shorts.every((short) => short.url?.startsWith("/shorts-natal/"))).toBe(true);
       expect(shorts.every((short) => isChristmasShortId(short.id))).toBe(true);
     }
   });
