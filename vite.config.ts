@@ -21,29 +21,38 @@ Object.assign(process.env, serverEnv);
  * are served decoded by middleware. URLs: /shorts-tutoriais/<file>.mp4
  */
 function tutorialShortsPlugin() {
-  const dir = path.resolve(process.cwd(), "src/assets/shorts-tutoriais");
-  const decode = (name: string) =>
-    Buffer.from(readFileSync(path.join(dir, name), "utf8"), "base64");
+  // Tutorial series plus the Christmas series (2026-12-16), same mechanism.
+  const series = ["shorts-tutoriais", "shorts-natal"] as const;
+  const decode = (seriesName: string, name: string) =>
+    Buffer.from(
+      readFileSync(path.resolve(process.cwd(), "src/assets", seriesName, name), "utf8"),
+      "base64",
+    );
   return {
     name: "tutorial-shorts",
     buildStart(this: { emitFile: (file: object) => void }) {
-      for (const name of readdirSync(dir).filter((file) => file.endsWith(".mp4.b64"))) {
-        this.emitFile({
-          type: "asset",
-          fileName: `shorts-tutoriais/${name.slice(0, -4)}`,
-          source: decode(name),
-        });
+      for (const seriesName of series) {
+        const dir = path.resolve(process.cwd(), "src/assets", seriesName);
+        for (const name of readdirSync(dir).filter((file) => file.endsWith(".mp4.b64"))) {
+          this.emitFile({
+            type: "asset",
+            fileName: `${seriesName}/${name.slice(0, -4)}`,
+            source: decode(seriesName, name),
+          });
+        }
       }
     },
     configureServer(server: {
-      middlewares: { use: (fn: (req: never, res: never, next: () => void) => void) => void };
+      middlewares: {
+        use: (fn: (req: never, res: never, next: () => void) => void) => void;
+      };
     }) {
       server.middlewares.use((req, res, next) => {
         const url = (req as { url?: string }).url ?? "";
-        const match = url.match(/^\/shorts-tutoriais\/([\w.-]+\.mp4)$/);
+        const match = url.match(/^\/(shorts-tutoriais|shorts-natal)\/([\w.-]+\.mp4)$/);
         if (!match) return next();
         try {
-          const body = decode(`${match[1]}.b64`);
+          const body = decode(match[1] ?? "", `${match[2]}.b64`);
           (res as { setHeader: (k: string, v: string) => void }).setHeader(
             "Content-Type",
             "video/mp4",
@@ -76,7 +85,10 @@ export default defineConfig({
           replacement: path.resolve(process.cwd(), "node_modules/entities/lib/encode.js"),
         },
         // Exact match only — subpaths like "entities/decode" (parse5's own v6 copy) must resolve normally.
-        { find: /^entities$/, replacement: path.resolve(process.cwd(), "node_modules/entities") },
+        {
+          find: /^entities$/,
+          replacement: path.resolve(process.cwd(), "node_modules/entities"),
+        },
       ],
     },
   },
