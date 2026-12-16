@@ -52,7 +52,7 @@ function tutorialShortsPlugin() {
         const match = url.match(/^\/(shorts-tutoriais|shorts-natal)\/([\w.-]+\.mp4)$/);
         if (!match) return next();
         try {
-          const body = decode(match[1], `${match[2]}.b64`);
+          const body = decode(match[1] ?? "", `${match[2]}.b64`);
           (res as { setHeader: (k: string, v: string) => void }).setHeader(
             "Content-Type",
             "video/mp4",
