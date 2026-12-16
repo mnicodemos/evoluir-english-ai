@@ -1,8 +1,8 @@
 /**
  * Wellbeing study materials in Life+ AI (2026-12-16): two bilingual PDFs per
  * CEFR level, wellbeing used as an English study tool (vocabulary, phrases to
- * repeat with EVO and a short quiz inside each PDF), plus the Business
- * interview guide for download. The PDFs are stored base64-encoded in
+ * repeat with EVO and a short quiz inside each PDF). The Business interview
+ * guide PDF is offered on the Business English page. The PDFs are stored base64-encoded in
  * src/assets/materiais-bem-estar (the GitHub connector only pushes UTF-8)
  * and emitted as real PDF assets at build time, like the tutorial shorts.
  * URLs: /materiais-bem-estar/<file>.pdf
@@ -113,7 +113,7 @@ export const WELLBEING_MATERIALS: readonly WellbeingMaterial[] = [
   },
 ] as const;
 
-/** Business download: practical English for interviews and work. */
+/** Business download (Business English page): practical English for interviews and work. */
 export const BUSINESS_MATERIAL: WellbeingMaterial = {
   id: "business-guia-entrevistas",
   level: "Business",
