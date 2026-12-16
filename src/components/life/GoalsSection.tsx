@@ -34,6 +34,7 @@ import {
   evolutionEnglishSkills,
   evolutionScore,
   evolutionScoreComposition,
+  evolutionScoreConfidence,
   evolutionScoreSkillContribution,
   PLUS_GOAL_EXAMPLES,
   PLUS_MAX_GOALS,
@@ -159,7 +160,18 @@ export function GoalsSection({
     stepsGiven,
     stepsDone,
   });
-  const composition = evolutionScoreComposition(score);
+  // Partial score (2026-12-16): 1-2 measured skills show their value with a
+  // confidence label instead of hiding the score until three skills.
+  const confidence = evolutionScoreConfidence(measuredSkillCount);
+  const partialScore = englishPending
+    ? evolutionScore({
+        englishSkills: skillRows.map((row) => row.value),
+        stepsGiven,
+        stepsDone,
+      })
+    : null;
+  const shownScore = partialScore ?? score;
+  const composition = evolutionScoreComposition(shownScore);
   const priorityReasonLabels = {
     recent_errors: "Recent learning errors",
     low_confidence: "More evidence is needed",
@@ -191,21 +203,21 @@ export function GoalsSection({
           aria-labelledby="evolution-score-title"
         >
           <div className="flex items-center gap-4">
-            <ScoreRing value={score.score} />
+            <ScoreRing value={shownScore.score} />
             <div className="min-w-0">
               <h2 id="evolution-score-title" className="text-base font-semibold">
                 {t("Evolution score")}
               </h2>
               <p className="mt-0.5 text-xs text-muted-foreground">
                 {englishPending
-                  ? `${t("Measured English skills")}: ${measuredSkillCount}/5. ${t("Practise three skills to see your score.")}`
+                  ? `${t("Partial score")} · ${t(confidence === "low" ? "low confidence" : "medium confidence")} (${measuredSkillCount}/5 ${t("skills measured")}). ${t("Practise three skills for the full score.")}`
                   : t("Your English and your goals, together.")}
               </p>
             </div>
           </div>
           <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
-            <ScorePart label={t("English")} value={score.english} suffix="%" />
-            <ScorePart label={t("Goals")} value={score.goals} suffix="%" />
+            <ScorePart label={t("English")} value={shownScore.english} suffix="%" />
+            <ScorePart label={t("Goals")} value={shownScore.goals} suffix="%" />
             <div className="rounded-xl bg-secondary/60 p-2">
               <dt className="text-[11px] text-muted-foreground">{t("Streak")}</dt>
               <dd className="mt-0.5 flex items-center justify-center gap-1 text-lg font-bold">
@@ -245,7 +257,7 @@ export function GoalsSection({
                 <ScoreExplanationRow
                   label={t("English")}
                   description={`${t("Measured English skills")}: ${measuredSkillCount}/5 · ${t("simple average")}`}
-                  value={score.english}
+                  value={shownScore.english}
                   weight={composition.englishWeight}
                   contribution={composition.englishContribution}
                   t={t}
@@ -338,7 +350,7 @@ export function GoalsSection({
                 <ScoreExplanationRow
                   label={t("Goals")}
                   description={`${t("Completed steps in active goals")}: ${stepsDone}/${stepsGiven}`}
-                  value={score.goals}
+                  value={shownScore.goals}
                   weight={composition.goalsWeight}
                   contribution={composition.goalsContribution}
                   t={t}

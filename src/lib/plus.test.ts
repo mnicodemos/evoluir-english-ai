@@ -351,3 +351,14 @@ describe("evolutionEnglishSkills", () => {
     expect(evolutionScore({ englishSkills: [], stepsGiven: 0, stepsDone: 0 }).score).toBeNull();
   });
 });
+
+describe("evolutionScoreConfidence", () => {
+  it("labels partial scores instead of hiding them", async () => {
+    const { evolutionScoreConfidence } = await import("./plus");
+    expect(evolutionScoreConfidence(0)).toBe("none");
+    expect(evolutionScoreConfidence(1)).toBe("low");
+    expect(evolutionScoreConfidence(2)).toBe("medium");
+    expect(evolutionScoreConfidence(3)).toBe("full");
+    expect(evolutionScoreConfidence(5)).toBe("full");
+  });
+});

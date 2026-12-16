@@ -140,7 +140,7 @@ export function LifeToday() {
       text: item.text,
       done: !!item.doneAt,
       detail: (
-        <span translate="no" className="truncate">
+        <span translate="no" className="break-words">
           {goals.find((goal) => goal.id === item.goalId)?.title ?? ""}
         </span>
       ),
@@ -243,7 +243,7 @@ export function LifeToday() {
                   ? "Próxima atividade recomendada pela EVO"
                   : "EVO's recommended next activity"}
               </p>
-              <p className="mt-0.5 truncate text-xs text-muted-foreground">
+              <p className="mt-0.5 break-words text-xs leading-snug text-muted-foreground">
                 {nextStep.activity.title}
               </p>
             </div>

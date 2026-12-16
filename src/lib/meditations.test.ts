@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { MEDITATION_LABELS, MEDITATIONS, meditationMinutes, meditationTier } from "./meditations";
+import {
+  MEDITATION_LABELS,
+  MEDITATIONS,
+  meditationDurationLabel,
+  meditationMinutes,
+  meditationTier,
+} from "./meditations";
 import { uiPt } from "./uiDictionary";
 
 describe("meditations in English", () => {
@@ -29,5 +35,15 @@ describe("meditations in English", () => {
     expect(minutes).toBeGreaterThanOrEqual(1);
     expect(minutes).toBeLessThanOrEqual(5);
     expect(MEDITATION_LABELS.filter((label) => !uiPt[label])).toEqual([]);
+  });
+});
+
+describe("meditation duration label", () => {
+  it("does not round every session to 1 min", () => {
+    const labels = MEDITATIONS.map((session) =>
+      meditationDurationLabel(session.lines.simple, 0.85),
+    );
+    expect(new Set(labels).size).toBeGreaterThan(1);
+    for (const label of labels) expect(label).toMatch(/^~\d+ min( \d+ s)?$/);
   });
 });

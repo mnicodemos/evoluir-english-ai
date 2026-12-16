@@ -65,9 +65,10 @@ export function LifeHeader({
                 <Link
                   to="/life/guide"
                   aria-label={t("How Life+ AI works")}
-                  className="grid size-9 shrink-0 place-items-center rounded-full bg-white/10 text-muted-foreground transition-colors hover:bg-white/15 hover:text-foreground"
+                  className="flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-white/10 px-2.5 text-xs font-semibold text-muted-foreground transition-colors hover:bg-white/15 hover:text-foreground"
                 >
-                  <BookMarked className="size-4" aria-hidden="true" />
+                  <BookMarked className="size-4 shrink-0" aria-hidden="true" />
+                  <span>{t("Guide")}</span>
                 </Link>
               </TooltipTrigger>
               <TooltipContent side="bottom" align="end" sideOffset={8}>
@@ -85,10 +86,10 @@ export function LifeHeader({
             className="hidden h-10 w-fit max-w-full items-center gap-3 rounded-full border border-brand-green/25 bg-brand-green/[0.07] px-3 lg:absolute lg:right-80 lg:top-0 lg:flex"
           >
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-xs font-semibold text-foreground">
+              <span className="block break-words text-xs font-semibold leading-tight text-foreground">
                 {briefing.greeting}
               </span>
-              <span className="block truncate text-[10px] text-muted-foreground">
+              <span className="block break-words text-[10px] leading-tight text-muted-foreground">
                 {briefing.summary}
               </span>
             </span>
@@ -139,7 +140,7 @@ function MeditationsMenu() {
         <button
           type="button"
           aria-label={`${t("Meditations")} · ${t("Listen and relax")}`}
-          className="group flex h-9 shrink-0 items-center gap-2.5 rounded-full text-left transition-colors hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/60 sm:pr-3"
+          className="group flex h-9 shrink-0 items-center gap-2 rounded-full pr-2 text-left transition-colors hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/60 sm:gap-2.5 sm:pr-3"
         >
           <span className="relative grid size-9 shrink-0 place-items-center rounded-full bg-rose-400/15 text-rose-300">
             <Flower2 className="size-[1.15rem]" aria-hidden="true" />
@@ -150,9 +151,9 @@ function MeditationsMenu() {
               />
             ) : null}
           </span>
-          <span className="hidden leading-tight sm:block">
+          <span className="leading-tight">
             <span className="block text-xs font-semibold text-foreground">{t("Meditations")}</span>
-            <span className="block text-[10.5px] text-muted-foreground">
+            <span className="hidden text-[10.5px] text-muted-foreground sm:block">
               {t("Listen and relax")}
             </span>
           </span>

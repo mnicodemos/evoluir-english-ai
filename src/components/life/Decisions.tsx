@@ -658,7 +658,7 @@ function Ranking({ t, result }: { t: T; result: DecisionResult }) {
         <li key={score.optionId}>
           <div className="flex items-baseline justify-between gap-2 text-sm">
             <span
-              className={cn("min-w-0 truncate", index === 0 && result.winner && "font-semibold")}
+              className={cn("min-w-0 break-words", index === 0 && result.winner && "font-semibold")}
             >
               <span className="mr-1.5 text-xs text-muted-foreground tabular-nums">{`${index + 1}.`}</span>
               {score.name}
@@ -944,7 +944,7 @@ function DecisionDetail({
               return (
                 <label key={criterion.id} className="block">
                   <span className="flex items-center justify-between gap-2 text-sm">
-                    <span className="min-w-0 truncate">{criterion.name}</span>
+                    <span className="min-w-0 break-words">{criterion.name}</span>
                     <span
                       className={cn(
                         "shrink-0 text-xs font-semibold tabular-nums",

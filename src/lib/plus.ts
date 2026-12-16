@@ -316,6 +316,20 @@ export function evolutionScoreSkillContribution(input: {
  */
 export const EVOLUTION_MIN_SKILLS = 3;
 
+/**
+ * How much to trust a partial evolution score (2026-12-16): with one or two
+ * measured skills the student sees the partial value with its confidence,
+ * instead of a hidden score; three or more is the full score.
+ */
+export function evolutionScoreConfidence(
+  measuredSkillCount: number,
+): "none" | "low" | "medium" | "full" {
+  if (measuredSkillCount <= 0) return "none";
+  if (measuredSkillCount === 1) return "low";
+  if (measuredSkillCount < EVOLUTION_MIN_SKILLS) return "medium";
+  return "full";
+}
+
 /** The skills that feed the score: none until enough of them are measured. */
 export function evolutionEnglishSkills(
   skills: readonly (number | null)[],

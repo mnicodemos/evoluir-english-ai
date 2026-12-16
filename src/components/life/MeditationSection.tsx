@@ -12,7 +12,7 @@ import { logPracticeTelemetry } from "@/lib/legacyActivity.functions";
 import {
   MEDITATION_RATE,
   MEDITATIONS,
-  meditationMinutes,
+  meditationDurationLabel,
   meditationTier,
   type MeditationSession,
 } from "@/lib/meditations";
@@ -294,7 +294,7 @@ export function MeditationSection({
       <ul className={cn("mt-4 grid gap-2", menu ? "mt-2 gap-1" : "sm:grid-cols-2 xl:grid-cols-3")}>
         {MEDITATIONS.map((item) => {
           const locked = !item.free && !premium;
-          const minutes = meditationMinutes(item.lines[tier], rate);
+          const duration = meditationDurationLabel(item.lines[tier], rate);
           return (
             <li key={item.id}>
               {locked ? (
@@ -307,7 +307,7 @@ export function MeditationSection({
                   <span className="min-w-0 flex-1">
                     <span className="block font-medium">{t(item.title)}</span>
                     <span className="block text-xs text-muted-foreground">
-                      {`${t(item.when)} · ${minutes} min`}
+                      {`${t(item.when)} · ${duration}`}
                     </span>
                   </span>
                 </Link>
@@ -323,7 +323,7 @@ export function MeditationSection({
                   <span className="min-w-0 flex-1">
                     <span className="block font-medium">{t(item.title)}</span>
                     <span className="block text-xs text-muted-foreground">
-                      {`${t(item.when)} · ${minutes} min`}
+                      {`${t(item.when)} · ${duration}`}
                     </span>
                   </span>
                 </button>
