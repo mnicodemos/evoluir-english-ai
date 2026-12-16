@@ -27,8 +27,8 @@ export function voiceLimitRetryWaitMs(retryAfterSeconds: number): number {
 
 /** How long new audio pauses once the retry was refused too: at most a minute. */
 export function voiceLimitPauseMs(retryAfterSeconds: number): number {
-  if (!Number.isFinite(retryAfterSeconds) || retryAfterSeconds <= 0) return 60_000;
-  return Math.min(60_000, retryAfterSeconds * 1000);
+  if (!Number.isFinite(retryAfterSeconds) || retryAfterSeconds <= 0) return 20_000;
+  return Math.min(20_000, retryAfterSeconds * 1000);
 }
 
 /** The voice's per-minute limit: only new audio waits; saved audio still plays. */

@@ -9,6 +9,7 @@ import { z } from "zod";
 import type { Database } from "@/integrations/supabase/types";
 import { getCurriculum, type CurriculumLesson } from "@/lib/curriculum";
 import { flashcardCount, listenCardCount, quizQuestionCount } from "@/lib/lessonPlanSizing";
+import { flashcardCoherent } from "@/lib/flashcards";
 import { resolveQuizEvidenceSkill, type QuizEvidenceSkill } from "@/lib/pedagogy/quizSkill";
 import { fixGrammarTerms } from "@/lib/quizText";
 
@@ -548,7 +549,7 @@ export async function writeLesson(
   }
 
   const generatedCards = (content.flashcards ?? []).filter(
-    (c) => c.word && (c.answer || c.definition || c.example),
+    (c) => c.word && (c.answer || c.definition || c.example) && flashcardCoherent(c),
   );
   const listenCards = generatedCards
     .filter((card) => card.card_type === "listen")

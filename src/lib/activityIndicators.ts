@@ -16,7 +16,7 @@ export function vocabularyGenerationFailureKey(userId: string, round: number) {
 }
 
 /** A failed generation pauses automatic retries only briefly, never forever. */
-export const VOCABULARY_FAILURE_PAUSE_MS = 10 * 60_000;
+export const VOCABULARY_FAILURE_PAUSE_MS = 2 * 60_000;
 
 /** Stored value is the failure timestamp; legacy "1" flags count as expired. */
 export function vocabularyGenerationRecentlyFailed(raw: string | null, now = Date.now()) {
