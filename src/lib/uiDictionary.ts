@@ -2643,6 +2643,36 @@ const baseUiPt: Record<string, string> = {
     "Esta lição não faz parte do Inglês para Negócios.",
   "Download all units (PDF)": "Baixar todas as unidades (PDF)",
   "Download PDF": "Baixar PDF",
+  Guide: "Guia",
+  "Today in 3 steps": "Hoje em 3 passos",
+  "1 · English": "1 · Inglês",
+  "Do the practice EVO recommended for today.": "Faça a prática que a EVO recomendou para hoje.",
+  "2 · Wellbeing": "2 · Bem-estar",
+  "Breathe, meditate in English or read your level's PDF.":
+    "Respire, medite em inglês ou leia o PDF do seu nível.",
+  "3 · Life and goals": "3 · Vida e metas",
+  "Take one small step on a goal, task or habit.":
+    "Dê um passo pequeno numa meta, tarefa ou hábito.",
+  "Wellbeing in English": "Bem-estar em inglês",
+  "Two bilingual PDFs at your level: read, learn the vocabulary, repeat the phrases with EVO and answer the quiz.":
+    "Dois PDFs bilíngues no seu nível: leia, aprenda o vocabulário, repita as frases com a EVO e responda ao quiz.",
+  "Show only my level": "Mostrar só o meu nível",
+  "See materials from every level": "Ver materiais de todos os níveis",
+  "Phrases and confidence for interviews and work communication.":
+    "Frases e confiança para entrevistas e comunicação no trabalho.",
+  "Bilingual PDF with vocabulary, phrases and a short quiz.":
+    "PDF bilíngue com vocabulário, frases e um quiz curto.",
+  "Download with Premium": "Baixar com Premium",
+  "Your day and your plan in one place: practice, goals, routine and habits.":
+    "Seu dia e seu plano num lugar só: prática, metas, rotina e hábitos.",
+  Tools: "Ferramentas",
+  "Compare options with weighted criteria when you need to decide.":
+    "Compare opções com critérios ponderados quando precisar decidir.",
+  "Partial score": "Nota parcial",
+  "low confidence": "confiança baixa",
+  "medium confidence": "confiança média",
+  "skills measured": "habilidades medidas",
+  "Practise three skills for the full score.": "Pratique três habilidades para a nota completa.",
   "Your PDF is downloading.": "Seu PDF está sendo baixado.",
   "Could not build the PDF. Please try again.": "Não foi possível gerar o PDF. Tente novamente.",
   BIZ: "BIZ",

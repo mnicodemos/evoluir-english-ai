@@ -11,8 +11,10 @@ import { FocusSection } from "@/components/life/FocusSection";
 import { GoalsSection } from "@/components/life/GoalsSection";
 import { HabitsSection } from "@/components/life/HabitsSection";
 import { LifeHeader, LifePremiumGate, useLifeT } from "@/components/life/LifeNav";
-import { RoutineSection } from "@/components/life/RoutineSection";
 import { LifeToday } from "@/components/life/LifeToday";
+import { RoutineSection } from "@/components/life/RoutineSection";
+import { TodayThreeSteps } from "@/components/life/TodayThreeSteps";
+import { WellbeingMaterials } from "@/components/life/WellbeingMaterials";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useCelebrate } from "@/hooks/useCelebrate";
@@ -69,7 +71,12 @@ function LifePage() {
   useEffect(() => {
     if (!ready || typeof window === "undefined") return;
     const id = window.location.hash.slice(1);
-    if (id) document.getElementById(id)?.scrollIntoView({ block: "start" });
+    if (!id) return;
+    const target = document.getElementById(id);
+    // Decisions is a secondary, collapsed tool now; an old #decisions link
+    // still opens it instead of landing on a closed summary.
+    if (target instanceof HTMLDetailsElement) target.open = true;
+    target?.scrollIntoView({ block: "start" });
   }, [ready]);
 
   if (isLoading || !data) {
@@ -128,6 +135,11 @@ function LifePage() {
         <LifeHeader
           briefing={{ greeting, summary: daySummary, focus: `${focusToday}/${FOCUS_DAILY_TARGET}` }}
         />
+        {/* Remodel (2026-12-16): Today in 3 steps first — English, wellbeing,
+            life/goals — before the measures and tools below. */}
+        <div className="mb-3 min-w-0">
+          <TodayThreeSteps />
+        </div>
         {/* Compact one-page composition: Your day and Evolution score are
           stacked in one card; Focus and Life Coach share the same row.
           The Today, Planning and Decisions tabs remain available below. */}
@@ -197,14 +209,24 @@ function LifePage() {
           </div>
         </div>
 
-        {/* Keep Today and Planning in the left column and place Decisions
-          in the right column, matching the upper overview's two-sided layout. */}
-        <div className="mt-2 grid min-w-0 items-start gap-2 xl:grid-cols-12 xl:gap-3">
-          <section className="min-w-0 xl:col-span-7" aria-label={t("Today and Planning")}>
+        {/* Remodel (2026-12-16): Today and Planning merged into one workspace
+            card; wellbeing materials next; Decisions as a secondary tool. */}
+        <div className="mt-2 grid min-w-0 items-start gap-3">
+          <section
+            id="today-plan"
+            className="card-soft min-w-0 scroll-mt-4 p-3 sm:p-4"
+            aria-label={t("Today and Planning")}
+          >
+            <h2 className="font-display text-base font-semibold leading-tight">
+              {t("Today and Planning")}
+            </h2>
+            <p className="mt-0.5 break-words text-xs leading-snug text-muted-foreground">
+              {t("Your day and your plan in one place: practice, goals, routine and habits.")}
+            </p>
             <Tabs
               value={tab}
               onValueChange={(value) => setTab(value === "plan" ? "plan" : "today")}
-              className="min-w-0"
+              className="mt-3 min-w-0"
             >
               <TabsList className="h-10 shrink-0 self-start lg:h-10">
                 <TabsTrigger value="today" className="min-h-8 px-4">
@@ -242,13 +264,22 @@ function LifePage() {
               </TabsContent>
             </Tabs>
           </section>
-          <section
+          <WellbeingMaterials />
+          <details
             id="decisions"
-            className="min-w-0 scroll-mt-4 xl:col-span-5"
+            className="card-soft min-w-0 scroll-mt-4 p-3 sm:p-4"
             aria-label={t("Decisions")}
           >
-            <DecisionsWorkspace variant="tab" />
-          </section>
+            <summary className="min-h-9 cursor-pointer break-words font-display text-base font-semibold leading-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/60">
+              {t("Tools")} · {t("Decisions")}
+            </summary>
+            <p className="mt-1 break-words text-xs leading-snug text-muted-foreground">
+              {t("Compare options with weighted criteria when you need to decide.")}
+            </p>
+            <div className="mt-3 min-w-0">
+              <DecisionsWorkspace variant="tab" />
+            </div>
+          </details>
         </div>
       </div>
     </AppShell>
@@ -311,7 +342,7 @@ function DayStat({
   const share = total ? Math.min(100, Math.round((done / total) * 100)) : 0;
   return (
     <div className="grid grid-cols-[minmax(0,6.5rem)_minmax(0,1fr)_auto] items-center gap-3 text-xs">
-      <dt className="truncate text-muted-foreground">{label}</dt>
+      <dt className="break-words leading-tight text-muted-foreground">{label}</dt>
       <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.08]" aria-hidden="true">
         <div
           className={cn("h-full rounded-full transition-[width] duration-500", tone)}

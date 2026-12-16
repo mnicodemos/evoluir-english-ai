@@ -21,8 +21,8 @@ Object.assign(process.env, serverEnv);
  * are served decoded by middleware. URLs: /shorts-tutoriais/<file>.mp4
  */
 function tutorialShortsPlugin() {
-  // Tutorial series plus the Christmas series (2026-12-16), same mechanism.
-  const series = ["shorts-tutoriais", "shorts-natal"] as const;
+  // Tutorial and Christmas shorts plus the wellbeing PDFs (2026-12-16), same mechanism.
+  const series = ["shorts-tutoriais", "shorts-natal", "materiais-bem-estar"] as const;
   const decode = (seriesName: string, name: string) =>
     Buffer.from(
       readFileSync(path.resolve(process.cwd(), "src/assets", seriesName, name), "utf8"),
@@ -33,7 +33,7 @@ function tutorialShortsPlugin() {
     buildStart(this: { emitFile: (file: object) => void }) {
       for (const seriesName of series) {
         const dir = path.resolve(process.cwd(), "src/assets", seriesName);
-        for (const name of readdirSync(dir).filter((file) => file.endsWith(".mp4.b64"))) {
+        for (const name of readdirSync(dir).filter((file) => file.endsWith(".b64"))) {
           this.emitFile({
             type: "asset",
             fileName: `${seriesName}/${name.slice(0, -4)}`,
@@ -49,13 +49,15 @@ function tutorialShortsPlugin() {
     }) {
       server.middlewares.use((req, res, next) => {
         const url = (req as { url?: string }).url ?? "";
-        const match = url.match(/^\/(shorts-tutoriais|shorts-natal)\/([\w.-]+\.mp4)$/);
+        const match = url.match(
+          /^\/(shorts-tutoriais|shorts-natal|materiais-bem-estar)\/([\w.-]+\.(?:mp4|pdf))$/,
+        );
         if (!match) return next();
         try {
           const body = decode(match[1] ?? "", `${match[2]}.b64`);
           (res as { setHeader: (k: string, v: string) => void }).setHeader(
             "Content-Type",
-            "video/mp4",
+            (match[2] ?? "").endsWith(".pdf") ? "application/pdf" : "video/mp4",
           );
           (res as { end: (body: Buffer) => void }).end(body);
         } catch {

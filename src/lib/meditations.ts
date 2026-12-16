@@ -555,12 +555,27 @@ export const MEDITATIONS: MeditationSession[] = [
 ];
 
 /** Rough length of a session in minutes: speech at about 2.3 words a second plus the pauses. */
-export function meditationMinutes(lines: MeditationLine[], rate: number) {
-  const seconds = lines.reduce(
+export function meditationSeconds(lines: MeditationLine[], rate: number) {
+  return lines.reduce(
     (sum, line) => sum + line.en.split(/\s+/).length / (2.3 * rate) + line.pause,
     0,
   );
-  return Math.max(1, Math.round(seconds / 60));
+}
+
+export function meditationMinutes(lines: MeditationLine[], rate: number) {
+  return Math.max(1, Math.round(meditationSeconds(lines, rate) / 60));
+}
+
+/**
+ * Honest duration label (2026-12-16): rounding to whole minutes showed every
+ * session as "1 min", including the two-minute break. Show the estimate.
+ */
+export function meditationDurationLabel(lines: MeditationLine[], rate: number) {
+  const total = Math.round(meditationSeconds(lines, rate) / 5) * 5;
+  const minutes = Math.floor(total / 60);
+  const seconds = total % 60;
+  if (minutes === 0) return `~${seconds} s`;
+  return seconds === 0 ? `~${minutes} min` : `~${minutes} min ${seconds} s`;
 }
 
 /** The English labels shown through uiPt, for the translation check. */
