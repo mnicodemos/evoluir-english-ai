@@ -101,9 +101,7 @@ function MaterialCard({
   const otherTitle = lang === "pt" ? material.titleEn : material.titlePt;
   return (
     <li className="min-w-0">
-      <article
-        className="flex h-full min-w-0 flex-col gap-2 rounded-xl bg-secondary/50 p-3"
-      >
+      <article className="flex h-full min-w-0 flex-col gap-2 rounded-xl bg-secondary/50 p-3">
         <div className="flex min-w-0 items-start gap-2.5">
           <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-brand-green/15 text-brand-green">
             <FileText className="size-4" aria-hidden="true" />
