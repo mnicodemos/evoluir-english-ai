@@ -7,7 +7,7 @@
  * not leak the quiz answers.
  */
 
-import { cardMeaning } from "@/lib/flashcards";
+import { cardMeaning, coherentExample, isTruncatedText } from "@/lib/flashcards";
 
 export type GuideCard = {
   word: string;
@@ -85,10 +85,11 @@ export function buildLessonGuide(
   const summarySentences = sentences(lesson.summary);
   const cardList = cards.filter((card) => card.word);
 
-  const objectives = unique([
-    lesson.objective?.trim() ?? "",
-    ...summarySentences.slice(0, 2),
-  ]).slice(0, 4);
+  // A stored objective cut off mid-thought is not shown as a finished line
+  // (owner test, 2026-12-16: the A2 guide arrived truncated).
+  const objective =
+    lesson.objective?.trim() && !isTruncatedText(lesson.objective) ? lesson.objective.trim() : "";
+  const objectives = unique([objective, ...summarySentences.slice(0, 2)]).slice(0, 4);
 
   const essentials = unique(
     summarySentences.filter((sentence) =>
@@ -97,7 +98,7 @@ export function buildLessonGuide(
   ).slice(0, 4);
 
   const usage = unique(
-    cardList.map((card) => card.example?.trim() ?? "").filter((example) => example.length > 8),
+    cardList.map((card) => coherentExample(card)).filter((example) => example.length > 8),
   ).slice(0, 4);
 
   const attention = unique([
@@ -117,13 +118,14 @@ export function buildLessonGuide(
           answer: card.definition,
           definition: card.answer,
         });
+        if (meaning && isTruncatedText(meaning)) return card.word;
         return meaning ? `${card.word} — ${meaning}` : card.word;
       })
       .filter(Boolean),
   ).slice(0, 8);
 
   const beforeQuiz = unique([
-    lesson.objective?.trim() ?? "",
+    objective,
     ...essentials.slice(0, 2),
     ...summarySentences.slice(-1),
   ]).slice(0, 3);

@@ -47,7 +47,7 @@ import {
   vocabularyGenerationRecentlyFailed,
 } from "@/lib/activityIndicators";
 
-import { speakEnglish, stopSpeaking } from "@/lib/speech";
+import { prepareSpeech, speakEnglish, stopSpeaking } from "@/lib/speech";
 import { studyToday } from "@/lib/today";
 import { pronunciationScore, transcribeAudio } from "@/lib/transcribe";
 import { PronunciationHint } from "@/components/vocabulary/PronunciationHint";
@@ -240,6 +240,19 @@ function VocabularyOnline() {
     setGenBlocked(false);
   }
   const daily = generated && generated.length >= (saved?.length ?? 0) ? generated : saved;
+  // The first words' audio is prepared in one queue while the list is read,
+  // so their speaker taps play from the shared cache instead of each joining
+  // the limited voice queue cold (owner test, 2026-12-16). Preparation is
+  // sequential, deduplicated and skipped while the voice is busy; the rest
+  // of the batch is prepared by their own taps, not all at once.
+  const preparedBatch = useRef<string>("");
+  useEffect(() => {
+    const first = (daily ?? []).slice(0, 3);
+    const key = first.map((word) => word.id).join(",");
+    if (!key || preparedBatch.current === key) return;
+    preparedBatch.current = key;
+    for (const word of first) prepareSpeech(word.word, { cache: "persistent" });
+  }, [daily]);
   const dailyLoading = savedLoading || !roundReady;
   const genFailed = genBlocked === true || !!genError;
 

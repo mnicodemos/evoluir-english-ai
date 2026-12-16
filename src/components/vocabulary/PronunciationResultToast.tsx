@@ -108,7 +108,7 @@ export function PronunciationResultToast({
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <p className="min-w-0 flex-1 truncate font-display text-[15px] font-semibold leading-tight">
+            <p className="min-w-0 flex-1 break-words font-display text-[15px] font-semibold leading-tight">
               {title}
             </p>
             <span
@@ -120,7 +120,7 @@ export function PronunciationResultToast({
               {score}%
             </span>
           </div>
-          <p className="mt-1 truncate text-xs text-slate-400" translate="no">
+          <p className="mt-1 break-words text-xs text-slate-400" translate="no">
             {word}
           </p>
           {band !== "pass" && heard ? (
@@ -128,7 +128,7 @@ export function PronunciationResultToast({
               <span className="text-[11px] uppercase tracking-[0.08em] text-slate-400">
                 {pt ? "A EVO ouviu" : "EVO heard"}
               </span>
-              <p className="truncate text-sm font-medium italic text-slate-100" translate="no">
+              <p className="break-words text-sm font-medium italic text-slate-100" translate="no">
                 “{heard}”
               </p>
             </div>

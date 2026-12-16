@@ -2,7 +2,12 @@ import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
 import { splitForFirstAudio } from "@/lib/speechChunks";
-import { SPEECH_SAMPLE_RATE, speechPlausibility } from "@/lib/speechPlausibility";
+import {
+  SPEECH_SAMPLE_RATE,
+  shortSpeechPlausible,
+  speechPlausibility,
+  speechRequestText,
+} from "@/lib/speechPlausibility";
 import { readStorage } from "@/lib/safeStorage";
 import { reportStudentError } from "@/lib/studentErrorLog";
 import { VOICE_RATE_LIMIT_CODE, VOICE_RATE_LIMIT_RECOVERED_CODE } from "@/lib/studentErrors";
@@ -71,6 +76,12 @@ export type SpeechOptions = {
   onFallback?: () => void;
   /** EVO (default) or Leo, her co-host in the review podcasts. */
   voice?: SpeechVoice;
+  /**
+   * The student explicitly asked again after a failure (the lesson's retry
+   * button): bypass the short-text failure pause below instead of refusing
+   * at once.
+   */
+  force?: boolean;
 };
 
 export type SpeechVoice = "evo" | "host";
@@ -96,6 +107,16 @@ type PendingAudio = {
   listeners: number;
 };
 const pendingAudio = new Map<string, PendingAudio>();
+/**
+ * Short audio that just failed (a flashcard or vocabulary word while the
+ * voice is limited) is not asked of the provider again for a few seconds:
+ * repeated taps used to burn the same limited quota and wait the same wait
+ * each time (owner test, 2026-12-16). The screen falls back at once — the
+ * device voice where allowed, the written answer where it is not — and an
+ * explicit retry (force) still goes through.
+ */
+const shortFailureUntil = new Map<string, number>();
+export const SPEECH_SHORT_FAILURE_PAUSE_MS = 20_000;
 /** After the last listener leaves, a moment for a new tap on the same audio to join. */
 const SPEECH_REJOIN_GRACE_MS = 400;
 
@@ -127,6 +148,8 @@ export type SpeechDeadlines = {
   firstAudioMs: number;
   totalMs: number;
   requestMs: number;
+  /** Longest silence between sounds before the stream is given up on. */
+  stallMs: number;
 };
 
 /**
@@ -141,7 +164,11 @@ export function speechDeadlinesFor(text: string): SpeechDeadlines {
   const extra = Math.max(0, text.trim().length - 120);
   const firstAudioMs = Math.min(18_000, SPEECH_FIRST_AUDIO_MS + extra * 30);
   const totalMs = Math.min(40_000, SPEECH_TOTAL_MS + extra * 70);
-  return { firstAudioMs, totalMs, requestMs: Math.min(45_000, totalMs + 2_000) };
+  // A long line's generation also pauses longer between sounds (owner test,
+  // 2026-12-16: the C2 lesson's final lines failed on every retry); the flat
+  // 6 s stall cut streams that were still being generated.
+  const stallMs = Math.min(12_000, SPEECH_STALL_MS + extra * 20);
+  return { firstAudioMs, totalMs, requestMs: Math.min(45_000, totalMs + 2_000), stallMs };
 }
 
 /** Milliseconds left in the whole-request budget; <= 0 means it is spent. */
@@ -185,7 +212,7 @@ export function speechStreamWaitMs(
   deadlines: SpeechDeadlines = speechDeadlinesFor(""),
 ): number {
   const soundDeadline =
-    lastAudioAt === null ? startedAt + deadlines.firstAudioMs : lastAudioAt + SPEECH_STALL_MS;
+    lastAudioAt === null ? startedAt + deadlines.firstAudioMs : lastAudioAt + deadlines.stallMs;
   return Math.min(soundDeadline, startedAt + deadlines.totalMs) - now;
 }
 
@@ -269,7 +296,10 @@ async function readPersistentSpeech(value: string): Promise<Float32Array | null>
     const samples = pcmBytesToSamples(new Uint8Array(await response.arrayBuffer()));
     // Audio saved before the voice was made to read its line word for word may
     // be the model's own improvised answer: it is dropped and asked again.
-    return speechPlausibility(value, samples.length / SPEECH_SAMPLE_RATE) === "ok" ? samples : null;
+    return speechPlausibility(value, samples.length / SPEECH_SAMPLE_RATE) === "ok" &&
+      shortSpeechPlausible(value, samples)
+      ? samples
+      : null;
   } catch {
     return null;
   }
@@ -375,6 +405,7 @@ async function requestSpeech(
   voice: SpeechVoice = "evo",
   /** The audio streamed so far was refused and is being asked again: discard it. */
   onReset?: () => void,
+  opts: { force?: boolean | undefined; preparation?: boolean } = {},
 ): Promise<Float32Array> {
   // Each voice keeps its own audio of the same text; EVO's keys stay as before.
   const storeKey = voice === "evo" ? value : `${voice}::${value}`;
@@ -393,6 +424,9 @@ async function requestSpeech(
   if (Date.now() < aiSpeechUnavailableUntil) {
     throw speechBusyError();
   }
+  if (!opts.force && value.length <= 60 && Date.now() < (shortFailureUntil.get(cacheKey) ?? 0)) {
+    throw speechBusyError();
+  }
 
   const existing = pendingAudio.get(cacheKey);
   if (existing) return joinPendingAudio(cacheKey, existing, signal);
@@ -408,7 +442,7 @@ async function requestSpeech(
   // One stream from /api/speech. The voice model now and then answers with no
   // sound at all (about 1 in 10 in the Admin alerts); that answer is asked
   // again once, before the student sees an error.
-  const fetchOnce = async () => {
+  const fetchOnce = async (reserve = false) => {
     const remainingMs = speechRequestRemainingMs(requestStartedAt, Date.now(), deadlines.requestMs);
     if (remainingMs <= 0) throw new SpeechTimeoutError();
     let sessionTimer: ReturnType<typeof setTimeout> | undefined;
@@ -450,6 +484,7 @@ async function requestSpeech(
         (at) => (lastAudioAt = at),
         token,
         fetchController.signal,
+        reserve,
       );
     } catch (error) {
       if (timedOut) throw new SpeechTimeoutError();
@@ -466,6 +501,7 @@ async function requestSpeech(
     markAudio: (at: number) => void,
     token: string,
     signal: AbortSignal,
+    reserve = false,
   ) => {
     const response = await fetch("/api/speech", {
       method: "POST",
@@ -477,6 +513,10 @@ async function requestSpeech(
         text: value,
         cacheable: cacheMode === "persistent",
         ...(voice === "evo" ? {} : { voice }),
+        // Asked again after the main voice returned nothing believable: the
+        // reserve tier is a different quota pool, so the retry is not the
+        // same refused request repeated (owner test, 2026-12-16).
+        ...(reserve ? { reserve: true } : {}),
       }),
       signal,
     });
@@ -593,65 +633,91 @@ async function requestSpeech(
   };
 
   const request = (async () => {
-    let first;
-    try {
-      first = await fetchOnce();
-    } catch (error) {
-      if (error instanceof SpeechTimeoutError) throw error;
-      if (error instanceof SpeechLimitHit) {
-        // Asked again once after a short wait, before any notice (owner
-        // request, 2026-12-11): most of these pass by themselves. Only while
-        // the whole-request budget still leaves room for a first sound.
-        const pauseMs = voiceLimitRetryWaitMs(error.retryAfterSeconds);
-        if (!speechRetryFits(requestStartedAt, Date.now(), pauseMs, deadlines))
-          throw limitReached(error);
-        await wait(pauseMs);
+    // One fetch with its passing-failure retries: the provider limit is asked
+    // again once after its hint; a passing refusal (the previous audio still
+    // closing, a provider 5xx) backs off and retries while the whole-request
+    // budget still leaves room for a first sound, instead of failing the tap
+    // on the first refusal (owner test, 2026-12-16: most flashcard and
+    // vocabulary taps found the voice unavailable).
+    const fetchWithRetries = async (reserve = false) => {
+      let passingRetries = 0;
+      for (;;) {
         try {
-          first = await fetchOnce();
-        } catch (again) {
-          throw again instanceof SpeechLimitHit ? limitReached(again) : again;
+          return await fetchOnce(reserve);
+        } catch (error) {
+          if (error instanceof SpeechTimeoutError) throw error;
+          if (error instanceof SpeechLimitHit) {
+            const pauseMs = voiceLimitRetryWaitMs(error.retryAfterSeconds);
+            if (!speechRetryFits(requestStartedAt, Date.now(), pauseMs, deadlines))
+              throw limitReached(error);
+            await wait(pauseMs);
+            try {
+              const recovered = await fetchOnce(reserve);
+              reportStudentError({
+                area: "Voz",
+                action: "Limite por minuto da voz (resolvido na nova tentativa)",
+                cause: error.message,
+                status: error.status,
+                code: VOICE_RATE_LIMIT_RECOVERED_CODE,
+              });
+              return recovered;
+            } catch (again) {
+              throw again instanceof SpeechLimitHit ? limitReached(again) : again;
+            }
+          }
+          const passing = error instanceof SpeechHttpError && PASSING_REFUSALS.has(error.code);
+          const pauseMs = (passing ? 2_500 : 1_500) * (passingRetries + 1);
+          if (
+            !(error instanceof SpeechHttpError) ||
+            (error.status < 500 && !passing) ||
+            passingRetries >= 2 ||
+            requestSignal.aborted ||
+            Date.now() < aiSpeechUnavailableUntil ||
+            !speechRetryFits(requestStartedAt, Date.now(), pauseMs, deadlines)
+          )
+            throw error;
+          passingRetries += 1;
+          await wait(pauseMs + Math.floor(Math.random() * 400));
         }
-        reportStudentError({
-          area: "Voz",
-          action: "Limite por minuto da voz (resolvido na nova tentativa)",
-          cause: error.message,
-          status: error.status,
-          code: VOICE_RATE_LIMIT_RECOVERED_CODE,
-        });
-      } else {
-        // A passing provider error (5xx), or a refusal because the previous audio
-        // is still closing, is asked again once, after a pause.
-        const passing = error instanceof SpeechHttpError && PASSING_REFUSALS.has(error.code);
-        const pauseMs = passing ? 2_500 : 1_500;
-        if (
-          !(error instanceof SpeechHttpError) ||
-          (error.status < 500 && !passing) ||
-          requestSignal.aborted ||
-          Date.now() < aiSpeechUnavailableUntil ||
-          !speechRetryFits(requestStartedAt, Date.now(), pauseMs, deadlines)
-        )
-          throw error;
-        await wait(pauseMs);
-        first = await fetchOnce();
       }
-    }
-    let { chunks, streamError } = first;
-    // No sound, or audio the server refused as not being this text's reading.
+    };
+
+    let { chunks, streamError } = await fetchWithRetries();
+    const believable = (candidate: Uint8Array[]) => {
+      if (candidate.length === 0) return false;
+      let merged: Float32Array;
+      try {
+        merged = mergePcmChunks(candidate);
+      } catch {
+        return false;
+      }
+      return (
+        speechPlausibility(value, merged.length / SPEECH_SAMPLE_RATE) === "ok" &&
+        shortSpeechPlausible(value, merged)
+      );
+    };
+    // No sound, or audio that is not this text's reading (the server refused
+    // it mid-stream, or it holds a repeated word / a neighbouring line): asked
+    // once more on the reserve tier, a different quota pool, before the
+    // student sees an error.
     if (
-      streamError &&
+      (streamError || !believable(chunks)) &&
       !requestSignal.aborted &&
       speechRetryFits(requestStartedAt, Date.now(), 1_500, deadlines)
     ) {
-      // A short pause first, so the voice service's "too quickly" guard lets it through.
       await wait(1_500);
       if (chunks.length > 0) onReset?.();
-      ({ chunks, streamError } = await fetchOnce());
+      ({ chunks, streamError } = await fetchWithRetries(true));
     }
     if (streamError) throw new Error(streamError);
 
     const samples = mergePcmChunks(chunks);
-    if (speechPlausibility(value, samples.length / SPEECH_SAMPLE_RATE) !== "ok")
+    if (
+      speechPlausibility(value, samples.length / SPEECH_SAMPLE_RATE) !== "ok" ||
+      !shortSpeechPlausible(value, samples)
+    )
       throw new Error("The voice did not read this line correctly.");
+    shortFailureUntil.delete(cacheKey);
     audioCache.set(cacheKey, samples);
     // Saved in the background so playback never waits on storage.
     if (cacheMode === "persistent") void writePersistentSpeech(storeKey, chunks);
@@ -660,6 +726,12 @@ async function requestSpeech(
     // A limit reached outside the first request (the second try of a refused
     // audio) pauses and is recorded the same way.
     const error = caught instanceof SpeechLimitHit ? limitReached(caught) : caught;
+    // A short text that just failed is not asked again for a few seconds
+    // (see shortFailureUntil); preparation ahead of playback never poisons
+    // the tap that follows it.
+    if (!opts.preparation && !requestSignal.aborted && value.length <= 60) {
+      shortFailureUntil.set(cacheKey, Date.now() + SPEECH_SHORT_FAILURE_PAUSE_MS);
+    }
     // The cause the voice service returned, for the owner's error log. A
     // request the student stopped is not a failure, and the busy limit was
     // recorded when it was reached.
@@ -825,8 +897,11 @@ const queuedPreparations = new Set<string>();
  * preparation never poisons the queue for later lines.
  */
 export function prepareSpeech(text: string, options: Pick<SpeechOptions, "cache" | "voice"> = {}) {
-  const value = text?.trim();
+  const value = speechRequestText(text ?? "");
   if (!value || typeof window === "undefined" || !window.AudioContext) return;
+  // While the voice is in its busy pause, preparation would only be refused
+  // and recorded; the tap itself falls back or waits out the pause.
+  if (speechBusySeconds() > 0) return;
   const voice = options.voice ?? "evo";
   const blocks = splitForFirstAudio(value).filter((block) => {
     const key = `${voice}:${block.toLocaleLowerCase("en-US")}`;
@@ -842,7 +917,17 @@ export function prepareSpeech(text: string, options: Pick<SpeechOptions, "cache"
       for (const block of blocks) {
         const key = `${voice}:${block.toLocaleLowerCase("en-US")}`;
         try {
-          await requestSpeech(block, undefined, options.cache ?? "memory", undefined, voice);
+          await requestSpeech(
+            block,
+            undefined,
+            options.cache ?? "memory",
+            undefined,
+            voice,
+            undefined,
+            {
+              preparation: true,
+            },
+          );
         } catch {
           // Playback will make its normal request if preparation failed.
         } finally {
@@ -861,7 +946,7 @@ export function prepareSpeech(text: string, options: Pick<SpeechOptions, "cache"
  * so the student stops waiting for the whole answer to be generated.
  */
 export async function speakEnglish(text: string, options: SpeechOptions = {}): Promise<void> {
-  const value = text?.trim();
+  const value = speechRequestText(text ?? "");
   if (!value || typeof window === "undefined") throw new Error("Choose a word to hear.");
 
   const rate = clampRate(options.rate);
@@ -971,15 +1056,22 @@ export async function speakEnglish(text: string, options: SpeechOptions = {}): P
       };
       let samples: Float32Array;
       try {
+        // A short block (a flashcard word, a short line) is played only once
+        // the whole audio is in and believable: streaming it meant a repeated
+        // word or a neighbouring line was already heard before the refusal
+        // could discard it (owner test, 2026-12-16). Longer blocks keep
+        // streaming, so the first sound still starts early.
+        const buffered = block.length <= 48;
         samples = prefetched
           ? await prefetched
           : await requestSpeech(
               block,
-              onChunk,
+              buffered ? undefined : onChunk,
               cacheMode,
               controller.signal,
               options.voice,
               discardBlock,
+              { force: options.force },
             );
       } catch (error) {
         if (requestId !== playRequest) return;
@@ -1014,7 +1106,9 @@ export async function speakEnglish(text: string, options: SpeechOptions = {}): P
       // Prepare the next block while this one is already playing.
       const next = blocks[index + 1];
       prefetched = next
-        ? requestSpeech(next, undefined, cacheMode, controller.signal, options.voice).catch(() => {
+        ? requestSpeech(next, undefined, cacheMode, controller.signal, options.voice, undefined, {
+            preparation: true,
+          }).catch(() => {
             throw new Error("The rest of the answer could not be played.");
           })
         : null;

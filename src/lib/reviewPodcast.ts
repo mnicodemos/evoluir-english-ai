@@ -70,14 +70,41 @@ export function afterPodcastLine(
  * stays hidden until playback has passed the challenge or the audio was heard
  * to the end.
  */
+/**
+ * Lesson-audio completion counts lines actually heard (or read after a real
+ * audio failure), never the position reached (owner test, 2026-12-16: tapping
+ * only the last line marked "Listen to the lesson audio" done and unlocked
+ * the transcript and the quiz in all six accounts). Skipping ahead plays from
+ * there, but the lines jumped over stay unheard until they are played.
+ */
+export function podcastHeardPercent(heardCount: number, total: number): number {
+  if (total <= 0) return 0;
+  const heard = Math.min(Math.max(heardCount, 0), total);
+  if (heard >= total) return 100;
+  // Quarters, as before, so saved progress is not written per line; 100 is
+  // reserved for every line heard.
+  return Math.floor((heard / total) * 4) * 25;
+}
+
+/** The first line not heard yet, where Play resumes; -1 when all were heard. */
+export function firstUnheardLine(heard: ReadonlySet<number>, total: number): number {
+  for (let index = 0; index < total; index += 1) {
+    if (!heard.has(index)) return index;
+  }
+  return -1;
+}
+
 export function transcriptLineVisible(input: {
   shown: boolean;
   lines: readonly { text: string; mark?: string | undefined }[];
   index: number;
   current: number;
   finished: boolean;
+  /** Lines actually heard: a line jumped over keeps its text hidden. */
+  heard?: ReadonlySet<number>;
 }): boolean {
   if (!input.shown) return false;
+  if (input.heard && !input.finished && !input.heard.has(input.index)) return false;
   const previous = input.lines[input.index - 1];
   if (!previous || !isChallengeLine(previous) || input.finished) return true;
   return input.current > input.index - 1;

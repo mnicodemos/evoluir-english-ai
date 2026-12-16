@@ -325,7 +325,9 @@ export function MobileNavigationMenu({
                     }}
                   >
                     <item.icon className="size-5 shrink-0" />
-                    <span className="truncate">{translate(item.label)}</span>
+                    <span className="min-w-0 break-words leading-tight [overflow-wrap:anywhere]">
+                      {translate(item.label)}
+                    </span>
                   </Link>
                 </SheetClose>
               </div>
@@ -346,7 +348,9 @@ export function MobileNavigationMenu({
               }}
             >
               <LifeBuoy className="size-5 shrink-0 text-sky-400" />
-              <span className="min-w-0 truncate text-left">{translate("Help & Support")}</span>
+              <span className="min-w-0 break-words text-left leading-tight [overflow-wrap:anywhere]">
+                {translate("Help & Support")}
+              </span>
             </Link>
           </SheetClose>
           <SheetClose asChild>
@@ -357,7 +361,9 @@ export function MobileNavigationMenu({
               inactiveProps={{ className: "text-sidebar-foreground/70" }}
             >
               <Crown className="size-5 shrink-0 text-amber-400" />
-              <span className="min-w-0 truncate text-left">{translate("My Subscription")}</span>
+              <span className="min-w-0 break-words text-left leading-tight [overflow-wrap:anywhere]">
+                {translate("My Subscription")}
+              </span>
             </Link>
           </SheetClose>
           <SheetClose asChild>
@@ -368,7 +374,9 @@ export function MobileNavigationMenu({
               inactiveProps={{ className: "text-sidebar-foreground/70" }}
             >
               <Gift className="size-5 shrink-0 text-pink-400" />
-              <span className="min-w-0 truncate text-left">{translate("Refer and earn")}</span>
+              <span className="min-w-0 break-words text-left leading-tight [overflow-wrap:anywhere]">
+                {translate("Refer and earn")}
+              </span>
             </Link>
           </SheetClose>
           <SheetClose asChild>
@@ -746,7 +754,7 @@ function AppShellContent({
                     to={item.to}
                     activeOptions={navActiveOptions(item.to)}
                     aria-label={translate(item.label)}
-                    className="grid h-10 grid-cols-[2.4rem_minmax(0,1fr)] items-center rounded-lg px-2 text-sm font-medium transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground"
+                    className="grid min-h-10 grid-cols-[2.4rem_minmax(0,1fr)] items-center rounded-lg px-2 py-1 text-sm font-medium transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground"
                     // Just a soft background and green text: no border or side bar.
                     activeProps={{ className: "bg-sidebar-accent text-brand-green" }}
                     inactiveProps={{
@@ -756,7 +764,9 @@ function AppShellContent({
                     }}
                   >
                     <item.icon className="size-5" />
-                    <span className="truncate text-left">{translate(item.label)}</span>
+                    <span className="min-w-0 break-words text-left leading-tight [overflow-wrap:anywhere]">
+                      {translate(item.label)}
+                    </span>
                   </Link>
                 </Fragment>
               ))}
@@ -776,7 +786,9 @@ function AppShellContent({
                   }}
                 >
                   <LifeBuoy className="size-5 shrink-0 text-sky-400" />
-                  <span className="min-w-0 truncate text-left">{translate("Help & Support")}</span>
+                  <span className="min-w-0 break-words text-left leading-tight [overflow-wrap:anywhere]">
+                    {translate("Help & Support")}
+                  </span>
                 </Link>
                 <Link
                   to="/premium"
@@ -785,7 +797,9 @@ function AppShellContent({
                   inactiveProps={{ className: "text-sidebar-foreground/70" }}
                 >
                   <Crown className="size-5 shrink-0 text-amber-400" />
-                  <span className="min-w-0 truncate text-left">{translate("My Subscription")}</span>
+                  <span className="min-w-0 break-words text-left leading-tight [overflow-wrap:anywhere]">
+                    {translate("My Subscription")}
+                  </span>
                 </Link>
                 <Link
                   to="/referral"
@@ -794,7 +808,9 @@ function AppShellContent({
                   inactiveProps={{ className: "text-sidebar-foreground/70" }}
                 >
                   <Gift className="size-5 shrink-0 text-pink-400" />
-                  <span className="min-w-0 truncate text-left">{translate("Refer and earn")}</span>
+                  <span className="min-w-0 break-words text-left leading-tight [overflow-wrap:anywhere]">
+                    {translate("Refer and earn")}
+                  </span>
                 </Link>
                 <Button
                   variant="ghost"
@@ -803,7 +819,9 @@ function AppShellContent({
                   onClick={signOut}
                 >
                   <LogOut className="size-5 shrink-0 text-rose-400" />
-                  <span className="min-w-0 truncate text-left">{translate("Sign out")}</span>
+                  <span className="min-w-0 break-words text-left leading-tight [overflow-wrap:anywhere]">
+                    {translate("Sign out")}
+                  </span>
                 </Button>
               </div>
               {/* The profile: icons on top (gear, language, notifications), the

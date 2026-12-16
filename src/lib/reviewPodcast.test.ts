@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import { findCurriculumLesson } from "./curriculum";
 import {
   afterPodcastLine,
+  firstUnheardLine,
+  podcastHeardPercent,
   transcriptLineVisible,
   diagnoseReviewPodcast,
   hasLessonPodcast,
@@ -244,5 +246,29 @@ describe("lesson audio transcript", () => {
 
   it("shows the answer once the audio was heard to the end", () => {
     expect(at(2, 0, true, true)).toBe(true);
+  });
+});
+
+describe("lesson audio completion counts heard lines, never position", () => {
+  it("tapping only the last line does not complete the audio", () => {
+    // Owner test, 2026-12-16: the last line alone marked the step done.
+    expect(podcastHeardPercent(1, 21)).toBe(0);
+    expect(podcastHeardPercent(20, 21)).toBe(75);
+    expect(podcastHeardPercent(21, 21)).toBe(100);
+    expect(podcastHeardPercent(0, 21)).toBe(0);
+  });
+
+  it("resumes at the first line not heard yet", () => {
+    expect(firstUnheardLine(new Set([20]), 21)).toBe(0);
+    expect(firstUnheardLine(new Set([0, 1, 20]), 21)).toBe(2);
+    expect(firstUnheardLine(new Set([0, 1, 2, 3]), 4)).toBe(-1);
+  });
+
+  it("keeps a jumped-over line's transcript hidden until it is heard", () => {
+    const lines = [{ text: "One." }, { text: "Two." }, { text: "Three." }];
+    const heard = new Set([2]);
+    const visible = (index: number) =>
+      transcriptLineVisible({ shown: true, lines, index, current: 2, finished: false, heard });
+    expect([visible(0), visible(1), visible(2)]).toEqual([false, false, true]);
   });
 });

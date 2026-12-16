@@ -19,7 +19,13 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { listeningLevelConfig } from "@/lib/listeningLevels";
 import { loadLessonPodcast } from "@/lib/reviewPodcast.functions";
-import { afterPodcastLine, PODCAST_SPEAKERS, transcriptLineVisible } from "@/lib/reviewPodcast";
+import {
+  afterPodcastLine,
+  firstUnheardLine,
+  podcastHeardPercent,
+  PODCAST_SPEAKERS,
+  transcriptLineVisible,
+} from "@/lib/reviewPodcast";
 import {
   prepareSpeech,
   SpeechPartialError,
@@ -34,6 +40,22 @@ import {
   stopVoiceRecording,
 } from "@/lib/voice-recorder";
 import { cn } from "@/lib/utils";
+
+/** Lines actually heard (or read after a real failure), kept on this device. */
+function readHeardLines(lessonId: string): Set<number> {
+  if (typeof window === "undefined") return new Set();
+  try {
+    const raw = window.localStorage.getItem(`lesson-podcast-heard:${lessonId}`);
+    const parsed = raw ? (JSON.parse(raw) as unknown) : [];
+    return new Set(
+      Array.isArray(parsed)
+        ? parsed.filter((value): value is number => Number.isInteger(value) && value >= 0)
+        : [],
+    );
+  } catch {
+    return new Set();
+  }
+}
 
 function readPodcastPosition(lessonId: string): number {
   if (typeof window === "undefined") return 0;
@@ -87,6 +109,7 @@ export function LessonPodcast({
   progress,
   onProgress,
   t,
+  lang = "en",
   compact = false,
 }: {
   lessonId: string;
@@ -94,6 +117,7 @@ export function LessonPodcast({
   progress: number;
   onProgress: (percent: number) => void;
   t: (text: string) => string;
+  lang?: string;
   compact?: boolean;
 }) {
   const load = useServerFn(loadLessonPodcast);
@@ -110,7 +134,14 @@ export function LessonPodcast({
   // A listening exercise: the transcript stays hidden until the student has
   // listened and asks for it (owner decision, 2026-12-11).
   const [showText, setShowText] = useState(false);
-  const [started, setStarted] = useState(() => progress > 0 || readPodcastPosition(lessonId) > 0);
+  // Completion counts lines heard, never the position reached (owner test,
+  // 2026-12-16: tapping only the last line completed the audio step in all
+  // six accounts). A line jumped over stays unheard until it is played, or
+  // read after its audio really failed.
+  const [heard, setHeard] = useState<Set<number>>(() => readHeardLines(lessonId));
+  const heardRef = useRef(heard);
+  const allHeard = lines.length > 0 && firstUnheardLine(heard, lines.length) === -1;
+  const started = heard.size > 0 || progress >= 100;
   const [playbackError, setPlaybackError] = useState<string | null>(null);
   // The line whose audio failed: its text is shown so the lesson never stops.
   const [failedLine, setFailedLine] = useState<number | null>(null);
@@ -119,6 +150,23 @@ export function LessonPodcast({
   const run = useRef(0);
   const listRef = useRef<HTMLOListElement>(null);
   const reported = useRef(progress);
+  function markHeard(index: number) {
+    if (heardRef.current.has(index)) return;
+    const next = new Set(heardRef.current);
+    next.add(index);
+    heardRef.current = next;
+    setHeard(next);
+    try {
+      window.localStorage.setItem(`lesson-podcast-heard:${lessonId}`, JSON.stringify([...next]));
+    } catch {
+      // Storage can be unavailable in private browsing; playback still works.
+    }
+    const percent = podcastHeardPercent(next.size, lines.length);
+    if (percent > reported.current) {
+      reported.current = percent;
+      onProgress(percent);
+    }
+  }
   // A little slower for beginners, like the Listening Lab; 0.8× on request.
   const [slow, setSlow] = useState(false);
   // Shadowing: a pause after each line to repeat it out loud.
@@ -169,9 +217,8 @@ export function LessonPodcast({
    * the C2 lesson's last lines failed one after another, each demanding its
    * own Continue tap, so the lesson could not be concluded).
    */
-  async function playFrom(start: number, single = false, continueOnFailure = false) {
+  async function playFrom(start: number, single = false, continueOnFailure = false, force = false) {
     const id = ++run.current;
-    setStarted(true);
     setPlaybackError(null);
     setFailedLine(null);
     setTurn(null);
@@ -193,6 +240,7 @@ export function LessonPodcast({
           voice: PODCAST_SPEAKERS[line.speaker].voice,
           // Only EVO's and Leo's voices: never the device's robotic one.
           browserFallback: false,
+          force,
           onStart: () => {
             if (run.current === id) setWaiting(false);
             if (!next || single || run.current !== id) return;
@@ -224,11 +272,9 @@ export function LessonPodcast({
         if (run.current !== id) return;
         setWaiting(false);
         if (continueOnFailure && !single) {
-          const percent = Math.floor(((index + 1) / lines.length) * 4) * 25;
-          if (percent > reported.current) {
-            reported.current = percent;
-            onProgress(percent);
-          }
+          // Read after a real failure, in sequence: this line counts, the
+          // ones jumped over before it still do not.
+          markHeard(index);
           const after = afterPodcastLine(line, !!next, false);
           if (after.kind === "turn") {
             setTurn(index);
@@ -249,12 +295,7 @@ export function LessonPodcast({
       }
       setWaiting(false);
       if (run.current !== id) return;
-      // The media step moves in quarters, so its saved progress is not written per line.
-      const percent = Math.floor(((index + 1) / lines.length) * 4) * 25;
-      if (percent > reported.current) {
-        reported.current = percent;
-        onProgress(percent);
-      }
+      markHeard(index);
       if (single) break;
       // The challenge waits for the listener (owner request, 2026-10-30: the
       // model answer used to follow at once, so nobody answered).
@@ -312,11 +353,7 @@ export function LessonPodcast({
     setPlaybackError(null);
     setFailedLine(null);
     setWaiting(false);
-    const percent = Math.floor(((index + 1) / lines.length) * 4) * 25;
-    if (percent > reported.current) {
-      reported.current = percent;
-      onProgress(percent);
-    }
+    markHeard(index);
     const hasNext = index + 1 < lines.length;
     if (afterPodcastLine(line, hasNext, false).kind === "turn") {
       setSaid(null);
@@ -391,7 +428,8 @@ export function LessonPodcast({
     );
   }
 
-  const done = !playing && progress >= 100;
+  const done = !playing && (progress >= 100 || allHeard);
+  const resumeAt = firstUnheardLine(heard, lines.length);
 
   return (
     <section
@@ -486,7 +524,7 @@ export function LessonPodcast({
               onClick={() =>
                 turn !== null
                   ? continueAfterTurn()
-                  : void playFrom(done ? 0 : Math.min(current, Math.max(0, lines.length - 1)))
+                  : void playFrom(done || resumeAt < 0 ? 0 : resumeAt)
               }
             >
               {done ? (
@@ -494,7 +532,7 @@ export function LessonPodcast({
               ) : (
                 <Play className="size-4 shrink-0" aria-hidden="true" />
               )}
-              {done ? t("Listen again") : current > 0 ? t("Continue") : t("Play audio")}
+              {done ? t("Listen again") : heard.size > 0 ? t("Continue") : t("Play audio")}
             </Button>
           )}
         </div>
@@ -525,7 +563,11 @@ export function LessonPodcast({
             <p className="mt-1 px-3 text-xs text-muted-foreground">{lines[failedLine]?.pt}</p>
           ) : null}
           <div className="mt-3 flex flex-wrap gap-2">
-            <Button size="sm" variant="outline" onClick={() => void playFrom(failedLine)}>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => void playFrom(failedLine, false, false, true)}
+            >
               <RotateCcw className="size-4" aria-hidden="true" /> {t("Try the audio again")}
             </Button>
             <Button size="sm" onClick={continueWithoutAudio}>
@@ -591,12 +633,17 @@ export function LessonPodcast({
 
       <Progress
         value={
-          playbackError
-            ? progress
-            : Math.max(progress, lines.length ? (current / lines.length) * 100 : 0)
+          progress >= 100 || allHeard ? 100 : lines.length ? (heard.size / lines.length) * 100 : 0
         }
         className="h-1.5"
       />
+      {!done && heard.size > 0 && lines.length > 0 ? (
+        <p className="text-xs text-muted-foreground" role="status">
+          {lang === "pt"
+            ? `Você ouviu ${heard.size} de ${lines.length} falas. Continue para ouvir as que faltam.`
+            : `You heard ${heard.size} of ${lines.length} lines. Continue to hear the ones left.`}
+        </p>
+      ) : null}
 
       <ol
         ref={listRef}
@@ -609,7 +656,8 @@ export function LessonPodcast({
             lines,
             index,
             current,
-            finished: progress >= 100,
+            finished: progress >= 100 || allHeard,
+            heard,
           });
           return (
             <li key={index} className="flex items-start gap-1">

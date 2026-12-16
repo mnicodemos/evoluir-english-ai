@@ -14,6 +14,7 @@ import {
 import {
   base64PcmSeconds,
   maxSpeechSeconds,
+  shortSpeechPlausible,
   SPEECH_TEXT_MAX_CHARS,
   speechPlausibility,
 } from "@/lib/speechPlausibility";
@@ -32,7 +33,28 @@ const requestSchema = z.object({
   cacheable: z.boolean().default(false),
   /** "host" is Leo, EVO's co-host in the review podcasts (owner request, 2026-10-26). */
   voice: z.enum(["evo", "host"]).default("evo"),
+  /**
+   * The client asks again after the main voice returned nothing believable:
+   * generate on the reserve tier directly, a different quota pool, instead
+   * of repeating the same refused request (owner test, 2026-12-16).
+   */
+  reserve: z.boolean().default(false),
 });
+
+/** Base64 PCM chunks as samples, for the short-text believability check. */
+function base64PcmSamples(chunks: readonly string[]): Float32Array {
+  const buffers = chunks.map((chunk) => Buffer.from(chunk, "base64"));
+  const total = buffers.reduce((sum, buffer) => sum + buffer.length, 0);
+  const samples = new Float32Array(Math.floor(total / 2));
+  let offset = 0;
+  for (const buffer of buffers) {
+    for (let index = 0; index + 1 < buffer.length && offset < samples.length; index += 2) {
+      samples[offset] = buffer.readInt16LE(index) / 32768;
+      offset += 1;
+    }
+  }
+  return samples;
+}
 
 // The Lovable audio gateway needs workspace credits; this project has its own
 // Google Gemini key connected, so speech is generated there instead. The
@@ -107,7 +129,11 @@ export const Route = createFileRoute("/api/speech")({
           const startedAt = Date.now();
           const cached = await readTtsCache(cacheKey);
           // An improvised answer cached before the transcript framing is not served.
-          if (cached && speechPlausibility(parsed.data.text, base64PcmSeconds(cached)) === "ok") {
+          if (
+            cached &&
+            speechPlausibility(parsed.data.text, base64PcmSeconds(cached)) === "ok" &&
+            shortSpeechPlausible(parsed.data.text, base64PcmSamples(cached))
+          ) {
             // Cache HIT: no provider call and no AI usage reservation.
             console.log(`[tts-cache] hit ${cacheKey.slice(0, 12)} ${Date.now() - startedAt}ms`);
             const encoder = new TextEncoder();
@@ -147,7 +173,9 @@ export const Route = createFileRoute("/api/speech")({
               signal: upstreamController.signal,
             },
           ).catch((error: unknown) => (error instanceof Error ? error : new Error(String(error))));
-        const upstreamRequest = startUpstream(GEMINI_TTS_MODEL);
+        const upstreamRequest = startUpstream(
+          parsed.data.reserve ? GEMINI_TTS_FALLBACK_MODEL : GEMINI_TTS_MODEL,
+        );
 
         let ticket;
         try {
@@ -184,8 +212,9 @@ export const Route = createFileRoute("/api/speech")({
         // asked once more on Flash-Lite, same voices, before the student sees
         // an error. The reservation above already covers this one request.
         if (
-          upstream instanceof Error ||
-          (!upstream.ok && (upstream.status === 429 || upstream.status >= 500))
+          !parsed.data.reserve &&
+          (upstream instanceof Error ||
+            (!upstream.ok && (upstream.status === 429 || upstream.status >= 500)))
         ) {
           console.error(
             `[speech] tts ${GEMINI_TTS_MODEL} failed [${
@@ -320,7 +349,14 @@ export const Route = createFileRoute("/api/speech")({
             // A few words in place of a whole line are not its reading either.
             const tooShort =
               sentAudio && speechPlausibility(parsed.data.text, audioSeconds) === "too_short";
-            const good = sentAudio && !tooShort;
+            // A repeated word or a neighbouring line is not this text's
+            // reading either, however believable its duration (owner test,
+            // 2026-12-16): it is refused and never enters the shared cache.
+            const repeated =
+              sentAudio &&
+              !tooShort &&
+              !shortSpeechPlausible(parsed.data.text, base64PcmSamples(audioChunks));
+            const good = sentAudio && !tooShort && !repeated;
             // Only a fully streamed, believable audio is stored (never errors or cancelled audio).
             if (good && cacheKey) await writeTtsCache(cacheKey, audioChunks);
             controller.enqueue(
@@ -330,16 +366,17 @@ export const Route = createFileRoute("/api/speech")({
                     ? { type: "speech.audio.done" }
                     : {
                         type: "speech.audio.error",
-                        message: tooShort
-                          ? "The voice did not read this line correctly."
-                          : "The audio service returned no sound.",
+                        message:
+                          tooShort || repeated
+                            ? "The voice did not read this line correctly."
+                            : "The audio service returned no sound.",
                       },
                 )}\n\n`,
               ),
             );
             await settle(
               good,
-              good ? undefined : tooShort ? "short_audio" : "empty_audio",
+              good ? undefined : tooShort || repeated ? "short_audio" : "empty_audio",
               good ? undefined : "The audio service returned no believable sound.",
             );
           },

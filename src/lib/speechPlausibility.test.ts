@@ -3,7 +3,10 @@ import { describe, expect, it } from "vitest";
 import {
   base64PcmSeconds,
   maxSpeechSeconds,
+  shortSpeechPlausible,
+  speechBursts,
   speechPlausibility,
+  speechRequestText,
   ttsPrompt,
 } from "./speechPlausibility";
 
@@ -28,7 +31,10 @@ describe("speechPlausibility", () => {
     expect(speechPlausibility("cat", 0.5)).toBe("ok");
     expect(speechPlausibility("cat", 2.5)).toBe("ok");
     expect(speechPlausibility("Now repeat the sentence out loud.", 2.6)).toBe("ok");
-    expect(maxSpeechSeconds("cat")).toBeGreaterThan(5);
+    // One word may not take five seconds: that allowance let a repeated word
+    // plus a neighbouring line pass as its reading (owner test, 2026-12-16).
+    expect(maxSpeechSeconds("cat")).toBeLessThan(3);
+    expect(speechPlausibility("isn't.", 4.5)).toBe("too_long");
   });
 
   it("measures base64 PCM chunks in seconds", () => {
@@ -50,7 +56,68 @@ describe("tts cache size", () => {
       await import("@/lib/speechPlausibility");
     const longest = maxSpeechSeconds("a".repeat(SPEECH_TEXT_MAX_CHARS));
     expect(ttsCacheBytes(longest)).toBeLessThan(TTS_CACHE_MAX_BYTES);
-    // The old 5 MB limit did not.
-    expect(ttsCacheBytes(longest)).toBeGreaterThan(5 * 1024 * 1024);
+  });
+});
+
+describe("speechRequestText (an isolated word is a finished utterance)", () => {
+  it("closes a bare word or short phrase with a full stop", () => {
+    expect(speechRequestText("is")).toBe("is.");
+    expect(speechRequestText("isn't")).toBe("isn't.");
+    expect(speechRequestText("wake up")).toBe("wake up.");
+  });
+
+  it("leaves sentences and longer lines untouched", () => {
+    expect(speechRequestText("Thank you.")).toBe("Thank you.");
+    expect(speechRequestText("What time do you get up")).toBe("What time do you get up");
+    expect(speechRequestText("  Good   morning  ")).toBe("Good morning.");
+  });
+});
+
+describe("shortSpeechPlausible (no repeated word, no neighbouring line)", () => {
+  const tone = (seconds: number) => {
+    const samples = new Float32Array(Math.round(seconds * 24_000));
+    for (let index = 0; index < samples.length; index += 1)
+      samples[index] = Math.sin(index / 10) * 0.5;
+    return samples;
+  };
+  const silence = (seconds: number) => new Float32Array(Math.round(seconds * 24_000));
+  const join = (...parts: Float32Array[]) => {
+    const samples = new Float32Array(parts.reduce((sum, part) => sum + part.length, 0));
+    let offset = 0;
+    for (const part of parts) {
+      samples.set(part, offset);
+      offset += part.length;
+    }
+    return samples;
+  };
+
+  it("counts bursts of voice separated by silence", () => {
+    expect(speechBursts(tone(0.5))).toBe(1);
+    expect(speechBursts(join(tone(0.3), silence(0.4), tone(0.3)))).toBe(2);
+    expect(speechBursts(silence(1))).toBe(0);
+  });
+
+  it("accepts one word read once and refuses it repeated with a neighbour", () => {
+    expect(shortSpeechPlausible("isn't.", join(silence(0.1), tone(0.5), silence(0.2)))).toBe(true);
+    // "Isn't Isn't Isn't It It It…" and "is is Thank you." (2026-12-16).
+    const repeated = join(
+      tone(0.3),
+      silence(0.35),
+      tone(0.3),
+      silence(0.35),
+      tone(0.3),
+      silence(0.35),
+      tone(0.25),
+      silence(0.35),
+      tone(0.25),
+    );
+    expect(shortSpeechPlausible("isn't.", repeated)).toBe(false);
+    const neighbour = join(tone(0.25), silence(0.35), tone(0.25), silence(0.35), tone(0.6));
+    expect(shortSpeechPlausible("is.", neighbour)).toBe(false);
+  });
+
+  it("keeps longer lines on the duration rule alone", () => {
+    const many = join(tone(0.3), silence(0.4), tone(0.3), silence(0.4), tone(0.3));
+    expect(shortSpeechPlausible("Pause and answer out loud now please.", many)).toBe(true);
   });
 });

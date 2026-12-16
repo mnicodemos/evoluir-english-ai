@@ -178,7 +178,7 @@ export function WordCard({
             <p className="mt-1.5 text-xs font-medium tracking-wide text-muted-foreground">
               {w.pronunciation}
             </p>
-            <p className="mt-2.5 rounded-xl border border-border/50 bg-secondary/45 px-3 py-2 text-xs leading-relaxed italic text-muted-foreground line-clamp-2">
+            <p className="mt-2.5 break-words rounded-xl border border-border/50 bg-secondary/45 px-3 py-2 text-xs leading-relaxed italic text-muted-foreground">
               "{highlightWord(w.example, w.word)}"
             </p>
           </div>

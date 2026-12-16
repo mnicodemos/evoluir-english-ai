@@ -13,11 +13,12 @@ import {
 import { usePersistentState } from "@/hooks/usePersistentState";
 import {
   cardTranslationLine,
+  coherentExample,
   listenAudioText,
   reversedCard,
   sessionCardState,
 } from "@/lib/flashcards";
-import { speakEnglish, stopSpeaking } from "@/lib/speech";
+import { prepareSpeech, speakEnglish, stopSpeaking } from "@/lib/speech";
 import { useUiLang } from "@/lib/uiLang";
 import { uiPt } from "@/lib/uiDictionary";
 import { cn } from "@/lib/utils";
@@ -85,6 +86,19 @@ export function FlashcardDeck({
     setPlayingCard(null);
     return () => stopSpeaking();
   }, [cardId]);
+
+  // The next card's audio is prepared while this one is studied, one card
+  // ahead and only while the voice is free, so its tap plays from cache
+  // instead of joining the limited voice queue (owner test, 2026-12-16:
+  // most flashcard taps found the voice unavailable). Preparation reuses
+  // the same persistent cache the tap would use; it is not an extra
+  // generation for a card the student is about to hear.
+  useEffect(() => {
+    const next = cards[index + 1];
+    if (!next || relearning) return;
+    const text = next.card_type === "listen" ? listenAudioText(next) : next.word;
+    if (text) prepareSpeech(text, { cache: "persistent" });
+  }, [cards, index, relearning]);
 
   async function speak(text: string) {
     if (!cardId || isPlaying) return;
@@ -228,7 +242,7 @@ export function FlashcardDeck({
 
             <p
               className={cn(
-                "max-w-xs text-xl font-black leading-tight sm:text-2xl",
+                "max-w-xs break-words text-xl font-black leading-tight sm:text-2xl",
                 !reversed && "uppercase",
               )}
               translate="no"
@@ -255,18 +269,21 @@ export function FlashcardDeck({
             </span>
 
             <div className="flex min-h-72 w-full flex-col items-center justify-center gap-3 overflow-y-auto px-6 pb-6 pt-14 sm:min-h-full">
-              <p className="max-w-sm text-lg font-bold leading-snug sm:text-xl" translate="no">
+              <p
+                className="max-w-sm break-words text-lg font-bold leading-snug sm:text-xl"
+                translate="no"
+              >
                 {answerText}
               </p>
               {/* The meaning in Portuguese (owner request, 2026-10-30: it was stored but never shown). */}
               {!reversed && card.translation?.trim() ? (
-                <p className="text-sm font-medium text-black/70" translate="no">
+                <p className="break-words text-sm font-medium text-black/70" translate="no">
                   {cardTranslationLine(card, answerText)}
                 </p>
               ) : null}
-              {card.example && card.example !== answerText && (
-                <p className="max-w-sm text-sm italic text-black/70" translate="no">
-                  “{card.example}”
+              {coherentExample(card) && coherentExample(card) !== answerText && (
+                <p className="max-w-sm break-words text-sm italic text-black/70" translate="no">
+                  “{coherentExample(card)}”
                 </p>
               )}
               {card.pronunciation && <p className="text-xs text-black/60">{card.pronunciation}</p>}
