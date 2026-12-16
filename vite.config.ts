@@ -49,7 +49,9 @@ function tutorialShortsPlugin() {
     }) {
       server.middlewares.use((req, res, next) => {
         const url = (req as { url?: string }).url ?? "";
-        const match = url.match(/^\/(shorts-tutoriais|shorts-natal|materiais-bem-estar)\/([\w.-]+\.(?:mp4|pdf))$/);
+        const match = url.match(
+          /^\/(shorts-tutoriais|shorts-natal|materiais-bem-estar)\/([\w.-]+\.(?:mp4|pdf))$/,
+        );
         if (!match) return next();
         try {
           const body = decode(match[1] ?? "", `${match[2]}.b64`);

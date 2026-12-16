@@ -2672,8 +2672,7 @@ const baseUiPt: Record<string, string> = {
   "low confidence": "confiança baixa",
   "medium confidence": "confiança média",
   "skills measured": "habilidades medidas",
-  "Practise three skills for the full score.":
-    "Pratique três habilidades para a nota completa.",
+  "Practise three skills for the full score.": "Pratique três habilidades para a nota completa.",
   "Your PDF is downloading.": "Seu PDF está sendo baixado.",
   "Could not build the PDF. Please try again.": "Não foi possível gerar o PDF. Tente novamente.",
   BIZ: "BIZ",

@@ -55,9 +55,7 @@ export function TodayThreeSteps() {
               href={step.href}
               className="flex h-full min-w-0 items-start gap-2.5 rounded-xl bg-secondary/50 p-3 transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/60"
             >
-              <span
-                className={`grid size-9 shrink-0 place-items-center rounded-lg ${step.tone}`}
-              >
+              <span className={`grid size-9 shrink-0 place-items-center rounded-lg ${step.tone}`}>
                 <step.icon className="size-4" aria-hidden="true" />
               </span>
               <span className="min-w-0 flex-1">

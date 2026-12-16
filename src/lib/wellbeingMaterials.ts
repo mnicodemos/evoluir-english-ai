@@ -129,9 +129,7 @@ export function wellbeingMaterialUrl(material: WellbeingMaterial): string {
 /** The student's own level first; unknown levels fall back to A1. */
 export function normalizeWellbeingLevel(level: string | null | undefined): WellbeingLevel {
   const upper = (level ?? "").trim().toUpperCase();
-  return (WELLBEING_LEVELS as readonly string[]).includes(upper)
-    ? (upper as WellbeingLevel)
-    : "A1";
+  return (WELLBEING_LEVELS as readonly string[]).includes(upper) ? (upper as WellbeingLevel) : "A1";
 }
 
 export function wellbeingMaterialsForLevel(
