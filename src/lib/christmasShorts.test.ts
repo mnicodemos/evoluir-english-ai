@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { CHRISTMAS_SHORTS, christmasShortsForLevel, isChristmasShortId } from "@/lib/christmasShorts";
+import {
+  CHRISTMAS_SHORTS,
+  christmasShortsForLevel,
+  isChristmasShortId,
+} from "@/lib/christmasShorts";
 import { PREMIUM_VIDEO_LEVELS } from "@/lib/premiumVideos";
 
 describe("christmasShortsForLevel", () => {
@@ -8,8 +12,14 @@ describe("christmasShortsForLevel", () => {
     for (const level of PREMIUM_VIDEO_LEVELS) {
       const shorts = christmasShortsForLevel(level);
       expect(shorts).toHaveLength(CHRISTMAS_SHORTS.length);
-      expect(shorts.every((short) => short.level === level && short.kind === "short")).toBe(true);
-      expect(shorts.every((short) => short.url?.startsWith("/shorts-natal/"))).toBe(true);
+      expect(
+        shorts.every(
+          (short) => short.level === level && short.kind === "short",
+        ),
+      ).toBe(true);
+      expect(
+        shorts.every((short) => short.url?.startsWith("/shorts-natal/")),
+      ).toBe(true);
       expect(shorts.every((short) => isChristmasShortId(short.id))).toBe(true);
     }
   });

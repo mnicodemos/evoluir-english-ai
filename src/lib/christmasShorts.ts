@@ -19,7 +19,11 @@ import {
   type PremiumVideoLevel,
 } from "@/lib/premiumVideos";
 
-export const CHRISTMAS_SHORTS: readonly { file: string; title: string; date: string }[] = [
+export const CHRISTMAS_SHORTS: readonly {
+  file: string;
+  title: string;
+  date: string;
+}[] = [
   {
     file: "natal-2026-12-15.mp4",
     title: "Natal com a EVO · Wishing you a wonderful Christmas!",

@@ -11,7 +11,11 @@ import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import { loadEnv } from "vite";
 
 // Load all env vars (including non-VITE_ server secrets) into process.env for server routes only.
-const serverEnv = loadEnv(process.env["NODE_ENV"] || "development", process.cwd(), "");
+const serverEnv = loadEnv(
+  process.env["NODE_ENV"] || "development",
+  process.cwd(),
+  "",
+);
 Object.assign(process.env, serverEnv);
 
 /**
@@ -25,7 +29,10 @@ function tutorialShortsPlugin() {
   const series = ["shorts-tutoriais", "shorts-natal"] as const;
   const decode = (seriesName: string, name: string) =>
     Buffer.from(
-      readFileSync(path.resolve(process.cwd(), "src/assets", seriesName, name), "utf8"),
+      readFileSync(
+        path.resolve(process.cwd(), "src/assets", seriesName, name),
+        "utf8",
+      ),
       "base64",
     );
   return {
@@ -33,7 +40,9 @@ function tutorialShortsPlugin() {
     buildStart(this: { emitFile: (file: object) => void }) {
       for (const seriesName of series) {
         const dir = path.resolve(process.cwd(), "src/assets", seriesName);
-        for (const name of readdirSync(dir).filter((file) => file.endsWith(".mp4.b64"))) {
+        for (const name of readdirSync(dir).filter((file) =>
+          file.endsWith(".mp4.b64"),
+        )) {
           this.emitFile({
             type: "asset",
             fileName: `${seriesName}/${name.slice(0, -4)}`,
@@ -43,11 +52,15 @@ function tutorialShortsPlugin() {
       }
     },
     configureServer(server: {
-      middlewares: { use: (fn: (req: never, res: never, next: () => void) => void) => void };
+      middlewares: {
+        use: (fn: (req: never, res: never, next: () => void) => void) => void;
+      };
     }) {
       server.middlewares.use((req, res, next) => {
         const url = (req as { url?: string }).url ?? "";
-        const match = url.match(/^\/(shorts-tutoriais|shorts-natal)\/([\w.-]+\.mp4)$/);
+        const match = url.match(
+          /^\/(shorts-tutoriais|shorts-natal)\/([\w.-]+\.mp4)$/,
+        );
         if (!match) return next();
         try {
           const body = decode(match[1], `${match[2]}.b64`);
@@ -76,14 +89,23 @@ export default defineConfig({
       alias: [
         {
           find: /^entities\/lib\/decode\.js$/,
-          replacement: path.resolve(process.cwd(), "node_modules/entities/lib/decode.js"),
+          replacement: path.resolve(
+            process.cwd(),
+            "node_modules/entities/lib/decode.js",
+          ),
         },
         {
           find: /^entities\/lib\/encode\.js$/,
-          replacement: path.resolve(process.cwd(), "node_modules/entities/lib/encode.js"),
+          replacement: path.resolve(
+            process.cwd(),
+            "node_modules/entities/lib/encode.js",
+          ),
         },
         // Exact match only — subpaths like "entities/decode" (parse5's own v6 copy) must resolve normally.
-        { find: /^entities$/, replacement: path.resolve(process.cwd(), "node_modules/entities") },
+        {
+          find: /^entities$/,
+          replacement: path.resolve(process.cwd(), "node_modules/entities"),
+        },
       ],
     },
   },

@@ -14,12 +14,25 @@ import { useShortsShortcut } from "@/hooks/useShortsShortcut";
 import { useVideoSocial } from "@/hooks/useVideoSocial";
 import { extraVideoWatchedKey } from "@/lib/extraVideoQuickWin";
 import { findLevel, isReviewLevel, LEVELS } from "@/lib/level";
-import { reelEmbedUrl, shortsNewestFirst, type PremiumVideo } from "@/lib/premiumVideos";
+import {
+  reelEmbedUrl,
+  shortsNewestFirst,
+  type PremiumVideo,
+} from "@/lib/premiumVideos";
 import { cleanVimeoPlayerUrl, vimeoEmbedUrl } from "@/lib/lessonVideoDisplay";
 import { loadPremiumVideos } from "@/lib/premiumVideos.functions";
-import { christmasShortsForLevel, isChristmasShortId } from "@/lib/christmasShorts";
-import { isTutorialShortId, tutorialShortsForLevel } from "@/lib/tutorialShorts";
-import { recordVideoView, type VideoSocialCounts } from "@/lib/premiumVideoSocial.functions";
+import {
+  christmasShortsForLevel,
+  isChristmasShortId,
+} from "@/lib/christmasShorts";
+import {
+  isTutorialShortId,
+  tutorialShortsForLevel,
+} from "@/lib/tutorialShorts";
+import {
+  recordVideoView,
+  type VideoSocialCounts,
+} from "@/lib/premiumVideoSocial.functions";
 import { studyToday } from "@/lib/today";
 import { cn } from "@/lib/utils";
 
@@ -29,7 +42,8 @@ export const Route = createFileRoute("/_authenticated/shorts")({
       { title: "Shorts - Evoluir+ English AI" },
       {
         name: "description",
-        content: "Quick English in vertical videos, by level, with likes and comments.",
+        content:
+          "Quick English in vertical videos, by level, with likes and comments.",
       },
     ],
   }),
@@ -41,7 +55,8 @@ export const Route = createFileRoute("/_authenticated/shorts")({
 });
 
 /** The ring of a selected level "story", like Instagram's. */
-const STORY_RING = "bg-[conic-gradient(from_200deg,#f59e0b,#ec4899,#22d3ee,#f59e0b)]";
+const STORY_RING =
+  "bg-[conic-gradient(from_200deg,#f59e0b,#ec4899,#22d3ee,#f59e0b)]";
 
 /**
  * Shorts on their own page (owner request, 2026-11-01: one of the app's
@@ -63,14 +78,20 @@ function ShortsPage() {
     queryFn: () => fetchVideos(),
   });
   const shorts = useMemo(
-    () => shortsNewestFirst((query.data?.videos ?? []).filter((video) => video.kind === "short")),
+    () =>
+      shortsNewestFirst(
+        (query.data?.videos ?? []).filter((video) => video.kind === "short"),
+      ),
     [query.data?.videos],
   );
   const premium = query.data?.premium ?? false;
   const studentLevel = findLevel(profile?.level).value;
   const highest = findLevel(profile?.max_level || profile?.level).value;
   const otherLevels = useMemo(
-    () => LEVELS.map((item) => item.value).filter((value) => value !== studentLevel),
+    () =>
+      LEVELS.map((item) => item.value).filter(
+        (value) => value !== studentLevel,
+      ),
     [studentLevel],
   );
   const [picked, setPicked] = useState<string | null>(null);
@@ -86,14 +107,25 @@ function ShortsPage() {
     ],
     [shorts, level],
   );
-  const playable = useMemo(() => levelShorts.filter((video) => !!video.url), [levelShorts]);
+  const playable = useMemo(
+    () => levelShorts.filter((video) => !!video.url),
+    [levelShorts],
+  );
 
   const social = useVideoSocial(
     profile?.id,
-    levelShorts.filter((video) => !isTutorialShortId(video.id) && !isChristmasShortId(video.id)).map((video) => video.id),
+    levelShorts
+      .filter(
+        (video) =>
+          !isTutorialShortId(video.id) && !isChristmasShortId(video.id),
+      )
+      .map((video) => video.id),
   );
   const likes = social.ready
-    ? levelShorts.reduce((sum, video) => sum + (social.counts[video.id]?.likes ?? 0), 0)
+    ? levelShorts.reduce(
+        (sum, video) => sum + (social.counts[video.id]?.likes ?? 0),
+        0,
+      )
     : null;
 
   // A play closes today's "Watch an extra video" Quick Win (this device at once,
@@ -105,12 +137,17 @@ function ShortsPage() {
     void sendView({ data: { videoId: id } })
       .then((result) => {
         if (result.recorded)
-          void queryClient.invalidateQueries({ queryKey: ["premium-videos", profile?.id] });
+          void queryClient.invalidateQueries({
+            queryKey: ["premium-videos", profile?.id],
+          });
       })
       .catch(() => undefined);
     if (!profile?.id) return;
     try {
-      window.localStorage.setItem(extraVideoWatchedKey(profile.id, studyToday()), "1");
+      window.localStorage.setItem(
+        extraVideoWatchedKey(profile.id, studyToday()),
+        "1",
+      );
     } catch {
       /* the server's record still closes the Quick Win */
     }
@@ -149,7 +186,10 @@ function ShortsPage() {
         <header className="flex items-center gap-4 sm:gap-8">
           <span className={cn("shrink-0 rounded-full p-[3px]", STORY_RING)}>
             <span className="block rounded-full bg-background p-[3px]">
-              <EvoAvatar decorative className="size-20 rounded-full object-cover sm:size-28" />
+              <EvoAvatar
+                decorative
+                className="size-20 rounded-full object-cover sm:size-28"
+              />
             </span>
           </span>
           <div className="min-w-0 flex-1">
@@ -169,7 +209,9 @@ function ShortsPage() {
                 <div>
                   <dt className="sr-only">Shorts</dt>
                   <dd>
-                    <span className="font-semibold tabular-nums">{levelShorts.length}</span>{" "}
+                    <span className="font-semibold tabular-nums">
+                      {levelShorts.length}
+                    </span>{" "}
                     <span className="text-muted-foreground">shorts</span>
                   </dd>
                 </div>
@@ -177,7 +219,9 @@ function ShortsPage() {
                   <div>
                     <dt className="sr-only">Likes</dt>
                     <dd>
-                      <span className="font-semibold tabular-nums">{likes}</span>{" "}
+                      <span className="font-semibold tabular-nums">
+                        {likes}
+                      </span>{" "}
                       <span className="text-muted-foreground">likes</span>
                     </dd>
                   </div>
@@ -203,7 +247,10 @@ function ShortsPage() {
           ) : null}
         </header>
         {playable.length > 0 ? (
-          <Button className="mt-4 w-full gap-1.5 sm:hidden" onClick={() => setFeedStart(0)}>
+          <Button
+            className="mt-4 w-full gap-1.5 sm:hidden"
+            onClick={() => setFeedStart(0)}
+          >
             <Play className="size-4 fill-current" aria-hidden="true" />
             Watch
           </Button>
@@ -234,7 +281,10 @@ function ShortsPage() {
                   )}
                 >
                   <span
-                    className={cn("rounded-full p-[2.5px]", active ? STORY_RING : "bg-white/15")}
+                    className={cn(
+                      "rounded-full p-[2.5px]",
+                      active ? STORY_RING : "bg-white/15",
+                    )}
                   >
                     <span className="relative grid size-14 place-items-center rounded-full bg-background font-display text-base font-semibold">
                       {value.toUpperCase()}
@@ -259,8 +309,14 @@ function ShortsPage() {
         {!premium && query.data ? (
           <div className="card-soft mt-5 flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
             <p className="flex items-start gap-2 text-sm">
-              <Crown className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
-              <span>Shorts are part of Premium. Subscribe to watch every one of them.</span>
+              <Crown
+                className="mt-0.5 size-4 shrink-0 text-warning"
+                aria-hidden="true"
+              />
+              <span>
+                Shorts are part of Premium. Subscribe to watch every one of
+                them.
+              </span>
             </p>
             <Button asChild size="sm">
               <Link to="/premium">See plans</Link>
@@ -322,7 +378,9 @@ function ShortTile({
   counts: VideoSocialCounts | undefined;
   onOpen: () => void;
 }) {
-  const playable = !!video.url && (premium || isTutorialShortId(video.id) || isChristmasShortId(video.id));
+  const playable =
+    !!video.url &&
+    (premium || isTutorialShortId(video.id) || isChristmasShortId(video.id));
   const reelUrl = video.url ? reelEmbedUrl(video.url) : null;
   const vimeoUrl = !reelUrl && video.url ? vimeoEmbedUrl(video.url) : null;
   return (
@@ -403,7 +461,10 @@ function ShortTile({
             <span className="mt-1 flex items-center gap-2.5 text-[11px] font-semibold tabular-nums text-white/85">
               <span className="inline-flex items-center gap-1">
                 <Heart
-                  className={cn("size-3", counts.liked && "fill-rose-500 text-rose-500")}
+                  className={cn(
+                    "size-3",
+                    counts.liked && "fill-rose-500 text-rose-500",
+                  )}
                   aria-hidden="true"
                 />
                 {counts.likes}
