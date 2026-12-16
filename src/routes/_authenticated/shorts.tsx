@@ -17,6 +17,7 @@ import { findLevel, isReviewLevel, LEVELS } from "@/lib/level";
 import { reelEmbedUrl, shortsNewestFirst, type PremiumVideo } from "@/lib/premiumVideos";
 import { cleanVimeoPlayerUrl, vimeoEmbedUrl } from "@/lib/lessonVideoDisplay";
 import { loadPremiumVideos } from "@/lib/premiumVideos.functions";
+import { christmasShortsForLevel, isChristmasShortId } from "@/lib/christmasShorts";
 import { isTutorialShortId, tutorialShortsForLevel } from "@/lib/tutorialShorts";
 import { recordVideoView, type VideoSocialCounts } from "@/lib/premiumVideoSocial.functions";
 import { studyToday } from "@/lib/today";
@@ -78,14 +79,18 @@ function ShortsPage() {
   // series registered for this level, in order, before the Premium shorts.
   // They are free for every student; Premium gating below is unchanged.
   const levelShorts = useMemo(
-    () => [...tutorialShortsForLevel(level), ...shorts.filter((video) => video.level === level)],
+    () => [
+      ...christmasShortsForLevel(level),
+      ...tutorialShortsForLevel(level),
+      ...shorts.filter((video) => video.level === level),
+    ],
     [shorts, level],
   );
   const playable = useMemo(() => levelShorts.filter((video) => !!video.url), [levelShorts]);
 
   const social = useVideoSocial(
     profile?.id,
-    levelShorts.filter((video) => !isTutorialShortId(video.id)).map((video) => video.id),
+    levelShorts.filter((video) => !isTutorialShortId(video.id) && !isChristmasShortId(video.id)).map((video) => video.id),
   );
   const likes = social.ready
     ? levelShorts.reduce((sum, video) => sum + (social.counts[video.id]?.likes ?? 0), 0)
@@ -96,7 +101,7 @@ function ShortsPage() {
   const queryClient = useQueryClient();
   const sendView = useServerFn(recordVideoView);
   const recordView = (id: string) => {
-    if (isTutorialShortId(id)) return;
+    if (isTutorialShortId(id) || isChristmasShortId(id)) return;
     void sendView({ data: { videoId: id } })
       .then((result) => {
         if (result.recorded)
@@ -317,7 +322,7 @@ function ShortTile({
   counts: VideoSocialCounts | undefined;
   onOpen: () => void;
 }) {
-  const playable = !!video.url && (premium || isTutorialShortId(video.id));
+  const playable = !!video.url && (premium || isTutorialShortId(video.id) || isChristmasShortId(video.id));
   const reelUrl = video.url ? reelEmbedUrl(video.url) : null;
   const vimeoUrl = !reelUrl && video.url ? vimeoEmbedUrl(video.url) : null;
   return (
