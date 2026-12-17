@@ -97,7 +97,11 @@ export function FocusSection() {
   const weekMax = Math.max(1, ...summary.week.map((row) => row.minutes));
 
   return (
-    <section id="focus" className="card-soft scroll-mt-4 p-3 sm:p-4 lg:flex lg:h-full lg:flex-col" aria-labelledby="focus-title">
+    <section
+      id="focus"
+      className="card-soft scroll-mt-4 p-3 sm:p-4 lg:flex lg:h-full lg:flex-col"
+      aria-labelledby="focus-title"
+    >
       <LifeSectionTitle
         id="focus-title"
         icon={Timer}
