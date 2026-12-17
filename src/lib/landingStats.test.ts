@@ -58,10 +58,18 @@ describe("landing source (bio link measurement)", () => {
       { day: "2026-12-17", event: "signup_click", count: 5, source: "instagram" },
       { day: "2026-12-17", event: "visit", count: 80, source: "direct" },
       { day: "2026-12-16", event: "visit", count: 10 },
+      { day: "2026-12-17", event: "signup", count: 2, source: "instagram" },
     ];
     expect(landingFunnelBySource(rows)).toEqual([
-      { source: "direct", visits: 90, signupClicks: 0, clickRate: 0 },
-      { source: "instagram", visits: 50, signupClicks: 5, clickRate: 10 },
+      { source: "direct", visits: 90, signupClicks: 0, signups: 0, clickRate: 0, signupRate: null },
+      {
+        source: "instagram",
+        visits: 50,
+        signupClicks: 5,
+        signups: 2,
+        clickRate: 10,
+        signupRate: 40,
+      },
     ]);
   });
 });
