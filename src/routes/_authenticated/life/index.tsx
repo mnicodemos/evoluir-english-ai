@@ -141,7 +141,8 @@ function LifePage() {
           <TodayThreeSteps />
         </div>
         {/* Compact one-page composition: Your day and Evolution score are
-          stacked in one card; Focus and Life Coach share the same row.
+          stacked in one card; Focus and Life Coach share the same row and,
+          from lg, the same height (bottoms aligned, owner screenshot).
           The Today, Planning and Decisions tabs remain available below. */}
         <div className="life-overview-grid grid gap-2 lg:grid-cols-2 lg:items-stretch xl:grid-cols-12 xl:gap-3">
           <section
