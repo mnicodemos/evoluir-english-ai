@@ -6,9 +6,10 @@
 
 import { supabase } from "@/integrations/supabase/client";
 
-export type LandingEvent = "visit" | "signup_click";
+export type LandingEvent = "visit" | "signup_click" | "signup";
 
 const VISIT_KEY = "evoluir-landing-visit";
+const SIGNUP_KEY = "evoluir-landing-signup";
 const SOURCE_KEY = "evoluir-landing-source";
 
 /** The only sources ever stored; anything else becomes "other". */
@@ -75,12 +76,16 @@ function sessionLandingSource(): LandingSource {
 }
 
 export function bumpLandingStat(event: LandingEvent) {
-  if (event === "visit") {
+  // A visit and a completed signup count once per browser session, so a
+  // remount or a double submit never inflates the funnel; the signup keeps
+  // the session's source, closing bio link -> visit -> click -> signup.
+  const onceKey = event === "visit" ? VISIT_KEY : event === "signup" ? SIGNUP_KEY : null;
+  if (onceKey) {
     try {
-      if (window.sessionStorage.getItem(VISIT_KEY) === "1") return;
-      window.sessionStorage.setItem(VISIT_KEY, "1");
+      if (window.sessionStorage.getItem(onceKey) === "1") return;
+      window.sessionStorage.setItem(onceKey, "1");
     } catch {
-      // Storage blocked: still count the visit.
+      // Storage blocked: still count the event.
     }
   }
   // Never blocks the page: a failed count is simply lost. Until migration
@@ -110,7 +115,10 @@ export type LandingSourceFunnel = {
   source: string;
   visits: number;
   signupClicks: number;
+  signups: number;
   clickRate: number | null;
+  /** Completed signups per "Começar" click (null with no clicks). */
+  signupRate: number | null;
 };
 
 export type LandingFunnel = {
@@ -147,14 +155,15 @@ export function landingFunnel(
   };
 }
 
-/** Visits and "Começar" clicks per source, most visits first. */
+/** Visits, "Começar" clicks and signups per source, most visits first. */
 export function landingFunnelBySource(rows: readonly LandingStatRow[]): LandingSourceFunnel[] {
-  const bySource = new Map<string, { visits: number; signupClicks: number }>();
+  const bySource = new Map<string, { visits: number; signupClicks: number; signups: number }>();
   for (const row of rows) {
     const source = normalizeLandingSource(row.source);
-    const current = bySource.get(source) ?? { visits: 0, signupClicks: 0 };
+    const current = bySource.get(source) ?? { visits: 0, signupClicks: 0, signups: 0 };
     if (row.event === "visit") current.visits += row.count;
     if (row.event === "signup_click") current.signupClicks += row.count;
+    if (row.event === "signup") current.signups += row.count;
     bySource.set(source, current);
   }
   return [...bySource.entries()]
@@ -162,6 +171,7 @@ export function landingFunnelBySource(rows: readonly LandingStatRow[]): LandingS
       source,
       ...totals,
       clickRate: rate(totals.signupClicks, totals.visits),
+      signupRate: rate(totals.signups, totals.signupClicks),
     }))
     .sort((a, b) => b.visits - a.visits || b.signupClicks - a.signupClicks);
 }
