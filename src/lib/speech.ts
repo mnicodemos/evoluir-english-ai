@@ -909,8 +909,7 @@ async function speakWithBrowser(value: string, rate = 1): Promise<void> {
           window.clearInterval(timer);
           reject(new Error("The audio is unavailable right now. Please try again."));
         } else if (started) finish();
-      }
-      else if (Date.now() - startedAt >= capMs) {
+      } else if (Date.now() - startedAt >= capMs) {
         synth.cancel();
         finish();
       }
