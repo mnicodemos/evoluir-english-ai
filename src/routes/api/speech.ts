@@ -181,9 +181,7 @@ export const Route = createFileRoute("/api/speech")({
           const encoder = new TextEncoder();
           const events =
             cached
-              .map(
-                (audio) => `data: ${JSON.stringify({ type: "speech.audio.delta", audio })}\n\n`,
-              )
+              .map((audio) => `data: ${JSON.stringify({ type: "speech.audio.delta", audio })}\n\n`)
               .join("") + `data: ${JSON.stringify({ type: "speech.audio.done" })}\n\n`;
           return new Response(encoder.encode(events), {
             headers: {
