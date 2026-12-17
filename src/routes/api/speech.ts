@@ -179,12 +179,9 @@ export const Route = createFileRoute("/api/speech")({
         const mainExhausted = dailyQuotaOpen(GEMINI_TTS_MODEL);
         const reserveExhausted = dailyQuotaOpen(GEMINI_TTS_FALLBACK_MODEL);
         if (reserveExhausted && (parsed.data.reserve || mainExhausted)) {
-          const until = Math.min(
-            dailyQuotaUntilByModel.get(GEMINI_TTS_FALLBACK_MODEL) ?? 0,
-            parsed.data.reserve
-              ? Number.POSITIVE_INFINITY
-              : (dailyQuotaUntilByModel.get(GEMINI_TTS_MODEL) ?? 0),
-          );
+          const reserveUntil = dailyQuotaUntilByModel.get(GEMINI_TTS_FALLBACK_MODEL) ?? 0;
+          const mainUntil = dailyQuotaUntilByModel.get(GEMINI_TTS_MODEL) ?? 0;
+          const until = parsed.data.reserve ? reserveUntil : Math.min(reserveUntil, mainUntil);
           return Response.json(
             {
               message: "Your Google audio limit is busy. Please try again in a moment.",
