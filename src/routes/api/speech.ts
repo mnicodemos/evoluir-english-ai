@@ -31,9 +31,12 @@ import { ttsCacheKey } from "@/lib/ttsCacheKey";
 import {
   isTtsDailyQuotaError,
   TTS_DAILY_LIMIT_CODE,
+  TTS_DAILY_REQUEST_BUDGET,
   TTS_INFLIGHT_WAIT_MS,
   TTS_DAILY_QUOTA_CIRCUIT_MS,
+  ttsQuotaDayKey,
   ttsQuotaRetryAfterSeconds,
+  ttsSpeculativeAllowed,
 } from "@/lib/ttsQuota";
 
 /**
@@ -48,6 +51,33 @@ import {
 const dailyQuotaUntilByModel = new Map<string, number>();
 function dailyQuotaOpen(model: string): boolean {
   return Date.now() < (dailyQuotaUntilByModel.get(model) ?? 0);
+}
+
+/**
+ * Generations asked of each model today, counted per server instance and
+ * best effort like the circuit above (owner request, 2026-12-17: protect
+ * the TTS quota). Speculative preparation stops generating at
+ * TTS_SPECULATIVE_DAILY_CAP, so the last part of the 100/day budget is
+ * left for audio a student actually tapped; a daily-quota refusal marks
+ * the model spent for the day at once.
+ */
+const generatedTodayByModel = new Map<string, { day: string; count: number }>();
+function generatedToday(model: string): number {
+  const entry = generatedTodayByModel.get(model);
+  return entry && entry.day === ttsQuotaDayKey(Date.now()) ? entry.count : 0;
+}
+function countGeneration(model: string) {
+  generatedTodayByModel.set(model, {
+    day: ttsQuotaDayKey(Date.now()),
+    count: generatedToday(model) + 1,
+  });
+}
+function markDailyQuotaExhausted(model: string) {
+  dailyQuotaUntilByModel.set(model, Date.now() + TTS_DAILY_QUOTA_CIRCUIT_MS);
+  generatedTodayByModel.set(model, {
+    day: ttsQuotaDayKey(Date.now()),
+    count: TTS_DAILY_REQUEST_BUDGET,
+  });
 }
 
 /**
@@ -73,6 +103,12 @@ const requestSchema = z.object({
    * may never be played; the tap itself generates and caches it.
    */
   cacheOnly: z.boolean().default(false),
+  /**
+   * Prepared ahead of any tap (the next lesson line): may be refused
+   * without generating once today's speculative budget is spent, so tapped
+   * audio keeps the rest of the daily quota.
+   */
+  preparation: z.boolean().default(false),
   /** "host" is Leo, EVO's co-host in the review podcasts (owner request, 2026-10-26). */
   voice: z.enum(["evo", "host"]).default("evo"),
   /**
@@ -243,6 +279,20 @@ export const Route = createFileRoute("/api/speech")({
           );
         }
 
+        // A main model whose daily quota is exhausted is skipped outright:
+        // the reserve pool answers directly instead of after a failed call.
+        const firstModel =
+          parsed.data.reserve || mainExhausted ? GEMINI_TTS_FALLBACK_MODEL : GEMINI_TTS_MODEL;
+        // Speculative preparation past today's cap generates nothing: it
+        // answers like a cache miss (204, before reservation and provider)
+        // and the student's tap, which is not preparation, still generates.
+        if (parsed.data.preparation && !ttsSpeculativeAllowed(generatedToday(firstModel))) {
+          return new Response(null, {
+            status: 204,
+            headers: { "X-TTS-Quota": "speculative-cap" },
+          });
+        }
+
         // The voice request starts while the reservation is checked (the voice
         // model is the slow part, about 3 s to the first sound); a refused
         // reservation cancels it before any audio is produced.
@@ -260,8 +310,9 @@ export const Route = createFileRoute("/api/speech")({
             resolveInFlight();
           };
         }
-        const startUpstream = (model: string) =>
-          fetch(
+        const startUpstream = (model: string) => {
+          countGeneration(model);
+          return fetch(
             "https://connector-gateway.lovable.dev/udc_marcelo_s_google_gemini_key/v1beta/interactions",
             {
               method: "POST",
@@ -274,10 +325,7 @@ export const Route = createFileRoute("/api/speech")({
               signal: upstreamController.signal,
             },
           ).catch((error: unknown) => (error instanceof Error ? error : new Error(String(error))));
-        // A main model whose daily quota is exhausted is skipped outright:
-        // the reserve pool answers directly instead of after a failed call.
-        const firstModel =
-          parsed.data.reserve || mainExhausted ? GEMINI_TTS_FALLBACK_MODEL : GEMINI_TTS_MODEL;
+        };
         const upstreamRequest = startUpstream(firstModel);
 
         let ticket;
@@ -331,7 +379,7 @@ export const Route = createFileRoute("/api/speech")({
             // Remember an exhausted daily quota so later requests skip this
             // model instead of paying the same doomed call again.
             if (upstream.status === 429 && isTtsDailyQuotaError(detail))
-              dailyQuotaUntilByModel.set(GEMINI_TTS_MODEL, Date.now() + TTS_DAILY_QUOTA_CIRCUIT_MS);
+              markDailyQuotaExhausted(GEMINI_TTS_MODEL);
           }
           lastModel = GEMINI_TTS_FALLBACK_MODEL;
           upstream = await startUpstream(GEMINI_TTS_FALLBACK_MODEL);
@@ -358,7 +406,7 @@ export const Route = createFileRoute("/api/speech")({
           console.error(`[speech] tts upstream failed [${upstream.status}]: ${raw.slice(0, 300)}`);
           const dailyQuota = upstream.status === 429 && isTtsDailyQuotaError(raw);
           if (dailyQuota)
-            dailyQuotaUntilByModel.set(lastModel, Date.now() + TTS_DAILY_QUOTA_CIRCUIT_MS);
+            markDailyQuotaExhausted(lastModel);
           const responseHeaders = new Headers();
           if (upstream.status === 429) {
             const retryAfter = dailyQuota
