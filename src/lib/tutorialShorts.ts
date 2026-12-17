@@ -6,7 +6,7 @@
  * before the Premium shorts. Tutorials are free for every student (they
  * explain the app itself), served as static files from public/ like the
  * home hero video; Premium gating of the other shorts is unchanged.
- * Videos 8 (video call) and 9 (lesson/quiz) join this list once generated.
+ * Videos 8 (video call) and 9 (lesson/quiz) were approved on 2026-12-17.
  */
 import {
   PREMIUM_VIDEO_LEVELS,
@@ -22,6 +22,11 @@ export const TUTORIAL_SHORTS: readonly { file: string; title: string }[] = [
   { file: "serie9-5-study-plan.mp4", title: "Conheça o app · Seu plano de estudo" },
   { file: "serie9-6-my-progress.mp4", title: "Conheça o app · Minha evolução" },
   { file: "serie9-7-learning-path.mp4", title: "Conheça o app · Sua trilha" },
+  { file: "serie9-8-video-call.mp4", title: "Conheça o app · Videochamada com a EVO" },
+  {
+    file: "serie9-9-academic-vocabulary.mp4",
+    title: "Conheça o app · Lição e quiz",
+  },
 ] as const;
 
 export function isTutorialShortId(id: string): boolean {
