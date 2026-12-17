@@ -44,7 +44,9 @@ import {
  * usage or asking the provider again.
  */
 const dailyQuotaUntilByModel = new Map<string, number>();
-const dailyQuotaOpen = (model: string) => Date.now() < (dailyQuotaUntilByModel.get(model) ?? 0);
+function dailyQuotaOpen(model: string): boolean {
+  return Date.now() < (dailyQuotaUntilByModel.get(model) ?? 0);
+}
 
 const requestSchema = z.object({
   text: z.string().trim().min(1).max(SPEECH_TEXT_MAX_CHARS),
@@ -179,9 +181,12 @@ export const Route = createFileRoute("/api/speech")({
         const mainExhausted = dailyQuotaOpen(GEMINI_TTS_MODEL);
         const reserveExhausted = dailyQuotaOpen(GEMINI_TTS_FALLBACK_MODEL);
         if (reserveExhausted && (parsed.data.reserve || mainExhausted)) {
-          const reserveUntil = dailyQuotaUntilByModel.get(GEMINI_TTS_FALLBACK_MODEL) ?? 0;
+          const reserveUntil =
+            dailyQuotaUntilByModel.get(GEMINI_TTS_FALLBACK_MODEL) ?? 0;
           const mainUntil = dailyQuotaUntilByModel.get(GEMINI_TTS_MODEL) ?? 0;
-          const until = parsed.data.reserve ? reserveUntil : Math.min(reserveUntil, mainUntil);
+          const until = parsed.data.reserve
+            ? reserveUntil
+            : Math.min(reserveUntil, mainUntil);
           const retryAfter = ttsQuotaRetryAfterSeconds(until, Date.now());
           return Response.json(
             {
@@ -216,7 +221,9 @@ export const Route = createFileRoute("/api/speech")({
         // A main model whose daily quota is exhausted is skipped outright:
         // the reserve pool answers directly instead of after a failed call.
         const firstModel =
-          parsed.data.reserve || mainExhausted ? GEMINI_TTS_FALLBACK_MODEL : GEMINI_TTS_MODEL;
+          parsed.data.reserve || mainExhausted
+            ? GEMINI_TTS_FALLBACK_MODEL
+            : GEMINI_TTS_MODEL;
         const upstreamRequest = startUpstream(firstModel);
 
         let ticket;
