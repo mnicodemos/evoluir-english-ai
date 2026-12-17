@@ -300,12 +300,10 @@ export const Route = createFileRoute("/api/speech")({
             dailyQuotaUntilByModel.set(lastModel, Date.now() + TTS_DAILY_QUOTA_CIRCUIT_MS);
           const responseHeaders = new Headers();
           if (upstream.status === 429) {
-            responseHeaders.set(
-              "Retry-After",
-              dailyQuota
-                ? String(TTS_DAILY_QUOTA_CIRCUIT_MS / 1000)
-                : (upstream.headers.get("Retry-After") ?? "60"),
-            );
+            const retryAfter = dailyQuota
+              ? String(TTS_DAILY_QUOTA_CIRCUIT_MS / 1000)
+              : (upstream.headers.get("Retry-After") ?? "60");
+            responseHeaders.set("Retry-After", retryAfter);
           }
           await finishAiUsage(ticket, {
             success: false,

@@ -223,7 +223,6 @@ class SpeechLimitHit extends Error {
     message: string,
     readonly status: number,
     readonly retryAfterSeconds: number,
-    /** "tts_daily_limit" when the day's quota is gone, not the minute's. */
     readonly code = "",
   ) {
     super(message);
