@@ -405,8 +405,7 @@ export const Route = createFileRoute("/api/speech")({
           // message so no provider internals are ever exposed.
           console.error(`[speech] tts upstream failed [${upstream.status}]: ${raw.slice(0, 300)}`);
           const dailyQuota = upstream.status === 429 && isTtsDailyQuotaError(raw);
-          if (dailyQuota)
-            markDailyQuotaExhausted(lastModel);
+          if (dailyQuota) markDailyQuotaExhausted(lastModel);
           const responseHeaders = new Headers();
           if (upstream.status === 429) {
             const retryAfter = dailyQuota
