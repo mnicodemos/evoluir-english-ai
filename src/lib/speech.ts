@@ -441,7 +441,7 @@ async function requestSpeech(
   voice: SpeechVoice = "evo",
   /** The audio streamed so far was refused and is being asked again: discard it. */
   onReset?: () => void,
-  opts: { force?: boolean | undefined; preparation?: boolean; cacheOnly?: boolean } = {},
+  opts: { force?: boolean | undefined; preparation?: boolean; cacheOnly?: boolean | undefined } = {},
 ): Promise<Float32Array> {
   // Each voice keeps its own audio of the same text; EVO's keys stay as before.
   const storeKey = voice === "evo" ? value : `${voice}::${value}`;
