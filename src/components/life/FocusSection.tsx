@@ -97,7 +97,11 @@ export function FocusSection() {
   const weekMax = Math.max(1, ...summary.week.map((row) => row.minutes));
 
   return (
-    <section id="focus" className="card-soft scroll-mt-4 p-3 sm:p-4" aria-labelledby="focus-title">
+    <section
+      id="focus"
+      className="card-soft scroll-mt-4 p-3 sm:p-4 lg:flex lg:h-full lg:flex-col"
+      aria-labelledby="focus-title"
+    >
       <LifeSectionTitle
         id="focus-title"
         icon={Timer}
@@ -308,7 +312,7 @@ export function FocusSection() {
       ) : null}
 
       {/* Always show all seven days; planned and extra study days remain distinct. */}
-      <div className="mt-3 border-t border-white/10 pt-2.5 xl:mt-2 xl:pt-2">
+      <div className="mt-3 border-t border-white/10 pt-2.5 lg:mt-auto lg:pt-2.5 xl:pt-2">
         <div className="flex items-end justify-between gap-3">
           <ol
             className="flex h-10 flex-1 items-end gap-1.5 xl:h-8"
