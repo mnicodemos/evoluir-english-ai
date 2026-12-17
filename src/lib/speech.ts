@@ -213,6 +213,28 @@ export class SpeechTimeoutError extends Error {
 }
 
 /**
+ * A cache-only preparation found no saved audio. Not a failure: nothing was
+ * generated, no quota was spent, and the tap itself will generate and cache
+ * the audio when the student actually asks to hear it.
+ */
+export class SpeechCacheMissError extends Error {
+  constructor() {
+    super("No saved audio for this text yet.");
+  }
+}
+
+/**
+ * A preparation that just failed (or found no saved audio) is not repeated
+ * for a while: screens remount and batches reload, and each repeat used to
+ * ask the voice service again for audio nobody had tapped yet (owner
+ * request, 2026-12-17: cache fixed audios, cut test calls).
+ */
+export const SPEECH_PREPARATION_BACKOFF_MS = 60_000;
+export function preparationBackoffActive(untilMs: number, nowMs: number): boolean {
+  return nowMs < untilMs;
+}
+
+/**
  * Milliseconds left before a speech stream is given up on: the first sound
  * must arrive within SPEECH_FIRST_AUDIO_MS, later sound within
  * SPEECH_STALL_MS of the previous sound (keep-alives do not extend it), and
@@ -419,7 +441,7 @@ async function requestSpeech(
   voice: SpeechVoice = "evo",
   /** The audio streamed so far was refused and is being asked again: discard it. */
   onReset?: () => void,
-  opts: { force?: boolean | undefined; preparation?: boolean } = {},
+  opts: { force?: boolean | undefined; preparation?: boolean; cacheOnly?: boolean } = {},
 ): Promise<Float32Array> {
   // Each voice keeps its own audio of the same text; EVO's keys stay as before.
   const storeKey = voice === "evo" ? value : `${voice}::${value}`;
@@ -441,7 +463,12 @@ async function requestSpeech(
   if (cacheMode !== "persistent" && Date.now() < aiSpeechUnavailableUntil) {
     throw speechBusyError();
   }
-  if (!opts.force && value.length <= 60 && Date.now() < (shortFailureUntil.get(cacheKey) ?? 0)) {
+  if (
+    !opts.force &&
+    !opts.cacheOnly &&
+    value.length <= 60 &&
+    Date.now() < (shortFailureUntil.get(cacheKey) ?? 0)
+  ) {
     throw speechBusyError();
   }
 
@@ -529,6 +556,7 @@ async function requestSpeech(
       body: JSON.stringify({
         text: value,
         cacheable: cacheMode === "persistent",
+        ...(opts.cacheOnly ? { cacheOnly: true } : {}),
         ...(voice === "evo" ? {} : { voice }),
         // Asked again after the main voice returned nothing believable: the
         // reserve tier is a different quota pool, so the retry is not the
@@ -537,6 +565,8 @@ async function requestSpeech(
       }),
       signal,
     });
+    // Cache-only preparation, nothing saved yet: no audio, no generation.
+    if (response.status === 204) throw new SpeechCacheMissError();
     if (!response.ok || !response.body) {
       const body = (await response.json().catch(() => null)) as {
         message?: string;
@@ -754,13 +784,22 @@ async function requestSpeech(
     // A short text that just failed is not asked again for a few seconds
     // (see shortFailureUntil); preparation ahead of playback never poisons
     // the tap that follows it.
-    if (!opts.preparation && !requestSignal.aborted && value.length <= 60) {
+    if (
+      !opts.preparation &&
+      !(error instanceof SpeechCacheMissError) &&
+      !requestSignal.aborted &&
+      value.length <= 60
+    ) {
       shortFailureUntil.set(cacheKey, Date.now() + SPEECH_SHORT_FAILURE_PAUSE_MS);
     }
     // The cause the voice service returned, for the owner's error log. A
     // request the student stopped is not a failure, and the busy limit was
     // recorded when it was reached.
-    if (!requestSignal.aborted && !(error instanceof SpeechBusyError)) {
+    if (
+      !requestSignal.aborted &&
+      !(error instanceof SpeechBusyError) &&
+      !(error instanceof SpeechCacheMissError)
+    ) {
       reportStudentError({
         area: "Voz",
         action: "Gerar áudio da voz",
@@ -930,6 +969,8 @@ async function speakWithBrowser(value: string, rate = 1): Promise<void> {
 let prepareChain: Promise<unknown> = Promise.resolve();
 /** Prevent repeated play/pause actions from queuing the same voice line twice. */
 const queuedPreparations = new Set<string>();
+/** When each prepared text may be prepared again after a failure or a cache miss. */
+const preparationBackoffUntil = new Map<string, number>();
 
 /**
  * Starts preparing the next dialogue line before it is played. Preparation is
@@ -938,16 +979,29 @@ const queuedPreparations = new Set<string>();
  * parallel generations. Duplicate queued lines are ignored, and a failed
  * preparation never poisons the queue for later lines.
  */
-export function prepareSpeech(text: string, options: Pick<SpeechOptions, "cache" | "voice"> = {}) {
+export function prepareSpeech(
+  text: string,
+  options: Pick<SpeechOptions, "cache" | "voice"> & {
+    /**
+     * Speculative preparation of audio that may never be played (the first
+     * vocabulary words): only warm it from the saved/shared cache, never
+     * generate. The tap generates and caches it instead.
+     */
+    cacheOnly?: boolean;
+  } = {},
+) {
   const value = speechRequestText(text ?? "");
   if (!value || typeof window === "undefined" || !window.AudioContext) return;
   // While the voice is in its busy pause, preparation would only be refused
   // and recorded; the tap itself falls back or waits out the pause.
-  if (speechBusySeconds() > 0) return;
+  // Cache-only preparation still runs while the voice is busy: a saved
+  // audio costs no quota, and a miss generates nothing.
+  if (!options.cacheOnly && speechBusySeconds() > 0) return;
   const voice = options.voice ?? "evo";
   const blocks = splitForFirstAudio(value).filter((block) => {
     const key = `${voice}:${block.toLocaleLowerCase("en-US")}`;
     if (queuedPreparations.has(key)) return false;
+    if (preparationBackoffActive(preparationBackoffUntil.get(key) ?? 0, Date.now())) return false;
     queuedPreparations.add(key);
     return true;
   });
@@ -968,10 +1022,14 @@ export function prepareSpeech(text: string, options: Pick<SpeechOptions, "cache"
             undefined,
             {
               preparation: true,
+              cacheOnly: options.cacheOnly,
             },
           );
+          preparationBackoffUntil.delete(key);
         } catch {
-          // Playback will make its normal request if preparation failed.
+          // Playback will make its normal request if preparation failed;
+          // until then the same preparation is not repeated on every mount.
+          preparationBackoffUntil.set(key, Date.now() + SPEECH_PREPARATION_BACKOFF_MS);
         } finally {
           queuedPreparations.delete(key);
         }

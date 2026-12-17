@@ -31,6 +31,7 @@ import { ttsCacheKey } from "@/lib/ttsCacheKey";
 import {
   isTtsDailyQuotaError,
   TTS_DAILY_LIMIT_CODE,
+  TTS_INFLIGHT_WAIT_MS,
   TTS_DAILY_QUOTA_CIRCUIT_MS,
   ttsQuotaRetryAfterSeconds,
 } from "@/lib/ttsQuota";
@@ -49,9 +50,29 @@ function dailyQuotaOpen(model: string): boolean {
   return Date.now() < (dailyQuotaUntilByModel.get(model) ?? 0);
 }
 
+/**
+ * Fixed audio being generated right now, by shared-cache key (owner request,
+ * 2026-12-17: cache fixed audios and cut test calls). Identical lines asked
+ * at the same time — several accounts in the daily test, a line prepared
+ * ahead in one browser and played in another — used to miss the cache
+ * together and each pay a provider call for the same audio. Now the later
+ * request waits a bounded moment for the first generation to land in the
+ * shared cache and is served from there, with no reservation and no second
+ * call; if nothing believable lands in time it generates its own, as before.
+ * Per server instance and best effort, like the quota circuit above.
+ */
+const inFlightTtsByCacheKey = new Map<string, Promise<void>>();
+
 const requestSchema = z.object({
   text: z.string().trim().min(1).max(SPEECH_TEXT_MAX_CHARS),
   cacheable: z.boolean().default(false),
+  /**
+   * Speculative preparation (the first vocabulary words, prepared before any
+   * tap): answer only from the shared cache and never generate. A miss is a
+   * plain 204, so opening a screen costs no provider quota for audio that
+   * may never be played; the tap itself generates and caches it.
+   */
+  cacheOnly: z.boolean().default(false),
   /** "host" is Leo, EVO's co-host in the review podcasts (owner request, 2026-10-26). */
   voice: z.enum(["evo", "host"]).default("evo"),
   /**
@@ -146,37 +167,61 @@ export const Route = createFileRoute("/api/speech")({
         ]);
         // A cache hit returns before the reads are used; their failure is handled below.
         reads.catch(() => undefined);
+        // A cached audio that is not a believable reading of its text (an
+        // improvised answer cached before the transcript framing) is not served.
+        const believableCached = (cached: string[] | null): cached is string[] =>
+          cached !== null &&
+          speechPlausibility(parsed.data.text, base64PcmSeconds(cached)) === "ok" &&
+          shortSpeechPlausible(parsed.data.text, base64PcmSamples(cached));
+        const serveCached = (cached: string[]) => {
+          // Cache HIT: no provider call and no AI usage reservation.
+          // Counted for Admin IA e Custos (bookkeeping after the answer);
+          // browser-cache hits never reach the server and stay uncounted.
+          countTtsCacheHit(GEMINI_TTS_MODEL);
+          const encoder = new TextEncoder();
+          const events =
+            cached
+              .map((audio) => `data: ${JSON.stringify({ type: "speech.audio.delta", audio })}\n\n`)
+              .join("") + `data: ${JSON.stringify({ type: "speech.audio.done" })}\n\n`;
+          return new Response(encoder.encode(events), {
+            headers: {
+              "Content-Type": "text/event-stream",
+              "Cache-Control": "private, max-age=31536000, immutable",
+              Vary: "Authorization",
+              "X-TTS-Cache": "hit",
+            },
+          });
+        };
         if (cacheKey) {
           const startedAt = Date.now();
           const cached = await readTtsCache(cacheKey);
-          // An improvised answer cached before the transcript framing is not served.
-          if (
-            cached &&
-            speechPlausibility(parsed.data.text, base64PcmSeconds(cached)) === "ok" &&
-            shortSpeechPlausible(parsed.data.text, base64PcmSamples(cached))
-          ) {
-            // Cache HIT: no provider call and no AI usage reservation.
-            // Counted for Admin IA e Custos (bookkeeping after the answer);
-            // browser-cache hits never reach the server and stay uncounted.
-            countTtsCacheHit(GEMINI_TTS_MODEL);
+          if (believableCached(cached)) {
             console.log(`[tts-cache] hit ${cacheKey.slice(0, 12)} ${Date.now() - startedAt}ms`);
-            const encoder = new TextEncoder();
-            const events =
-              cached
-                .map(
-                  (audio) => `data: ${JSON.stringify({ type: "speech.audio.delta", audio })}\n\n`,
-                )
-                .join("") + `data: ${JSON.stringify({ type: "speech.audio.done" })}\n\n`;
-            return new Response(encoder.encode(events), {
-              headers: {
-                "Content-Type": "text/event-stream",
-                "Cache-Control": "private, max-age=31536000, immutable",
-                Vary: "Authorization",
-                "X-TTS-Cache": "hit",
-              },
-            });
+            return serveCached(cached);
+          }
+          // The same fixed audio is already being generated for someone else:
+          // wait for it to land in the shared cache instead of paying a
+          // second provider call for the identical line.
+          const inFlight = inFlightTtsByCacheKey.get(cacheKey);
+          if (inFlight) {
+            await Promise.race([
+              inFlight,
+              new Promise((resolve) => setTimeout(resolve, TTS_INFLIGHT_WAIT_MS)),
+            ]);
+            const landed = await readTtsCache(cacheKey);
+            if (believableCached(landed)) {
+              console.log(
+                `[tts-cache] hit after in-flight wait ${cacheKey.slice(0, 12)} ${Date.now() - startedAt}ms`,
+              );
+              return serveCached(landed);
+            }
           }
           console.log(`[tts-cache] miss ${cacheKey.slice(0, 12)}`);
+        }
+        // Speculative preparation never generates: a miss answers at once,
+        // before the quota circuit, the reservation and the provider.
+        if (parsed.data.cacheOnly) {
+          return new Response(null, { status: 204, headers: { "X-TTS-Cache": "miss" } });
         }
 
         // Both quota pools exhausted today: refuse at once (the shared cache
@@ -202,6 +247,19 @@ export const Route = createFileRoute("/api/speech")({
         // model is the slow part, about 3 s to the first sound); a refused
         // reservation cancels it before any audio is produced.
         const upstreamController = new AbortController();
+        let releaseInFlight: (() => void) | null = null;
+        if (cacheKey && !inFlightTtsByCacheKey.has(cacheKey)) {
+          let resolveInFlight: () => void = () => undefined;
+          const inFlight = new Promise<void>((resolve) => {
+            resolveInFlight = resolve;
+          });
+          inFlightTtsByCacheKey.set(cacheKey, inFlight);
+          releaseInFlight = () => {
+            if (inFlightTtsByCacheKey.get(cacheKey) === inFlight)
+              inFlightTtsByCacheKey.delete(cacheKey);
+            resolveInFlight();
+          };
+        }
         const startUpstream = (model: string) =>
           fetch(
             "https://connector-gateway.lovable.dev/udc_marcelo_s_google_gemini_key/v1beta/interactions",
@@ -236,6 +294,7 @@ export const Route = createFileRoute("/api/speech")({
             abandonedReleased: true,
           });
         } catch (error) {
+          releaseInFlight?.();
           upstreamController.abort();
           const headers = new Headers();
           if (error instanceof AiUsageError && error.retryAfter)
@@ -278,6 +337,7 @@ export const Route = createFileRoute("/api/speech")({
           upstream = await startUpstream(GEMINI_TTS_FALLBACK_MODEL);
         }
         if (upstream instanceof Error) {
+          releaseInFlight?.();
           console.error(`[speech] tts upstream unreachable: ${upstream.message}`);
           await finishAiUsage(ticket, {
             success: false,
@@ -291,6 +351,7 @@ export const Route = createFileRoute("/api/speech")({
         }
 
         if (!upstream.ok || !upstream.body) {
+          releaseInFlight?.();
           const raw = await upstream.text().catch(() => "");
           // Log the provider detail server-side only; the client gets a generic
           // message so no provider internals are ever exposed.
@@ -343,6 +404,7 @@ export const Route = createFileRoute("/api/speech")({
         const settle = async (success: boolean, errorCode?: string, errorMessage?: string) => {
           if (settled) return;
           settled = true;
+          releaseInFlight?.();
           await finishAiUsage(ticket, {
             success,
             ...(geminiUsageTokens(usage) ?? {}),

@@ -240,18 +240,20 @@ function VocabularyOnline() {
     setGenBlocked(false);
   }
   const daily = generated && generated.length >= (saved?.length ?? 0) ? generated : saved;
-  // The first words' audio is prepared in one queue while the list is read,
-  // so their speaker taps play from the shared cache instead of each joining
-  // the limited voice queue cold (owner test, 2026-12-16). Preparation is
-  // sequential, deduplicated and skipped while the voice is busy; the rest
-  // of the batch is prepared by their own taps, not all at once.
+  // The first words' audio is warmed from the saved/shared cache while the
+  // list is read, so a tap on an already-generated word plays at once.
+  // Preparation is cache-only (owner request, 2026-12-17): opening this
+  // screen in each test account used to generate three audios nobody had
+  // tapped yet, against the 100/day voice quota. A word with no saved
+  // audio is generated and cached by its own tap instead; the rest of the
+  // batch likewise.
   const preparedBatch = useRef<string>("");
   useEffect(() => {
     const first = (daily ?? []).slice(0, 3);
     const key = first.map((word) => word.id).join(",");
     if (!key || preparedBatch.current === key) return;
     preparedBatch.current = key;
-    for (const word of first) prepareSpeech(word.word, { cache: "persistent" });
+    for (const word of first) prepareSpeech(word.word, { cache: "persistent", cacheOnly: true });
   }, [daily]);
   const dailyLoading = savedLoading || !roundReady;
   const genFailed = genBlocked === true || !!genError;

@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  preparationBackoffActive,
   SPEECH_FIRST_AUDIO_MS,
+  SPEECH_PREPARATION_BACKOFF_MS,
   SPEECH_REQUEST_MS,
   SPEECH_STALL_MS,
   SPEECH_TOTAL_MS,
@@ -75,5 +77,16 @@ describe("speechDeadlinesFor", () => {
     expect(huge.requestMs).toBeLessThanOrEqual(45_000);
     // The stream wait honours the longer deadlines for that line.
     expect(speechStreamWaitMs(0, null, SPEECH_FIRST_AUDIO_MS, deadlines)).toBeGreaterThan(0);
+  });
+});
+
+describe("preparationBackoffActive", () => {
+  it("holds a failed or cache-missed preparation for a minute, then frees it", () => {
+    const until = 10_000 + SPEECH_PREPARATION_BACKOFF_MS;
+    expect(SPEECH_PREPARATION_BACKOFF_MS).toBe(60_000);
+    expect(preparationBackoffActive(until, 10_000)).toBe(true);
+    expect(preparationBackoffActive(until, until - 1)).toBe(true);
+    expect(preparationBackoffActive(until, until)).toBe(false);
+    expect(preparationBackoffActive(0, 10_000)).toBe(false);
   });
 });

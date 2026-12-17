@@ -9,6 +9,14 @@ export const TTS_DAILY_LIMIT_CODE = "tts_daily_limit";
 /** How long an exhausted TTS model is skipped before it is asked again. */
 export const TTS_DAILY_QUOTA_CIRCUIT_MS = 15 * 60_000;
 
+/**
+ * How long an identical fixed-audio request waits for the generation already
+ * in flight to land in the shared cache before generating its own copy.
+ * Long enough for a short line to be generated and stored, short enough
+ * that the waiting screen still reaches its fallback in seconds.
+ */
+export const TTS_INFLIGHT_WAIT_MS = 8_000;
+
 /** True when the provider's refusal names a daily (not per-minute) quota. */
 export function isTtsDailyQuotaError(detail: string): boolean {
   return /per\s*day|daily|requests?\s*per\s*day|RPD/i.test(detail);
