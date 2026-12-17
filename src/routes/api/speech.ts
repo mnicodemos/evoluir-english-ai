@@ -190,10 +190,7 @@ export const Route = createFileRoute("/api/speech")({
               message: "Your Google audio limit is busy. Please try again in a moment.",
               code: TTS_DAILY_LIMIT_CODE,
             },
-            {
-              status: 429,
-              headers: { "Retry-After": String(retryAfter) },
-            },
+            { status: 429, headers: { "Retry-After": String(retryAfter) } },
           );
         }
 
@@ -304,7 +301,7 @@ export const Route = createFileRoute("/api/speech")({
           if (upstream.status === 429) {
             const retryAfter = dailyQuota
               ? String(TTS_DAILY_QUOTA_CIRCUIT_MS / 1000)
-              : (upstream.headers.get("Retry-After") ?? "60");
+              : upstream.headers.get("Retry-After") ?? "60";
             responseHeaders.set("Retry-After", retryAfter);
           }
           await finishAiUsage(ticket, {
@@ -322,10 +319,7 @@ export const Route = createFileRoute("/api/speech")({
               // back at once instead of retrying the same refusal.
               ...(dailyQuota ? { code: TTS_DAILY_LIMIT_CODE } : {}),
             },
-            {
-              status: upstream.status,
-              headers: responseHeaders,
-            },
+            { status: upstream.status, headers: responseHeaders },
           );
         }
 
