@@ -1152,17 +1152,20 @@ export type Database = {
           count: number
           day: string
           event: string
+          source: string
         }
         ComputedFields: never
         Insert: {
           count?: number
           day: string
           event: string
+          source?: string
         }
         Update: {
           count?: number
           day?: string
           event?: string
+          source?: string
         }
         Relationships: []
       }
@@ -3420,7 +3423,10 @@ export type Database = {
         Args: { p_level: string; p_user_id: string }
         Returns: boolean
       }
-      bump_landing_stat: { Args: { p_event: string }; Returns: undefined }
+      bump_landing_stat: {
+        Args: { p_event: string; p_source?: string }
+        Returns: undefined
+      }
       cefr_rank: { Args: { p_level: string }; Returns: number }
       claim_pedagogical_retries: {
         Args: { p_limit?: number; p_stale_seconds?: number; p_user_id: string }

@@ -25,6 +25,16 @@ export async function ttsCacheKey(input: {
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+/**
+ * Counter row in ai_response_cache (operation "tts") holding how many times
+ * the shared Storage cache answered instead of the provider, so Admin
+ * IA e Custos can count TTS hits and estimate the saving (2026-12-17).
+ * It is never served as audio: its response_text is empty.
+ */
+export function ttsCacheHitCounterKey(model: string): string {
+  return `tts-storage-cache-hits:${model}`;
+}
+
 /** A cached entry is only valid when it is a non-empty list of non-empty base64 chunks. */
 export function isValidTtsEntry(value: unknown): value is { chunks: string[] } {
   if (!value || typeof value !== "object") return false;

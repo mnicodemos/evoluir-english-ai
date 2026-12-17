@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { isValidTtsEntry, normalizeTtsText, ttsCacheKey } from "./ttsCacheKey";
+import {
+  isValidTtsEntry,
+  normalizeTtsText,
+  ttsCacheHitCounterKey,
+  ttsCacheKey,
+} from "./ttsCacheKey";
 
 const base = { text: "Good morning!", voice: "Kore", model: "m1", prompt: "p" };
 
@@ -22,6 +27,12 @@ describe("ttsCacheKey", () => {
     ])
       expect(await ttsCacheKey(v)).not.toBe(k);
     expect(k).toMatch(/^[0-9a-f]{64}$/);
+  });
+  it("names the Admin hit counter per model, apart from audio keys", async () => {
+    expect(ttsCacheHitCounterKey("gemini-3.8-flash-tts")).toBe(
+      "tts-storage-cache-hits:gemini-3.8-flash-tts",
+    );
+    expect(ttsCacheHitCounterKey("m1")).not.toBe(await ttsCacheKey(base));
   });
   it("rejects empty or invalid cached entries", () => {
     expect(isValidTtsEntry({ chunks: ["QUJD"] })).toBe(true);

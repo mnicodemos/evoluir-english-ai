@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { landingFunnel } from "./landingStats";
+import {
+  landingFunnel,
+  landingFunnelBySource,
+  landingSourceFromSearch,
+  normalizeLandingSource,
+} from "./landingStats";
 
 describe("landingFunnel", () => {
   it("adds the daily counters and computes both rates", () => {
@@ -28,5 +33,35 @@ describe("landingFunnel", () => {
     const funnel = landingFunnel([], 3, 7);
     expect(funnel.clickRate).toBeNull();
     expect(funnel.signupRate).toBeNull();
+  });
+});
+
+describe("landing source (bio link measurement)", () => {
+  it("reduces raw values to the allowlist", () => {
+    expect(normalizeLandingSource("Instagram")).toBe("instagram");
+    expect(normalizeLandingSource("ig")).toBe("instagram");
+    expect(normalizeLandingSource("")).toBe("direct");
+    expect(normalizeLandingSource(null)).toBe("direct");
+    expect(normalizeLandingSource("some-campaign-xyz")).toBe("other");
+  });
+
+  it("reads utm_source, ref and src from the address", () => {
+    expect(landingSourceFromSearch("?utm_source=instagram")).toBe("instagram");
+    expect(landingSourceFromSearch("?ref=tiktok")).toBe("tiktok");
+    expect(landingSourceFromSearch("?src=threads&utm_medium=bio")).toBe("threads");
+    expect(landingSourceFromSearch("")).toBe("direct");
+  });
+
+  it("breaks visits and clicks down by source, most visits first", () => {
+    const rows = [
+      { day: "2026-12-17", event: "visit", count: 50, source: "instagram" },
+      { day: "2026-12-17", event: "signup_click", count: 5, source: "instagram" },
+      { day: "2026-12-17", event: "visit", count: 80, source: "direct" },
+      { day: "2026-12-16", event: "visit", count: 10 },
+    ];
+    expect(landingFunnelBySource(rows)).toEqual([
+      { source: "direct", visits: 90, signupClicks: 0, clickRate: 0 },
+      { source: "instagram", visits: 50, signupClicks: 5, clickRate: 10 },
+    ]);
   });
 });

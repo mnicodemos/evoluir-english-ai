@@ -3,7 +3,7 @@
 // always show the same figures. Callers pass the service-role client.
 
 import type { supabaseAdmin as SupabaseAdminClient } from "@/integrations/supabase/client.server";
-import { landingFunnel, type LandingStatRow } from "@/lib/landingStats";
+import { landingFunnel, landingFunnelBySource, type LandingStatRow } from "@/lib/landingStats";
 import { mistakeReviewReport, type MistakeReviewRow } from "@/lib/mistakeReviewReport";
 import { goalsReport } from "@/lib/plus";
 import { addDays, firstConversationStats, retentionReport } from "@/lib/retention";
@@ -193,17 +193,26 @@ export async function loadGoalsReport(supabaseAdmin: SupabaseAdmin) {
 
 /**
  * Public home funnel for the last 7 and 30 days: anonymous visits and
- * "Começar" clicks (migration 0054) next to signups, admins left out. Null
- * until the migration is applied.
+ * "Começar" clicks (migration 0054) next to signups, admins left out, plus
+ * the same counters per visit source (migration 0128: utm_source of the bio
+ * link and other channels). Null until migration 0054 is applied; the
+ * per-source breakdown reads as "direct" until 0128 is applied.
  */
 export async function loadLandingFunnel(supabaseAdmin: SupabaseAdmin) {
   const today = studyToday();
   const since30 = addDays(today, -29);
   const since7 = addDays(today, -6);
-  const { data, error } = await supabaseAdmin
+  const withSource = await supabaseAdmin
     .from("landing_daily_stats")
-    .select("day, event, count")
+    .select("day, event, count, source")
     .gte("day", since30);
+  const sourceReady = !withSource.error;
+  const { data, error } = sourceReady
+    ? withSource
+    : await supabaseAdmin
+        .from("landing_daily_stats")
+        .select("day, event, count")
+        .gte("day", since30);
   if (error) return null;
   const rows = (data ?? []) as unknown as LandingStatRow[];
   const [{ data: profiles }, { data: admins }] = await Promise.all([
@@ -224,6 +233,9 @@ export async function loadLandingFunnel(supabaseAdmin: SupabaseAdmin) {
       7,
     ),
     month: landingFunnel(rows, joined.length, 30),
+    bySourceWeek: landingFunnelBySource(rows.filter((row) => row.day >= since7)),
+    bySourceMonth: landingFunnelBySource(rows),
+    sourceReady,
   };
 }
 
