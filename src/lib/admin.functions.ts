@@ -397,7 +397,13 @@ export function aggregateCostPerformance(
         activeCacheEntries: cache.activeEntries,
         cacheMisses: operation === "dictionary" ? groupRows.length : null,
         cacheHitRate: null,
-        cacheSavings: null,
+        // Estimated saving: cumulative hits times the average measured cost
+        // of one call of this operation/model in the period. Null until both
+        // a hit and a measured call exist, never invented from nothing.
+        cacheSavings:
+          cache.hits > 0 && cost.estimatedCost !== null && cost.costCoverage > 0
+            ? cache.hits * (cost.estimatedCost / cost.costCoverage)
+            : null,
         lovableCredits: null,
         ...cost,
       };
@@ -424,6 +430,10 @@ export function aggregateCostPerformance(
       cacheRows.reduce((sum, row) => sum + row.hit_count, 0) -
       comparisons.reduce((sum, row) => sum + row.cacheHits, 0),
     activeCacheEntries: cacheRows.filter((row) => Date.parse(row.expires_at) > now).length,
+    // Sum of the per-operation estimated savings that could be measured.
+    cacheSavings: comparisons.some((row) => row.cacheSavings !== null)
+      ? comparisons.reduce((sum, row) => sum + (row.cacheSavings ?? 0), 0)
+      : null,
     lovableCredits: null,
     ...cost,
     comparisons,

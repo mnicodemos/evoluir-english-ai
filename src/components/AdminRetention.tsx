@@ -115,6 +115,45 @@ function LandingFunnelPanel({ pt }: { pt: boolean }) {
           ? "Entre parênteses: cliques por visita e cadastros por clique."
           : "In parentheses: clicks per visit and sign-ups per click."}
       </p>
+      {query.data.bySourceMonth.length > 0 && (
+        <>
+          <h4 className="mt-3 text-xs font-semibold">
+            {pt ? "Origem das visitas (30 dias)" : "Visit source (30 days)"}
+          </h4>
+          <table className="mt-1 w-full text-sm">
+            <thead>
+              <tr className="border-b border-border text-left text-xs text-muted-foreground">
+                <th className="py-1.5 pr-3 font-medium">{pt ? "Origem" : "Source"}</th>
+                <th className="py-1.5 pr-3 text-right font-medium">{pt ? "Visitas" : "Visits"}</th>
+                <th className="py-1.5 text-right font-medium">{pt ? "Cliques" : "Clicks"}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {query.data.bySourceMonth.map((entry) => (
+                <tr key={entry.source} className="border-b border-border/60">
+                  <td className="py-1.5 pr-3 font-medium">{entry.source}</td>
+                  <td className="py-1.5 pr-3 text-right">{entry.visits}</td>
+                  <td className="py-1.5 text-right">
+                    {entry.signupClicks}{" "}
+                    <span className="text-xs text-muted-foreground">
+                      ({rateText(entry.clickRate)})
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="mt-2 text-xs text-muted-foreground">
+            {query.data.sourceReady
+              ? pt
+                ? "Origem pelo utm_source do link (ex.: link da bio com ?utm_source=instagram); sem parâmetro conta como direct."
+                : "Source from the link utm_source (e.g. the bio link with ?utm_source=instagram); no parameter counts as direct."
+              : pt
+                ? "Aplique a migração 0128 para separar as origens; por enquanto tudo conta como direct."
+                : "Apply migration 0128 to split sources; everything counts as direct for now."}
+          </p>
+        </>
+      )}
     </section>
   );
 }

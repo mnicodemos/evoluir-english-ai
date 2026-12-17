@@ -230,6 +230,63 @@ describe("admin coherence (user request: the card and the table agree)", () => {
   });
 });
 
+describe("cache savings estimate", () => {
+  it("multiplies cumulative hits by the average measured call cost", () => {
+    const call = {
+      operation: "tts",
+      model: "gemini-3.8-flash-tts",
+      success: true,
+      duration_ms: 1000,
+      input_tokens: null,
+      output_tokens: null,
+      estimated_cost: 0.02,
+      error_code: null,
+    };
+    const result = aggregateCostPerformance(
+      [call, { ...call }],
+      [
+        {
+          operation: "tts",
+          model: "gemini-3.8-flash-tts",
+          hit_count: 10,
+          expires_at: "2999-01-01T00:00:00.000Z",
+        },
+      ],
+    );
+    // 10 hits x US$ 0.02 average measured cost.
+    expect(result.cacheHits).toBe(10);
+    expect(result.cacheSavings).toBeCloseTo(0.2);
+    expect(result.comparisons[0]?.cacheSavings).toBeCloseTo(0.2);
+  });
+
+  it("keeps savings null without hits or without a measured cost", () => {
+    const result = aggregateCostPerformance(
+      [
+        {
+          operation: "tts",
+          model: "gemini-3.8-flash-tts",
+          success: true,
+          duration_ms: 1000,
+          input_tokens: null,
+          output_tokens: null,
+          estimated_cost: null,
+          error_code: null,
+        },
+      ],
+      [
+        {
+          operation: "tts",
+          model: "gemini-3.8-flash-tts",
+          hit_count: 3,
+          expires_at: "2999-01-01T00:00:00.000Z",
+        },
+      ],
+    );
+    expect(result.cacheSavings).toBeNull();
+    expect(result.comparisons[0]?.cacheSavings).toBeNull();
+  });
+});
+
 describe("cost follows the current price table", () => {
   it("re-prices a call from its tokens even when an older estimate was stored", () => {
     const result = aggregateCostPerformance(

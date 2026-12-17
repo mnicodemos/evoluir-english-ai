@@ -147,7 +147,10 @@ export function AdminCostPerformance() {
                   ? `${query.data.cacheHits.toLocaleString()} · ${query.data.cacheHitsOutsideTable} fora da tabela`
                   : query.data.cacheHits.toLocaleString(),
               ],
-              [pt ? "Economia do cache" : "Cache savings", ND],
+              [
+                pt ? "Economia do cache (estim.)" : "Cache savings (est.)",
+                fmtCost(query.data.cacheSavings),
+              ],
             ].map(([label, value]) => (
               <div key={label} className="rounded-md border border-border bg-muted/30 p-3">
                 <p className="text-xs text-muted-foreground">{label}</p>
@@ -175,8 +178,8 @@ export function AdminCostPerformance() {
 
           <p className="mt-3 text-xs text-muted-foreground">
             {pt
-              ? 'Observado: chamadas, tokens, duração, erros e HITs cumulativos do cache. Calculado: totais, médias, mediana e p95 com pelo menos 10 durações. Estimado: custo calculado a partir dos tokens e da tabela oficial de preços (inclui chamadas antigas); "n/m" indica quantas chamadas têm custo medido, e as projeções usam a média dessas. Taxa de erro considera apenas falhas reais; bloqueios por limite e cancelamentos são contabilizados separadamente. First chunk: tempo até a primeira palavra (AI Speaking, linha "reply") ou primeiro som (TTS), após a migração 0045. N/D: first token, streaming, retries, fallback, créditos e economia do cache. O provedor da transcrição histórica não pode ser identificado porque o registro guardou o modelo de fallback.'
-              : 'Observed: calls, tokens, duration, errors and cumulative cache HITs. Calculated: totals, averages, median and p95 with at least 10 durations. Estimated: cost calculated from tokens and the official price table (including older calls); "n/m" indicates calls with measured cost, and projections use their average. Error rate includes real failures only; limit blocks and cancellations are counted separately. First chunk: time to the first word (AI Speaking, "reply" row) or first sound (TTS), after migration 0045. N/A: first token, streaming, retries, fallback, credits and cache savings. The provider for historical transcription cannot be identified because the record stored the fallback model.'}
+              ? 'Observado: chamadas, tokens, duração, erros e HITs cumulativos do cache. Calculado: totais, médias, mediana e p95 com pelo menos 10 durações. Estimado: custo calculado a partir dos tokens e da tabela oficial de preços (inclui chamadas antigas); "n/m" indica quantas chamadas têm custo medido, e as projeções usam a média dessas. Taxa de erro considera apenas falhas reais; bloqueios por limite e cancelamentos são contabilizados separadamente. First chunk: tempo até a primeira palavra (AI Speaking, linha "reply") ou primeiro som (TTS), após a migração 0045. Economia do cache (estimada): HITs cumulativos × custo médio medido por chamada da operação no período; os HITs do cache compartilhado de voz (TTS) são contados desde 17/12/2026, e acertos no cache do navegador não chegam ao servidor. N/D: first token, streaming, retries, fallback e créditos. O provedor da transcrição histórica não pode ser identificado porque o registro guardou o modelo de fallback.'
+              : 'Observed: calls, tokens, duration, errors and cumulative cache HITs. Calculated: totals, averages, median and p95 with at least 10 durations. Estimated: cost calculated from tokens and the official price table (including older calls); "n/m" indicates calls with measured cost, and projections use their average. Error rate includes real failures only; limit blocks and cancellations are counted separately. First chunk: time to the first word (AI Speaking, "reply" row) or first sound (TTS), after migration 0045. Cache savings (estimated): cumulative HITs × the average measured cost per call of the operation in the period; shared voice (TTS) cache HITs are counted since 2026-12-17, and browser-cache hits never reach the server. N/A: first token, streaming, retries, fallback and credits. The provider for historical transcription cannot be identified because the record stored the fallback model.'}
           </p>
           {query.data.truncated && (
             <p className="mt-1 text-xs text-muted-foreground">
@@ -279,6 +282,11 @@ export function AdminCostPerformance() {
                     <td className="pr-3">
                       {row.cacheHits}
                       <div className="text-muted-foreground">cumulativo</div>
+                      {row.cacheSavings !== null && (
+                        <div className="text-muted-foreground">
+                          economia ~{fmtCost(row.cacheSavings)}
+                        </div>
+                      )}
                     </td>
                     <td className="pr-3">{ND}</td>
                     <td className="pr-3">{ND}</td>

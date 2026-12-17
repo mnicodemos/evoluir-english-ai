@@ -1,3 +1,5 @@
+import { ttsCacheHitCounterKey } from "./ttsCacheKey";
+
 export const AI_OPERATIONS = [
   "chat",
   "talking",
@@ -318,6 +320,59 @@ export async function readAiCache(cacheKey: string): Promise<string | null> {
     ),
   );
   return data.response_text;
+}
+
+/**
+ * Counts one shared-Storage TTS cache hit in ai_response_cache, the same
+ * table the Admin cache card already sums, so TTS hits stop being invisible
+ * (they used to live only in Storage and in the server log). Bookkeeping
+ * only: it runs after the audio answer, never blocks it and never throws.
+ * The increment is a compare-and-swap on hit_count, retried a few times, so
+ * simultaneous hits do not overwrite each other.
+ */
+export function countTtsCacheHit(model: string): void {
+  const record = async () => {
+    const db = await admin();
+    const cacheKey = ttsCacheHitCounterKey(model);
+    // Far future, refreshed on every hit: the counter must survive any
+    // expired-entry cleanup and is never read back as a cached answer.
+    const expiresAt = () => new Date(Date.now() + 10 * 365 * 86_400_000).toISOString();
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const { data } = await db
+        .from("ai_response_cache")
+        .select("hit_count")
+        .eq("cache_key", cacheKey)
+        .maybeSingle();
+      if (!data) {
+        const { error } = await db.from("ai_response_cache").insert({
+          cache_key: cacheKey,
+          operation: "tts",
+          model,
+          response_text: "",
+          expires_at: expiresAt(),
+          hit_count: 1,
+          last_hit_at: new Date().toISOString(),
+        });
+        if (!error) return;
+        continue; // Another hit created the counter first; count on top of it.
+      }
+      const { data: updated } = await db
+        .from("ai_response_cache")
+        .update({
+          hit_count: data.hit_count + 1,
+          last_hit_at: new Date().toISOString(),
+          expires_at: expiresAt(),
+        })
+        .eq("cache_key", cacheKey)
+        .eq("hit_count", data.hit_count)
+        .select("cache_key");
+      if (updated && updated.length > 0) return;
+    }
+  };
+  void import("./keepAlive.server").then(
+    ({ keepAlive }) => keepAlive(record().catch(() => undefined)),
+    () => undefined,
+  );
 }
 
 export async function writeAiCache(input: {

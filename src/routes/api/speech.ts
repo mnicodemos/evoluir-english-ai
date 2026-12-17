@@ -5,6 +5,7 @@ import { geminiUsageTokens, type GeminiUsageMetadata } from "@/lib/aiPricing";
 import { authenticateApiRequest } from "@/lib/api-auth.server";
 import {
   AiUsageError,
+  countTtsCacheHit,
   finishAiUsage,
   hashAiRequest,
   loadAiLimit,
@@ -155,6 +156,9 @@ export const Route = createFileRoute("/api/speech")({
             shortSpeechPlausible(parsed.data.text, base64PcmSamples(cached))
           ) {
             // Cache HIT: no provider call and no AI usage reservation.
+            // Counted for Admin IA e Custos (bookkeeping after the answer);
+            // browser-cache hits never reach the server and stay uncounted.
+            countTtsCacheHit(GEMINI_TTS_MODEL);
             console.log(`[tts-cache] hit ${cacheKey.slice(0, 12)} ${Date.now() - startedAt}ms`);
             const encoder = new TextEncoder();
             const events =
