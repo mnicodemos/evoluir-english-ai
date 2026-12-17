@@ -9,6 +9,7 @@ import {
   speechRequestText,
 } from "@/lib/speechPlausibility";
 import { readStorage } from "@/lib/safeStorage";
+import { TTS_DAILY_LIMIT_CODE, TTS_DAILY_QUOTA_CIRCUIT_MS } from "@/lib/ttsQuota";
 import { reportStudentError } from "@/lib/studentErrorLog";
 import { VOICE_RATE_LIMIT_CODE, VOICE_RATE_LIMIT_RECOVERED_CODE } from "@/lib/studentErrors";
 import {
@@ -222,6 +223,8 @@ class SpeechLimitHit extends Error {
     message: string,
     readonly status: number,
     readonly retryAfterSeconds: number,
+    /** "tts_daily_limit" when the day's quota is gone, not the minute's. */
+    readonly code = "",
   ) {
     super(message);
   }
@@ -421,7 +424,10 @@ async function requestSpeech(
     }
   }
 
-  if (Date.now() < aiSpeechUnavailableUntil) {
+  // Reusable audio still asks during the busy pause: the shared server
+  // cache may already hold it, and a hit costs no quota at all (Admin
+  // audit 2026-12-17: saved audio was refused together with new audio).
+  if (cacheMode !== "persistent" && Date.now() < aiSpeechUnavailableUntil) {
     throw speechBusyError();
   }
   if (!opts.force && value.length <= 60 && Date.now() < (shortFailureUntil.get(cacheKey) ?? 0)) {
@@ -539,6 +545,7 @@ async function requestSpeech(
           body?.message ?? `Audio failed (${response.status}).`,
           response.status,
           Number.isFinite(retryAfter) ? retryAfter : 0,
+          body?.code ?? "",
         );
       }
       throw new SpeechHttpError(
@@ -621,7 +628,14 @@ async function requestSpeech(
   // audio pauses and the student reads the notice. Every time is recorded with
   // the screen, level and plan, so the owner can size the voice key's plan.
   const limitReached = (hit: SpeechLimitHit) => {
-    aiSpeechUnavailableUntil = Date.now() + voiceLimitPauseMs(hit.retryAfterSeconds);
+    // A daily quota stays gone for hours, not seconds: pause new audio for
+    // the circuit window (saved/shared audio still plays, above) instead of
+    // re-asking the same refusal every 20 s.
+    aiSpeechUnavailableUntil =
+      Date.now() +
+      (hit.code === TTS_DAILY_LIMIT_CODE
+        ? TTS_DAILY_QUOTA_CIRCUIT_MS
+        : voiceLimitPauseMs(hit.retryAfterSeconds));
     reportStudentError({
       area: "Voz",
       action: "Limite por minuto da voz (aviso mostrado)",
@@ -647,6 +661,8 @@ async function requestSpeech(
         } catch (error) {
           if (error instanceof SpeechTimeoutError) throw error;
           if (error instanceof SpeechLimitHit) {
+            // The day's quota will not return in seconds: fall back at once.
+            if (error.code === TTS_DAILY_LIMIT_CODE) throw limitReached(error);
             const pauseMs = voiceLimitRetryWaitMs(error.retryAfterSeconds);
             if (!speechRetryFits(requestStartedAt, Date.now(), pauseMs, deadlines))
               throw limitReached(error);
