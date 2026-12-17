@@ -125,7 +125,10 @@ function LandingFunnelPanel({ pt }: { pt: boolean }) {
               <tr className="border-b border-border text-left text-xs text-muted-foreground">
                 <th className="py-1.5 pr-3 font-medium">{pt ? "Origem" : "Source"}</th>
                 <th className="py-1.5 pr-3 text-right font-medium">{pt ? "Visitas" : "Visits"}</th>
-                <th className="py-1.5 text-right font-medium">{pt ? "Cliques" : "Clicks"}</th>
+                <th className="py-1.5 pr-3 text-right font-medium">{pt ? "Cliques" : "Clicks"}</th>
+                <th className="py-1.5 text-right font-medium">
+                  {pt ? "Cadastros" : "Sign-ups"}
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -133,10 +136,16 @@ function LandingFunnelPanel({ pt }: { pt: boolean }) {
                 <tr key={entry.source} className="border-b border-border/60">
                   <td className="py-1.5 pr-3 font-medium">{entry.source}</td>
                   <td className="py-1.5 pr-3 text-right">{entry.visits}</td>
-                  <td className="py-1.5 text-right">
+                  <td className="py-1.5 pr-3 text-right">
                     {entry.signupClicks}{" "}
                     <span className="text-xs text-muted-foreground">
                       ({rateText(entry.clickRate)})
+                    </span>
+                  </td>
+                  <td className="py-1.5 text-right">
+                    {entry.signups}{" "}
+                    <span className="text-xs text-muted-foreground">
+                      ({rateText(entry.signupRate)})
                     </span>
                   </td>
                 </tr>
@@ -146,7 +155,7 @@ function LandingFunnelPanel({ pt }: { pt: boolean }) {
           <p className="mt-2 text-xs text-muted-foreground">
             {query.data.sourceReady
               ? pt
-                ? "Origem pelo utm_source do link (ex.: link da bio com ?utm_source=instagram); sem parâmetro conta como direct."
+                ? "Origem pelo utm_source do link (ex.: link da bio com ?utm_source=instagram); sem parâmetro conta como direct. Cadastros por origem contam a partir da migração 0129."
                 : "Source from the link utm_source (e.g. the bio link with ?utm_source=instagram); no parameter counts as direct."
               : pt
                 ? "Aplique a migração 0128 para separar as origens; por enquanto tudo conta como direct."
