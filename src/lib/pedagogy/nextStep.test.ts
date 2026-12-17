@@ -85,10 +85,20 @@ describe("next step priority", () => {
     const step = buildNextStep({
       ...base,
       skills: [skill("speaking", null), skill("reading", 50)],
-      recentlyPractised: ["speaking", "reading"],
+      recentlyPractised: ["reading"],
     });
     expect(step.prioritySkill).toBe("speaking");
     expect(step.reason).toBe("not_measured_yet");
+  });
+
+  it("never says a recently practised skill was not practised (2026-12-17)", () => {
+    const step = buildNextStep({
+      ...base,
+      skills: [skill("listening", null, null), skill("grammar", 90)],
+      recentlyPractised: ["listening", "grammar"],
+    });
+    expect(step.reason).not.toBe("not_measured_yet");
+    expect(step.insight?.situation).not.toBe("no_evidence_at_level");
   });
 
   it("breaks ties deterministically", () => {

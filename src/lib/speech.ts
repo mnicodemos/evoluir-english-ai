@@ -35,8 +35,20 @@ function speechBusyError(): SpeechBusyError {
  * The exercise goes on; nothing is blocked.
  */
 function announceVoiceBusy(error: unknown) {
-  if (!(error instanceof SpeechBusyError)) return;
-  toast.info(error.message, { id: "voice-busy", duration: 8000 });
+  if (error instanceof SpeechBusyError) {
+    toast.info(error.message, { id: "voice-busy", duration: 8000 });
+    return;
+  }
+  // Any other failure that sends playback to the device voice is explained
+  // too: silent fallback read as mute vocabulary/flashcards in the owner
+  // test of 2026-12-17.
+  const lang = readStorage("evoluir-ui-lang") === "en" ? "en" : "pt";
+  toast.info(
+    lang === "en"
+      ? "EVO's voice is unavailable right now; your device voice will read it."
+      : "A voz da EVO está indisponível agora; a voz do seu aparelho vai ler.",
+    { id: "voice-fallback", duration: 8000 },
+  );
 }
 
 /** Seconds until new audio can be asked again; 0 when the voice is free. */
@@ -840,13 +852,19 @@ async function speakWithBrowser(value: string, rate = 1): Promise<void> {
     const englishVoices = voices.filter((candidate) =>
       candidate.lang?.toLowerCase().startsWith("en"),
     );
-    if (englishVoices.length > 0) {
-      const preferred = englishVoices.find((candidate) => {
-        const name = candidate.name.toLowerCase();
-        return profile.preferredNames.some((preferredName) => name.includes(preferredName));
-      });
-      utterance.voice = preferred ?? englishVoices[0] ?? null;
+    if (englishVoices.length === 0) {
+      // No English device voice: speaking anyway resolved in silence and
+      // the tap looked mute with no explanation (owner test, 2026-12-17).
+      // Fail instead, so the screen shows the unavailable-voice notice.
+      activeUtterance = null;
+      reject(new Error("The audio is unavailable right now. Please try again."));
+      return;
     }
+    const preferred = englishVoices.find((candidate) => {
+      const name = candidate.name.toLowerCase();
+      return profile.preferredNames.some((preferredName) => name.includes(preferredName));
+    });
+    utterance.voice = preferred ?? englishVoices[0] ?? null;
 
     let settled = false;
     const finish = () => {
@@ -857,6 +875,10 @@ async function speakWithBrowser(value: string, rate = 1): Promise<void> {
       resolve();
     };
 
+    let started = false;
+    utterance.onstart = () => {
+      started = true;
+    };
     utterance.onend = finish;
     utterance.onerror = (event) => {
       if (settled) return;
@@ -879,8 +901,15 @@ async function speakWithBrowser(value: string, rate = 1): Promise<void> {
     const capMs = Math.min(45_000, Math.max(4_000, 1_500 + (words * 450) / clampRate(rate)));
     const startedAt = Date.now();
     const timer = window.setInterval(() => {
-      if (!synth.speaking && !synth.pending) finish();
-      else if (Date.now() - startedAt >= capMs) {
+      if (!synth.speaking && !synth.pending) {
+        // Queue idle without ever starting is silence, not success.
+        if (!started && Date.now() - startedAt > 1_200) {
+          settled = true;
+          activeUtterance = null;
+          window.clearInterval(timer);
+          reject(new Error("The audio is unavailable right now. Please try again."));
+        } else if (started) finish();
+      } else if (Date.now() - startedAt >= capMs) {
         synth.cancel();
         finish();
       }

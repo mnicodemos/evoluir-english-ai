@@ -399,6 +399,11 @@ function rank(
 ): { weight: number; reason: NextStepReason } {
   if (skillHasRecentError(skill.skill, input.recurringErrors))
     return { weight: 0, reason: "recent_errors" };
+  // Practised recently but not measured yet (a listening lesson's quiz only
+  // evidences grammar/vocabulary): never tell the student they have not
+  // practised it (owner test, 2026-12-17, all six accounts).
+  if (skill.score === null && input.recentlyPractised.includes(skill.skill))
+    return { weight: 2, reason: "low_confidence" };
   if (skill.score === null) return { weight: 1, reason: "not_measured_yet" };
   if (skill.confidence !== null && skill.confidence < 0.5)
     return { weight: 2, reason: "low_confidence" };
@@ -471,13 +476,16 @@ export function buildNextStep(input: NextStepInput): NextStep {
     strongest && (strongest.score ?? 0) >= 70 && (strongest.score ?? 0) > (best.skill.score ?? 0)
       ? strongest.skill
       : null;
-  const situation: NextStepSituation = !hasEvidence
-    ? "no_evidence_at_level"
-    : strongestSkill
-      ? "strong_elsewhere"
-      : !recentlyPractised
-        ? "not_practised"
-        : "needs_practice";
+  const situation: NextStepSituation =
+    !hasEvidence && recentlyPractised
+      ? "needs_practice"
+      : !hasEvidence
+        ? "no_evidence_at_level"
+        : strongestSkill
+          ? "strong_elsewhere"
+          : !recentlyPractised
+            ? "not_practised"
+            : "needs_practice";
   const insight = {
     cefrLevel:
       input.currentLevel ??
