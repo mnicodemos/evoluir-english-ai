@@ -20,6 +20,7 @@ import { deriveInvisibleGaps } from "./invisibleGaps";
 import { transferredSkills } from "./learningLoop";
 import {
   buildNextStep,
+  lessonSkillToProfileSkill,
   pickLessonBySkill,
   practisedSkills,
   type NextStep,
@@ -160,11 +161,29 @@ export const loadNextStep = createServerFn({ method: "POST" })
 
     // Skills worked in the last RECENT_DAYS: activity types mapped to skills
     // plus the skills of recent evidence (never the raw activity types).
-    const recentlyPractised = practisedSkills(
-      (recent.data ?? []).map((row) => row.activity_type),
-      evidence,
-      since,
+    // A completed lesson practises its skill even when its quiz only
+    // evidences grammar/vocabulary: without this, a finished listening
+    // lesson left the Dashboard saying Listening was never practised
+    // (owner test, 2026-12-17, all six accounts).
+    const lessonSkillById = new Map(
+      (lessons ?? [])
+        .filter((lesson) => lesson.skill)
+        .map((lesson) => [lesson.id, lessonSkillToProfileSkill(lesson.skill as string)]),
     );
+    const recentLessonSkills = (completed.data ?? [])
+      .filter((row) => row.completed_at && row.completed_at >= since)
+      .map((row) => lessonSkillById.get(row.lesson_id))
+      .filter((skill): skill is string => !!skill);
+    const recentlyPractised = [
+      ...new Set([
+        ...practisedSkills(
+          (recent.data ?? []).map((row) => row.activity_type),
+          evidence,
+          since,
+        ),
+        ...recentLessonSkills,
+      ]),
+    ].sort();
 
     // Today's daily reading is done: Reading waits until tomorrow's text.
     const today = studyToday();
