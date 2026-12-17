@@ -126,9 +126,7 @@ function LandingFunnelPanel({ pt }: { pt: boolean }) {
                 <th className="py-1.5 pr-3 font-medium">{pt ? "Origem" : "Source"}</th>
                 <th className="py-1.5 pr-3 text-right font-medium">{pt ? "Visitas" : "Visits"}</th>
                 <th className="py-1.5 pr-3 text-right font-medium">{pt ? "Cliques" : "Clicks"}</th>
-                <th className="py-1.5 text-right font-medium">
-                  {pt ? "Cadastros" : "Sign-ups"}
-                </th>
+                <th className="py-1.5 text-right font-medium">{pt ? "Cadastros" : "Sign-ups"}</th>
               </tr>
             </thead>
             <tbody>
