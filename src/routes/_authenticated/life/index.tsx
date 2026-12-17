@@ -143,9 +143,9 @@ function LifePage() {
         {/* Compact one-page composition: Your day and Evolution score are
           stacked in one card; Focus and Life Coach share the same row.
           The Today, Planning and Decisions tabs remain available below. */}
-        <div className="life-overview-grid grid gap-2 lg:grid-cols-2 xl:grid-cols-12 xl:items-stretch xl:gap-3">
+        <div className="life-overview-grid grid gap-2 lg:grid-cols-2 lg:items-stretch xl:grid-cols-12 xl:gap-3">
           <section
-            className="card-soft grid min-w-0 gap-2 p-2.5 sm:p-3 lg:col-span-2 xl:col-span-4 xl:grid-cols-1 xl:gap-2"
+            className="card-soft grid min-w-0 gap-2 p-2.5 sm:p-3 lg:col-span-2 xl:col-span-4 xl:grid-cols-1 xl:grid-rows-[minmax(0,1fr)_auto] xl:gap-2"
             aria-label={t("Daily overview")}
           >
             <div className="relative min-w-0 overflow-hidden">
@@ -197,10 +197,10 @@ function LifePage() {
               <GoalsSection part="score" embedded />
             </div>
           </section>
-          <div className="min-w-0 lg:col-span-1 xl:col-span-3">
+          <div className="min-w-0 lg:col-span-1 lg:h-full xl:col-span-3 [&>section]:lg:h-full">
             <FocusSection />
           </div>
-          <div className="min-w-0 lg:col-span-1 xl:col-span-5">
+          <div className="min-w-0 lg:col-span-1 lg:h-full xl:col-span-5 [&>section]:lg:h-full">
             {data.premium ? (
               <CoachSection />
             ) : (
@@ -211,7 +211,7 @@ function LifePage() {
 
         {/* Remodel (2026-12-16): Today and Planning merged into one workspace
             card; wellbeing materials next; Decisions as a secondary tool. */}
-        <div className="mt-2 grid min-w-0 items-start gap-3">
+        <div className="mt-2 grid min-w-0 items-start gap-3 lg:mt-3">
           <section
             id="today-plan"
             className="card-soft min-w-0 scroll-mt-4 p-3 sm:p-4"

@@ -162,7 +162,7 @@ export function CoachSection() {
         subtitle={t("Plan your day and goals with EVO")}
       />
       {/* One page (user request): the conversation scrolls inside the card. */}
-      <div className="life-coach-messages scroll-quiet flex max-h-[32rem] flex-col gap-4 overflow-y-auto pr-1 xl:min-h-0 xl:max-h-none xl:flex-1">
+      <div className="life-coach-messages scroll-quiet flex max-h-[32rem] flex-col gap-4 overflow-y-auto pr-1 lg:min-h-0 lg:max-h-none lg:flex-1">
         {messages.length === 0 ? (
           <div className="flex flex-col gap-3">
             <div className="flex items-center gap-3">
@@ -236,7 +236,7 @@ export function CoachSection() {
 
       <nav
         aria-label={t("Life Coach quick actions")}
-        className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] lg:mx-0 lg:flex-wrap lg:overflow-x-visible lg:px-0 [&::-webkit-scrollbar]:hidden"
       >
         {QUICK_PROMPTS.map((item) => (
           <Button
