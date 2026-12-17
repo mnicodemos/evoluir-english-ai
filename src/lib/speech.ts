@@ -979,17 +979,16 @@ const preparationBackoffUntil = new Map<string, number>();
  * parallel generations. Duplicate queued lines are ignored, and a failed
  * preparation never poisons the queue for later lines.
  */
-export function prepareSpeech(
-  text: string,
-  options: Pick<SpeechOptions, "cache" | "voice"> & {
-    /**
-     * Speculative preparation of audio that may never be played (the first
-     * vocabulary words): only warm it from the saved/shared cache, never
-     * generate. The tap generates and caches it instead.
-     */
-    cacheOnly?: boolean;
-  } = {},
-) {
+export type PrepareSpeechOptions = Pick<SpeechOptions, "cache" | "voice"> & {
+  /**
+   * Speculative preparation of audio that may never be played (the first
+   * vocabulary words): only warm it from the saved/shared cache, never
+   * generate. The tap generates and caches it instead.
+   */
+  cacheOnly?: boolean;
+};
+
+export function prepareSpeech(text: string, options: PrepareSpeechOptions = {}) {
   const value = speechRequestText(text ?? "");
   if (!value || typeof window === "undefined" || !window.AudioContext) return;
   // While the voice is in its busy pause, preparation would only be refused
