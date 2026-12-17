@@ -444,6 +444,9 @@ async function requestSpeech(
   opts: {
     force?: boolean | undefined;
     preparation?: boolean;
+    /** Prepared ahead of any tap: the server may refuse to generate it
+     * once today's speculative budget is spent (the tap still generates). */
+    speculative?: boolean;
     cacheOnly?: boolean | undefined;
   } = {},
 ): Promise<Float32Array> {
@@ -561,6 +564,7 @@ async function requestSpeech(
         text: value,
         cacheable: cacheMode === "persistent",
         ...(opts.cacheOnly ? { cacheOnly: true } : {}),
+        ...(opts.speculative ? { preparation: true } : {}),
         ...(voice === "evo" ? {} : { voice }),
         // Asked again after the main voice returned nothing believable: the
         // reserve tier is a different quota pool, so the retry is not the
@@ -569,7 +573,8 @@ async function requestSpeech(
       }),
       signal,
     });
-    // Cache-only preparation, nothing saved yet: no audio, no generation.
+    // Nothing generated: cache-only miss, or speculative preparation past
+    // today's budget. Either way the tap itself generates the audio.
     if (response.status === 204) throw new SpeechCacheMissError();
     if (!response.ok || !response.body) {
       const body = (await response.json().catch(() => null)) as {
@@ -1025,6 +1030,7 @@ export function prepareSpeech(text: string, options: PrepareSpeechOptions = {}) 
             undefined,
             {
               preparation: true,
+              speculative: true,
               cacheOnly: options.cacheOnly,
             },
           );

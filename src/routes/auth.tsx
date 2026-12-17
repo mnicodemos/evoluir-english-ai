@@ -11,6 +11,7 @@ import { EvoAvatar } from "@/components/EvoAvatar";
 import { GOOGLE_SIGN_IN_ENABLED } from "@/lib/authProviders";
 import { authErrorMessage } from "@/lib/authErrors";
 import { validSignupPassword } from "@/lib/signupPassword";
+import { bumpLandingStat } from "@/lib/landingStats";
 import { uiPt } from "@/lib/uiDictionary";
 import { useAppTheme } from "@/lib/appTheme";
 import { Button } from "@/components/ui/button";
@@ -103,6 +104,10 @@ function AuthPage() {
           options: { emailRedirectTo: window.location.origin, data: { name } },
         });
         if (error) throw error;
+        // Completed signup, counted with the visit source of this session
+        // (bio link measurement). An already-registered e-mail answers with
+        // a user without identities and is not a new signup.
+        if (data.user?.identities?.length) bumpLandingStat("signup");
         if (!data.session) {
           setSent(true);
           setResendIn(RESEND_SECONDS);

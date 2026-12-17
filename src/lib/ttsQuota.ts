@@ -26,3 +26,29 @@ export function isTtsDailyQuotaError(detail: string): boolean {
 export function ttsQuotaRetryAfterSeconds(untilMs: number, nowMs: number): number {
   return Math.max(1, Math.ceil((untilMs - nowMs) / 1000));
 }
+
+/** Requests each TTS model may generate per day on Tier 1. */
+export const TTS_DAILY_REQUEST_BUDGET = 100;
+
+/**
+ * Speculative preparation (the next line, prepared before any tap) stops
+ * generating once this many requests were generated today, keeping the rest
+ * of the daily budget for audio a student actually tapped. A refused
+ * preparation answers like a cache miss; the tap generates it instead.
+ */
+export const TTS_SPECULATIVE_DAILY_CAP = 70;
+
+/** Day the provider's daily quota belongs to (it resets at Pacific midnight). */
+export function ttsQuotaDayKey(nowMs: number): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Los_Angeles",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(nowMs);
+}
+
+/** True while speculative preparation may still spend today's budget. */
+export function ttsSpeculativeAllowed(generatedToday: number): boolean {
+  return generatedToday < TTS_SPECULATIVE_DAILY_CAP;
+}

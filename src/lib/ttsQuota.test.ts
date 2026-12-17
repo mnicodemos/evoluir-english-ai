@@ -2,8 +2,12 @@ import { describe, expect, it } from "vitest";
 
 import {
   isTtsDailyQuotaError,
+  TTS_DAILY_REQUEST_BUDGET,
   TTS_INFLIGHT_WAIT_MS,
+  TTS_SPECULATIVE_DAILY_CAP,
+  ttsQuotaDayKey,
   ttsQuotaRetryAfterSeconds,
+  ttsSpeculativeAllowed,
 } from "@/lib/ttsQuota";
 
 describe("isTtsDailyQuotaError", () => {
@@ -29,5 +33,21 @@ describe("TTS_INFLIGHT_WAIT_MS", () => {
   it("waits long enough for a short line to land in cache, never minutes", () => {
     expect(TTS_INFLIGHT_WAIT_MS).toBeGreaterThanOrEqual(5_000);
     expect(TTS_INFLIGHT_WAIT_MS).toBeLessThanOrEqual(10_000);
+  });
+});
+
+describe("speculative preparation budget", () => {
+  it("keeps part of the daily budget for tapped audio", () => {
+    expect(TTS_SPECULATIVE_DAILY_CAP).toBeLessThan(TTS_DAILY_REQUEST_BUDGET);
+    expect(ttsSpeculativeAllowed(0)).toBe(true);
+    expect(ttsSpeculativeAllowed(TTS_SPECULATIVE_DAILY_CAP - 1)).toBe(true);
+    expect(ttsSpeculativeAllowed(TTS_SPECULATIVE_DAILY_CAP)).toBe(false);
+    expect(ttsSpeculativeAllowed(TTS_DAILY_REQUEST_BUDGET)).toBe(false);
+  });
+
+  it("keys the budget by the provider's Pacific day", () => {
+    // 2026-12-18 02:00 UTC is still 2026-12-17 in Los Angeles.
+    expect(ttsQuotaDayKey(Date.UTC(2026, 11, 18, 2))).toBe("2026-12-17");
+    expect(ttsQuotaDayKey(Date.UTC(2026, 11, 18, 12))).toBe("2026-12-18");
   });
 });
