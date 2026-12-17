@@ -268,10 +268,7 @@ export const Route = createFileRoute("/api/speech")({
             // Remember an exhausted daily quota so later requests skip this
             // model instead of paying the same doomed call again.
             if (upstream.status === 429 && isTtsDailyQuotaError(detail))
-              dailyQuotaUntilByModel.set(
-                GEMINI_TTS_MODEL,
-                Date.now() + TTS_DAILY_QUOTA_CIRCUIT_MS,
-              );
+              dailyQuotaUntilByModel.set(GEMINI_TTS_MODEL, Date.now() + TTS_DAILY_QUOTA_CIRCUIT_MS);
           }
           lastModel = GEMINI_TTS_FALLBACK_MODEL;
           upstream = await startUpstream(GEMINI_TTS_FALLBACK_MODEL);
@@ -301,7 +298,7 @@ export const Route = createFileRoute("/api/speech")({
           if (upstream.status === 429) {
             const retryAfter = dailyQuota
               ? String(TTS_DAILY_QUOTA_CIRCUIT_MS / 1000)
-              : upstream.headers.get("Retry-After") ?? "60";
+              : (upstream.headers.get("Retry-After") ?? "60");
             responseHeaders.set("Retry-After", retryAfter);
           }
           await finishAiUsage(ticket, {
