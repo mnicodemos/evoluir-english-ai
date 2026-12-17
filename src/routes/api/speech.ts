@@ -27,6 +27,26 @@ import {
 } from "@/lib/ttsInteractions";
 import { readTtsCache, writeTtsCache } from "@/lib/tts-cache.server";
 import { ttsCacheKey } from "@/lib/ttsCacheKey";
+import {
+  isTtsDailyQuotaError,
+  TTS_DAILY_LIMIT_CODE,
+  TTS_DAILY_QUOTA_CIRCUIT_MS,
+  ttsQuotaRetryAfterSeconds,
+} from "@/lib/ttsQuota";
+
+/**
+ * TTS models whose daily quota answered exhausted, and until when each is
+ * skipped (Admin audit 2026-12-17: the 100/day Tier 1 cap caused 31% voice
+ * failures in 24 h, and every new request still paid a doomed upstream call
+ * plus its retry). Per server instance and best effort: a shared-cache hit
+ * is still served, the other model is tried directly, and only when both
+ * pools are exhausted does the route refuse at once, without reserving
+ * usage or asking the provider again.
+ */
+const dailyQuotaUntilByModel = new Map<string, number>();
+function dailyQuotaOpen(model: string): boolean {
+  return Date.now() < (dailyQuotaUntilByModel.get(model) ?? 0);
+}
 
 const requestSchema = z.object({
   text: z.string().trim().min(1).max(SPEECH_TEXT_MAX_CHARS),
@@ -155,6 +175,25 @@ export const Route = createFileRoute("/api/speech")({
           console.log(`[tts-cache] miss ${cacheKey.slice(0, 12)}`);
         }
 
+        // Both quota pools exhausted today: refuse at once (the shared cache
+        // above already had its chance) instead of reserving usage and
+        // waiting on two doomed upstream calls.
+        const mainExhausted = dailyQuotaOpen(GEMINI_TTS_MODEL);
+        const reserveExhausted = dailyQuotaOpen(GEMINI_TTS_FALLBACK_MODEL);
+        if (reserveExhausted && (parsed.data.reserve || mainExhausted)) {
+          const reserveUntil = dailyQuotaUntilByModel.get(GEMINI_TTS_FALLBACK_MODEL) ?? 0;
+          const mainUntil = dailyQuotaUntilByModel.get(GEMINI_TTS_MODEL) ?? 0;
+          const until = parsed.data.reserve ? reserveUntil : Math.min(reserveUntil, mainUntil);
+          const retryAfter = ttsQuotaRetryAfterSeconds(until, Date.now());
+          return Response.json(
+            {
+              message: "Your Google audio limit is busy. Please try again in a moment.",
+              code: TTS_DAILY_LIMIT_CODE,
+            },
+            { status: 429, headers: { "Retry-After": String(retryAfter) } },
+          );
+        }
+
         // The voice request starts while the reservation is checked (the voice
         // model is the slow part, about 3 s to the first sound); a refused
         // reservation cancels it before any audio is produced.
@@ -173,9 +212,11 @@ export const Route = createFileRoute("/api/speech")({
               signal: upstreamController.signal,
             },
           ).catch((error: unknown) => (error instanceof Error ? error : new Error(String(error))));
-        const upstreamRequest = startUpstream(
-          parsed.data.reserve ? GEMINI_TTS_FALLBACK_MODEL : GEMINI_TTS_MODEL,
-        );
+        // A main model whose daily quota is exhausted is skipped outright:
+        // the reserve pool answers directly instead of after a failed call.
+        const firstModel =
+          parsed.data.reserve || mainExhausted ? GEMINI_TTS_FALLBACK_MODEL : GEMINI_TTS_MODEL;
+        const upstreamRequest = startUpstream(firstModel);
 
         let ticket;
         try {
@@ -211,8 +252,9 @@ export const Route = createFileRoute("/api/speech")({
         // provider failure meant no audio at all): a busy or failing Flash is
         // asked once more on Flash-Lite, same voices, before the student sees
         // an error. The reservation above already covers this one request.
+        let lastModel = firstModel;
         if (
-          !parsed.data.reserve &&
+          firstModel === GEMINI_TTS_MODEL &&
           (upstream instanceof Error ||
             (!upstream.ok && (upstream.status === 429 || upstream.status >= 500)))
         ) {
@@ -221,7 +263,14 @@ export const Route = createFileRoute("/api/speech")({
               upstream instanceof Error ? "unreachable" : upstream.status
             }]; trying ${GEMINI_TTS_FALLBACK_MODEL}`,
           );
-          if (!(upstream instanceof Error)) await upstream.text().catch(() => "");
+          if (!(upstream instanceof Error)) {
+            const detail = await upstream.text().catch(() => "");
+            // Remember an exhausted daily quota so later requests skip this
+            // model instead of paying the same doomed call again.
+            if (upstream.status === 429 && isTtsDailyQuotaError(detail))
+              dailyQuotaUntilByModel.set(GEMINI_TTS_MODEL, Date.now() + TTS_DAILY_QUOTA_CIRCUIT_MS);
+          }
+          lastModel = GEMINI_TTS_FALLBACK_MODEL;
           upstream = await startUpstream(GEMINI_TTS_FALLBACK_MODEL);
         }
         if (upstream instanceof Error) {
@@ -242,9 +291,15 @@ export const Route = createFileRoute("/api/speech")({
           // Log the provider detail server-side only; the client gets a generic
           // message so no provider internals are ever exposed.
           console.error(`[speech] tts upstream failed [${upstream.status}]: ${raw.slice(0, 300)}`);
+          const dailyQuota = upstream.status === 429 && isTtsDailyQuotaError(raw);
+          if (dailyQuota)
+            dailyQuotaUntilByModel.set(lastModel, Date.now() + TTS_DAILY_QUOTA_CIRCUIT_MS);
           const responseHeaders = new Headers();
           if (upstream.status === 429) {
-            responseHeaders.set("Retry-After", upstream.headers.get("Retry-After") ?? "60");
+            const retryAfter = dailyQuota
+              ? String(TTS_DAILY_QUOTA_CIRCUIT_MS / 1000)
+              : (upstream.headers.get("Retry-After") ?? "60");
+            responseHeaders.set("Retry-After", retryAfter);
           }
           await finishAiUsage(ticket, {
             success: false,
@@ -257,11 +312,11 @@ export const Route = createFileRoute("/api/speech")({
                 upstream.status === 429
                   ? "Your Google audio limit is busy. Please try again in a moment."
                   : "Audio generation failed. Please try again in a moment.",
+              // A daily quota does not pass in seconds: the browser falls
+              // back at once instead of retrying the same refusal.
+              ...(dailyQuota ? { code: TTS_DAILY_LIMIT_CODE } : {}),
             },
-            {
-              status: upstream.status,
-              headers: responseHeaders,
-            },
+            { status: upstream.status, headers: responseHeaders },
           );
         }
 
