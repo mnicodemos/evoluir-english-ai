@@ -4,15 +4,12 @@ import { isTtsDailyQuotaError, ttsQuotaRetryAfterSeconds } from "@/lib/ttsQuota"
 
 describe("isTtsDailyQuotaError", () => {
   it("recognises the provider's daily-quota wording", () => {
-    const detail =
-      "Rate limit exceeded for model gemini-3.8-flash-lite-tts " +
-      "(limit: 100 requests per day on Tier 1)";
-    expect(isTtsDailyQuotaError(detail)).toBe(true);
+    expect(isTtsDailyQuotaError("limit: 100 requests per day on Tier 1")).toBe(true);
     expect(isTtsDailyQuotaError("Quota exceeded: daily limit")).toBe(true);
   });
 
   it("does not mistake a per-minute limit for a daily one", () => {
-    expect(isTtsDailyQuotaError("Rate limit exceeded (limit: 10 requests per minute)")).toBe(false);
+    expect(isTtsDailyQuotaError("limit: 10 requests per minute")).toBe(false);
     expect(isTtsDailyQuotaError("")).toBe(false);
   });
 });

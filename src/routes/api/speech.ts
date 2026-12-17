@@ -182,6 +182,7 @@ export const Route = createFileRoute("/api/speech")({
           const reserveUntil = dailyQuotaUntilByModel.get(GEMINI_TTS_FALLBACK_MODEL) ?? 0;
           const mainUntil = dailyQuotaUntilByModel.get(GEMINI_TTS_MODEL) ?? 0;
           const until = parsed.data.reserve ? reserveUntil : Math.min(reserveUntil, mainUntil);
+          const retryAfter = ttsQuotaRetryAfterSeconds(until, Date.now());
           return Response.json(
             {
               message: "Your Google audio limit is busy. Please try again in a moment.",
@@ -189,7 +190,7 @@ export const Route = createFileRoute("/api/speech")({
             },
             {
               status: 429,
-              headers: { "Retry-After": String(ttsQuotaRetryAfterSeconds(until, Date.now())) },
+              headers: { "Retry-After": String(retryAfter) },
             },
           );
         }

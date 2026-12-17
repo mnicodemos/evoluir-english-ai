@@ -631,11 +631,11 @@ async function requestSpeech(
     // A daily quota stays gone for hours, not seconds: pause new audio for
     // the circuit window (saved/shared audio still plays, above) instead of
     // re-asking the same refusal every 20 s.
-    aiSpeechUnavailableUntil =
-      Date.now() +
-      (hit.code === TTS_DAILY_LIMIT_CODE
+    const pauseMs =
+      hit.code === TTS_DAILY_LIMIT_CODE
         ? TTS_DAILY_QUOTA_CIRCUIT_MS
-        : voiceLimitPauseMs(hit.retryAfterSeconds));
+        : voiceLimitPauseMs(hit.retryAfterSeconds);
+    aiSpeechUnavailableUntil = Date.now() + pauseMs;
     reportStudentError({
       area: "Voz",
       action: "Limite por minuto da voz (aviso mostrado)",
