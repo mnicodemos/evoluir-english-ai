@@ -113,6 +113,43 @@ export function classifyQuizEvidence(
   return { evidence, missingQuestionIds };
 }
 
+/**
+ * Listening evidence from a finished lesson (owner test, 2026-12-18: after a
+ * listening lesson in all six accounts the Dashboard still said Listening had
+ * "little evidence" and showed no score, because a lesson quiz only ever
+ * evidenced Grammar/Vocabulary). The quiz gate already requires hearing the
+ * whole dialogue first, so each answered question is also indirect evidence
+ * the student followed the audio: lower quality and weight than a Listening
+ * Lab answer, which stays the direct measurement.
+ */
+export function lessonListeningEvidence(
+  details: QuizDetail[],
+  itemCefr?: MeasuredCefrLevel | null,
+): AssessmentEvidence[] {
+  return details.flatMap((detail) =>
+    detail.question_id
+      ? [
+          {
+            skill: "listening" as const,
+            subskill: "lesson_listening",
+            sourceType: "quiz" as const,
+            sourceItemId: detail.question_id,
+            evidenceType: "answer" as const,
+            polarity: detail.is_correct ? ("positive" as const) : ("negative" as const),
+            rawScore: detail.is_correct ? 100 : 0,
+            itemCefr: itemCefr ?? null,
+            sourceReliability: 1,
+            evidenceQuality: 0.6,
+            sampleWeight: 0.5,
+            evaluatedBy: "deterministic" as const,
+            rubricVersion: QUIZ_RUBRIC_VERSION,
+            metadata: { isCorrect: detail.is_correct },
+          },
+        ]
+      : [],
+  );
+}
+
 export function writingEvidence(
   scores: WritingSubscores,
   itemCefr?: MeasuredCefrLevel | null,

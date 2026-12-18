@@ -27,6 +27,7 @@ import {
   writeLesson,
 } from "./curriculumContent.server";
 import { keepAlive } from "./keepAlive.server";
+import { lessonContentCoherent } from "./lessonCoherence";
 
 export const openCurriculumLesson = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -39,7 +40,7 @@ export const openCurriculumLesson = createServerFn({ method: "POST" })
 
     const { data: existing } = await supabase
       .from("lessons")
-      .select("id")
+      .select("id, summary, transcript")
       .eq("created_by", userId)
       .eq("curriculum_key", plan.key)
       .maybeSingle();
@@ -58,7 +59,11 @@ export const openCurriculumLesson = createServerFn({ method: "POST" })
         .select("id", { count: "exact", head: true })
         .eq("lesson_id", existing.id);
       const needsQuizRepair = plan.isReviewTest ? (count ?? 0) < REVIEW_TEST_QUESTIONS : !count;
-      if (needsQuizRepair) {
+      // A saved lesson written about another topic (owner test, 2026-12-18:
+      // conditionals title, business-documents audio) is repaired on open too.
+      const needsContentRepair =
+        plan.reviewUnits.length === 0 && !lessonContentCoherent(plan, existing);
+      if (needsQuizRepair || needsContentRepair) {
         await writeLesson(supabase, userId, plan, existing.id as string);
       }
       prepareNext();
