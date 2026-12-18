@@ -5,6 +5,7 @@ import { cefrForScore } from "./cefr";
 import { assertConfidence } from "./confidence";
 import {
   classifyQuizEvidence,
+  lessonListeningEvidence,
   parseQuizDetails,
   quizEvidence,
   toleratePedagogicalFailure,
@@ -198,6 +199,30 @@ describe("Quiz dual-write mapping", () => {
       sourceItemId: detail.question_id,
     });
     expect(result.missingQuestionIds).toEqual([missingId]);
+  });
+
+  it("evidences Listening from a heard lesson's answers, at a lower weight (2026-12-18)", () => {
+    const answers = [
+      detail,
+      { ...detail, question_id: "22222222-2222-4222-8222-222222222222", is_correct: false },
+      { ...detail, question_id: "33333333-3333-4333-8333-333333333333" },
+      { ...detail, question_id: "44444444-4444-4444-8444-444444444444" },
+    ];
+    const evidence = lessonListeningEvidence(answers, "B2");
+    expect(evidence).toHaveLength(4);
+    expect(evidence[0]).toMatchObject({
+      skill: "listening",
+      subskill: "lesson_listening",
+      rawScore: 100,
+      itemCefr: "B2",
+    });
+    expect(evidence[1]).toMatchObject({ rawScore: 0, polarity: "negative" });
+    // One finished lesson is enough to measure Listening (no "little
+    // evidence" with no score after the lesson the student just heard).
+    const result = aggregateSkillEvidence("listening", evidence);
+    expect(result.score).toBe(75);
+    expect(result.cefr).not.toBe("insufficient_evidence");
+    expect(result.confidence).not.toBeNull();
   });
 
   it("reports an unmapped question without inventing evidence", () => {

@@ -66,6 +66,10 @@ export function useLearningPath(reviewLevel?: string | null) {
           // The title of the lesson that really opens: a copy written before
           // the path's title changed keeps its own (test report, 2026-12-11).
           title: pathLessonTitle(plan.title, row?.title),
+          // The description follows the same stored lesson as the title:
+          // pairing a stored title with the plan's objective showed swapped
+          // descriptions in the path (owner test, 2026-12-18).
+          objective: pathLessonTitle(plan.objective, row?.objective),
           lessonId,
           started: !!state,
           completed,

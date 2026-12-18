@@ -10,6 +10,7 @@ import type { Database } from "@/integrations/supabase/types";
 import { getCurriculum, type CurriculumLesson } from "@/lib/curriculum";
 import { flashcardCount, listenCardCount, quizQuestionCount } from "@/lib/lessonPlanSizing";
 import { flashcardCoherent } from "@/lib/flashcards";
+import { lessonContentCoherent } from "@/lib/lessonCoherence";
 import { resolveQuizEvidenceSkill, type QuizEvidenceSkill } from "@/lib/pedagogy/quizSkill";
 import { fixGrammarTerms } from "@/lib/quizText";
 
@@ -390,6 +391,14 @@ type LessonContent = z.infer<ReturnType<typeof generatedLessonSchema>>;
  * copied for everyone else with no AI call. Null when there is none yet or
  * the table is not there (migration not applied): the AI writes it as before.
  */
+/** Review lessons cover whole units; their title is not a topic to match. */
+function coherentForPlan(
+  plan: CurriculumLesson,
+  content: { summary?: string | null; transcript?: string | null },
+) {
+  return plan.reviewUnits.length > 0 || lessonContentCoherent(plan, content);
+}
+
 async function readLessonTemplate(plan: CurriculumLesson, promptHash: string) {
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -403,7 +412,9 @@ async function readLessonTemplate(plan: CurriculumLesson, promptHash: string) {
     const parsed = generatedLessonSchema(cardTotal, listenTotal, quizTotal).safeParse(
       (data as { content?: unknown } | null)?.content,
     );
-    return parsed.success ? parsed.data : null;
+    // A shared copy written about another topic (owner test, 2026-12-18) is
+    // not served again: the lesson is written fresh and replaces it below.
+    return parsed.success && coherentForPlan(plan, parsed.data) ? parsed.data : null;
   } catch {
     return null;
   }
@@ -418,10 +429,9 @@ async function saveLessonTemplate(
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     await supabaseAdmin.from("lesson_content_templates").upsert(
       { curriculum_key: plan.key, prompt_hash: promptHash, content },
-      {
-        onConflict: "curriculum_key,prompt_hash",
-        ignoreDuplicates: true,
-      },
+      // No ignoreDuplicates: a coherent rewrite replaces an off-topic
+      // shared copy instead of leaving it for the next student.
+      { onConflict: "curriculum_key,prompt_hash" },
     );
   } catch {
     /* sharing is an optimisation: the student's own lesson is already saved */
@@ -440,49 +450,63 @@ async function lessonContentFor(plan: CurriculumLesson, userId: string): Promise
   const shared = await readLessonTemplate(plan, promptHash);
   if (shared) return shared;
 
-  let raw: string;
-  try {
-    raw = await callGateway(messages, true, {
-      userId,
-      operation: "lesson_generation",
-      fast: true,
-    });
-  } catch (error) {
-    // The background preparation of this very lesson may be running (one AI
-    // call at a time per student): wait for its shared copy instead of failing.
-    const code = (error as { code?: string } | null)?.code;
-    if (code !== "concurrent_limit" && code !== "rate_limit") throw error;
-    for (let waited = 0; waited < 60_000; waited += 3_000) {
-      await new Promise((resolve) => setTimeout(resolve, 3_000));
-      const ready = await readLessonTemplate(plan, promptHash);
-      if (ready) return ready;
+  // Two writings at most: a strict-valid lesson about ANOTHER topic (owner
+  // test, 2026-12-18: "Conditionals for Work Decisions" playing audio about
+  // reading business documents) is written again, never saved or served.
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    let raw: string;
+    try {
+      raw = await callGateway(messages, true, {
+        userId,
+        operation: "lesson_generation",
+        fast: true,
+      });
+    } catch (error) {
+      // The background preparation of this very lesson may be running (one AI
+      // call at a time per student): wait for its shared copy instead of failing.
+      const code = (error as { code?: string } | null)?.code;
+      if (code !== "concurrent_limit" && code !== "rate_limit") throw error;
+      for (let waited = 0; waited < 60_000; waited += 3_000) {
+        await new Promise((resolve) => setTimeout(resolve, 3_000));
+        const ready = await readLessonTemplate(plan, promptHash);
+        if (ready) return ready;
+      }
+      throw error;
     }
-    throw error;
+    const rawValue = jsonValue(raw);
+    const parsedContent = generatedLessonSchema(cardTotal, listenTotal, quizTotal).safeParse(
+      rawValue,
+    );
+    if (parsedContent.success) {
+      if (!coherentForPlan(plan, parsedContent.data)) {
+        console.error("Lesson content written about another topic", plan.key);
+        continue;
+      }
+      await saveLessonTemplate(plan, promptHash, parsedContent.data);
+      return parsedContent.data;
+    }
+    // One imperfect item (an extra field, a wrong count, an answer that does not
+    // match its options) must not throw the whole lesson away: keep every item
+    // that is valid on its own, and only fail when too few remain.
+    console.error(
+      "Lesson content failed strict validation",
+      plan.key,
+      parsedContent.error.issues.slice(0, 5),
+    );
+    const salvaged = salvageLessonContent(rawValue, cardTotal, quizTotal);
+    const minimumQuiz = plan.isReviewTest
+      ? quizTotal
+      : Math.min(quizTotal, Math.max(5, Math.ceil(quizTotal * 0.7)));
+    if (!salvaged || salvaged.quiz.length < minimumQuiz) {
+      throw new Error("The AI could not write this lesson. Please try again.");
+    }
+    if (!coherentForPlan(plan, salvaged)) {
+      console.error("Salvaged lesson content written about another topic", plan.key);
+      continue;
+    }
+    return salvaged;
   }
-  const rawValue = jsonValue(raw);
-  const parsedContent = generatedLessonSchema(cardTotal, listenTotal, quizTotal).safeParse(
-    rawValue,
-  );
-  if (parsedContent.success) {
-    await saveLessonTemplate(plan, promptHash, parsedContent.data);
-    return parsedContent.data;
-  }
-  // One imperfect item (an extra field, a wrong count, an answer that does not
-  // match its options) must not throw the whole lesson away: keep every item
-  // that is valid on its own, and only fail when too few remain.
-  console.error(
-    "Lesson content failed strict validation",
-    plan.key,
-    parsedContent.error.issues.slice(0, 5),
-  );
-  const salvaged = salvageLessonContent(rawValue, cardTotal, quizTotal);
-  const minimumQuiz = plan.isReviewTest
-    ? quizTotal
-    : Math.min(quizTotal, Math.max(5, Math.ceil(quizTotal * 0.7)));
-  if (!salvaged || salvaged.quiz.length < minimumQuiz) {
-    throw new Error("The AI could not write this lesson. Please try again.");
-  }
-  return salvaged;
+  throw new Error("The AI could not write this lesson. Please try again.");
 }
 
 /**
@@ -546,6 +570,20 @@ export async function writeLesson(
       throw new Error(inserted.error?.message ?? "Could not save this lesson.");
     }
     lesson = { id: inserted.data.id as string };
+  } else {
+    // Repairing a saved lesson also realigns its title, objective and text
+    // with the plan: a row written about another topic (2026-12-18) keeps
+    // playing the wrong audio until its transcript is replaced.
+    await (await contentWriter())
+      .from("lessons")
+      .update({
+        title: plan.title,
+        objective: plan.objective,
+        summary: content.summary,
+        transcript: content.transcript,
+        transcript_pt: content.transcript_pt ?? "",
+      })
+      .eq("id", lesson.id);
   }
 
   const generatedCards = (content.flashcards ?? []).filter(

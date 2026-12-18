@@ -116,6 +116,11 @@ describe("shortSpeechPlausible (no repeated word, no neighbouring line)", () => 
     expect(shortSpeechPlausible("is.", neighbour)).toBe(false);
   });
 
+  it("refuses silent audio instead of playing it as a mute word (2026-12-18)", () => {
+    expect(shortSpeechPlausible("recapitulate.", silence(0.8))).toBe(false);
+    expect(shortSpeechPlausible("recapitulate.", join(silence(0.1), tone(0.6)))).toBe(true);
+  });
+
   it("keeps longer lines on the duration rule alone", () => {
     const many = join(tone(0.3), silence(0.4), tone(0.3), silence(0.4), tone(0.3));
     expect(shortSpeechPlausible("Pause and answer out loud now please.", many)).toBe(true);

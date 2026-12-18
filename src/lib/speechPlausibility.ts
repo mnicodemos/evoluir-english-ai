@@ -135,5 +135,10 @@ export function shortSpeechPlausible(text: string, samples: Float32Array): boole
   const words = value.split(/\s+/).filter(Boolean).length;
   if (words > 4 || value.length > 32) return true;
   if (speechPlausibility(value, samples.length / SPEECH_SAMPLE_RATE) !== "ok") return false;
-  return speechBursts(samples) <= words + 1;
+  // Silence is not a reading either: an all-quiet audio used to pass as
+  // believable (0 bursts is not more than the word count) and the tap
+  // looked mute with no explanation (owner test, 2026-12-18, C2 vocabulary).
+  // Refusing it sends playback to the device voice / the unavailable notice.
+  const bursts = speechBursts(samples);
+  return bursts >= 1 && bursts <= words + 1;
 }

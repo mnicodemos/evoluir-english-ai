@@ -18,6 +18,7 @@ import {
 } from "./contracts";
 import {
   classifyQuizEvidence,
+  lessonListeningEvidence,
   parseQuizDetails,
   QUIZ_RUBRIC_VERSION,
   writingEvidence,
@@ -162,15 +163,18 @@ export async function loadAdmin() {
 }
 
 async function lessonSkillAndLevel(admin: AdminClient, lessonId: string | null) {
-  if (!lessonId) return { skill: null, itemCefr: null };
+  if (!lessonId) return { skill: null, itemCefr: null, hasDialogue: false };
   const { data } = await admin
     .from("lessons")
-    .select("level, skill")
+    .select("level, skill, transcript")
     .eq("id", lessonId)
     .maybeSingle();
   return {
     skill: (data?.skill as string | null | undefined) ?? null,
     itemCefr: data?.level ? itemLevelFromStoredLevel(data.level) : null,
+    // A lesson with a dialogue transcript gates its quiz behind hearing it;
+    // a Final/Unit Test has none, so its answers evidence no Listening.
+    hasDialogue: !!data?.transcript?.trim(),
   };
 }
 
@@ -378,7 +382,12 @@ export async function processQuiz(
   const classified = classifyQuizEvidence(details, skills, lesson.itemCefr);
   // Each answer counts for its own label (Grammar or Vocabulary). Reading is
   // measured by the daily reading only (countsForSkill in aggregateSkill.ts).
-  const evidence = classified.evidence;
+  // The same answers also evidence Listening at a lower weight: the quiz only
+  // opens after the whole lesson dialogue was heard (lessonListeningEvidence).
+  const evidence = [
+    ...classified.evidence,
+    ...(lesson.hasDialogue ? lessonListeningEvidence(details, lesson.itemCefr) : []),
+  ];
   const persisted = evidence.length
     ? await persistEvidenceAndResults({
         admin,

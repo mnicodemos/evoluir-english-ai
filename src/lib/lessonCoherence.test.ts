@@ -1,0 +1,60 @@
+import { describe, expect, it } from "vitest";
+
+import { lessonContentCoherent } from "./lessonCoherence";
+
+describe("lessonContentCoherent (owner test, 2026-12-18)", () => {
+  it("refuses a lesson written about another topic", () => {
+    expect(
+      lessonContentCoherent(
+        {
+          title: "Conditionals for Work Decisions",
+          objective: "Talk about hypothetical situations and regrets.",
+        },
+        {
+          summary: "Scan proposals and reports for key commitments.",
+          transcript:
+            "EVO: Today we read business documents. Leo: Look for dates, prices and signatures in every proposal and report.",
+        },
+      ),
+    ).toBe(false);
+  });
+
+  it("accepts the same lesson written on topic, by stem", () => {
+    expect(
+      lessonContentCoherent(
+        {
+          title: "Conditionals for Work Decisions",
+          objective: "Talk about hypothetical situations and regrets.",
+        },
+        {
+          summary: "Second and third conditional forms for decisions at work.",
+          transcript: "EVO: If we had more time, we would decide differently.",
+        },
+      ),
+    ).toBe(true);
+  });
+
+  it("accepts an everyday title whose words appear in the dialogue", () => {
+    expect(
+      lessonContentCoherent(
+        {
+          title: "Talking About Your Family",
+          objective: "Describe your family with have/has and simple adjectives.",
+        },
+        {
+          summary: "Say who is in your family.",
+          transcript: "Leo: Tell me about your family. EVO: I have one brother.",
+        },
+      ),
+    ).toBe(true);
+  });
+
+  it("never accepts empty content", () => {
+    expect(
+      lessonContentCoherent(
+        { title: "Reading Business Documents", objective: "Scan proposals." },
+        { summary: "", transcript: "" },
+      ),
+    ).toBe(false);
+  });
+});
