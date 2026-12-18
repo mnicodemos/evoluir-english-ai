@@ -385,12 +385,6 @@ export function checkLessonContent(raw: string, plan: CurriculumLesson) {
 
 type LessonContent = z.infer<ReturnType<typeof generatedLessonSchema>>;
 
-/**
- * The shared, validated content of one curriculum lesson (migration 0053):
- * written by the AI the first time any student of the level needs it, then
- * copied for everyone else with no AI call. Null when there is none yet or
- * the table is not there (migration not applied): the AI writes it as before.
- */
 /** Review lessons cover whole units; their title is not a topic to match. */
 function coherentForPlan(
   plan: CurriculumLesson,
@@ -399,6 +393,12 @@ function coherentForPlan(
   return plan.reviewUnits.length > 0 || lessonContentCoherent(plan, content);
 }
 
+/**
+ * The shared, validated content of one curriculum lesson (migration 0053):
+ * written by the AI the first time any student of the level needs it, then
+ * copied for everyone else with no AI call. Null when there is none yet or
+ * the table is not there (migration not applied): the AI writes it as before.
+ */
 async function readLessonTemplate(plan: CurriculumLesson, promptHash: string) {
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -574,7 +574,9 @@ export async function writeLesson(
     // Repairing a saved lesson also realigns its title, objective and text
     // with the plan: a row written about another topic (2026-12-18) keeps
     // playing the wrong audio until its transcript is replaced.
-    await (await contentWriter())
+    await (
+      await contentWriter()
+    )
       .from("lessons")
       .update({
         title: plan.title,
