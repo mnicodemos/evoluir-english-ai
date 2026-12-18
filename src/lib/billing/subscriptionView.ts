@@ -85,3 +85,11 @@ export function profileIsPremium(
   if (profile?.plan !== "premium") return false;
   return !profile.plan_expires_at || new Date(profile.plan_expires_at) > now;
 }
+
+/** One plan authority: entitlements decide; profile row only while loading. */
+export function resolveIsPremium(
+  profile: { plan?: string | null; plan_expires_at?: string | null } | null | undefined,
+  access: { subscriptions: Subscription[]; entitlements: Entitlement[] } | null | undefined,
+): boolean {
+  return access ? buildSubscriptionView(access).plan === "premium" : profileIsPremium(profile);
+}

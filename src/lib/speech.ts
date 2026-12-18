@@ -1056,6 +1056,10 @@ export function prepareSpeech(text: string, options: PrepareSpeechOptions = {}) 
  */
 export async function speakEnglish(text: string, options: SpeechOptions = {}): Promise<void> {
   const value = speechRequestText(text ?? "");
+  // Prime the device voice inside the tap gesture: after the async TTS
+  // request the browser may refuse speechSynthesis (no user activation),
+  // which read as mute flashcards/vocabulary (owner test 2026-12-18).
+  try { window.speechSynthesis?.resume(); window.speechSynthesis?.getVoices(); } catch { /* ignore */ }
   if (!value || typeof window === "undefined") throw new Error("Choose a word to hear.");
 
   const rate = clampRate(options.rate);

@@ -47,6 +47,7 @@ import {
   fallbackOpenersFor,
   loadUsedOpeners,
   rememberOpener,
+  rolePlayOpener,
   rolePlaysForGoal,
   scenarioOfTheDay,
   type RolePlay,
@@ -392,8 +393,9 @@ export function VoiceCoach({
     stopSpeaking();
     setRolePlay(play);
     setScenario(play.scenario);
-    setMessages([{ role: "assistant", content: play.opener }]);
-    void playResponse(play.opener);
+    const opener = rolePlayOpener(play, cefrLevel);
+    setMessages([{ role: "assistant", content: opener }]);
+    void playResponse(opener);
   }
 
   /** Starts a conversation with a subject picked by the AI. `offset` asks for another subject. */
