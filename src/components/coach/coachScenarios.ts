@@ -167,8 +167,10 @@ export type RolePlay = {
 
 /** The opener at the student's level: same situation, language they can answer. */
 export function rolePlayOpener(play: RolePlay, level: string | null | undefined): string {
-  const code=(level??"").trim().toLowerCase();
-  return (code==="a1"||code==="a2") && play.openerBeginner ? play.openerBeginner : play.opener;
+  const code = (level ?? "").trim().toLowerCase();
+  return (code === "a1" || code === "a2") && play.openerBeginner
+    ? play.openerBeginner
+    : play.opener;
 }
 
 export const rolePlays: RolePlay[] = [
@@ -307,6 +309,9 @@ export function rolePlaysForGoal(
   // Rotate the first situation by day: every account/day opened the same
   // scenario with the same phrase (owner test 2026-12-18).
   const day = Math.floor(Date.now() / 86400000);
-  const rotated = matching.length>1 ? [...matching.slice(day%matching.length),...matching.slice(0,day%matching.length)] : matching;
+  const rotated =
+    matching.length > 1
+      ? [...matching.slice(day % matching.length), ...matching.slice(0, day % matching.length)]
+      : matching;
   return [...rotated, ...pool.filter((play) => !matching.includes(play))];
 }
