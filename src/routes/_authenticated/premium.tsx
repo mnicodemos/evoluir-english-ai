@@ -29,7 +29,7 @@ import {
 import { getMyAccess } from "@/lib/billing/entitlements.functions";
 import { createStripePortalSession } from "@/lib/billing/portal.functions";
 import { buildSubscriptionView } from "@/lib/billing/subscriptionView";
-import { profileIsPremium } from "@/lib/billing/subscriptionView";
+import { resolveIsPremium } from "@/hooks/useMyAccess";
 
 export const Route = createFileRoute("/_authenticated/premium")({
   head: () => ({
@@ -142,7 +142,7 @@ function Premium() {
 
   // Server/database authority: Premium comes from valid entitlements only.
   const view = access ? buildSubscriptionView(access) : null;
-  const isPremium = view ? view.plan === "premium" : profileIsPremium(profile);
+  const isPremium = resolveIsPremium(profile, access);
   // 7 days free on the first subscription (trial.ts) and, during Black Friday,
   // 15 days on the monthly plan and 15% off the yearly (blackFriday.ts). The
   // server decides at checkout; this only shows the offer.

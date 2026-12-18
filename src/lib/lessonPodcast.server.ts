@@ -1,4 +1,5 @@
 import type { CurriculumLesson } from "./curriculum";
+import { podcastCoherent } from "./lessonCoherence";
 import {
   diagnoseReviewPodcast,
   lessonPodcastMessages,
@@ -32,12 +33,10 @@ async function readSharedPodcast(key: string, promptHash: string, level: string)
 async function saveSharedPodcast(key: string, promptHash: string, podcast: ReviewPodcast) {
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    await supabaseAdmin
-      .from("lesson_content_templates")
-      .upsert(
-        { curriculum_key: key, prompt_hash: promptHash, content: podcast },
-        { onConflict: "curriculum_key,prompt_hash", ignoreDuplicates: true },
-      );
+    await supabaseAdmin.from("lesson_content_templates").upsert(
+      { curriculum_key: key, prompt_hash: promptHash, content: podcast },
+      { onConflict: "curriculum_key,prompt_hash" }, // replace an incoherent shared copy
+    );
   } catch {
     /* the student still hears this episode; the next one asks the AI again */
   }
@@ -60,7 +59,9 @@ export async function ensureLessonPodcast(
   const messages = lessonPodcastMessages(plan);
   const promptHash = `${PODCAST_HASH_PREFIX}${await hashAiRequest({ messages, jsonMode: true })}`;
   const shared = await readSharedPodcast(plan.key, promptHash, plan.level);
-  if (shared) return { podcast: shared, generated: false };
+  // A shared copy off this lesson's topic (B2 audio about another lesson,
+  // owner test 2026-12-18) is regenerated and replaced, never served again.
+  if (shared && podcastCoherent(plan, shared)) return { podcast: shared, generated: false };
 
   const { callGateway } = await import("./ai-gateway.server");
   const requestOptions = {
@@ -88,7 +89,11 @@ export async function ensureLessonPodcast(
     podcast = parseReviewPodcast(raw, plan.level);
   }
 
-  if (!podcast) {
+  if (podcast && !podcastCoherent(plan, podcast)) {
+    raw = await callGateway(messages, true, requestOptions);
+    podcast = parseReviewPodcast(raw, plan.level);
+  }
+  if (!podcast || !podcastCoherent(plan, podcast)) {
     console.error("Lesson podcast failed validation", {
       lessonKey: plan.key,
       ...diagnoseReviewPodcast(raw, plan.level),

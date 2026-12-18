@@ -44,7 +44,7 @@ import { useUiLang } from "@/lib/uiLang";
 import { uiPt } from "@/lib/uiDictionary";
 import { graphitePanelClass } from "@/lib/surfaces";
 import { cn } from "@/lib/utils";
-import { profileIsPremium } from "@/lib/billing/subscriptionView";
+import { resolveIsPremium, useMyAccess } from "@/hooks/useMyAccess";
 import { useServerFn } from "@tanstack/react-start";
 import { isAdminUser } from "@/lib/admin.functions";
 import {
@@ -222,6 +222,8 @@ export function ProfileMenu({
   const { lang } = useUiLang();
   const { theme, setTheme } = useAppTheme();
   const { data: profile } = useProfile();
+  const { data: myAccess } = useMyAccess();
+  const isPremiumPlan = resolveIsPremium(profile, myAccess);
   const checkAdmin = useServerFn(isAdminUser);
   const { data: adminAccess } = useQuery({
     queryKey: ["admin-access"],
@@ -466,18 +468,18 @@ export function ProfileMenu({
             {inCard && profileKnown && (
               <span
                 data-testid="profile-plan"
-                data-plan={isAdmin ? "admin" : profileIsPremium(profile) ? "premium" : "free"}
+                data-plan={isAdmin ? "admin" : isPremiumPlan ? "premium" : "free"}
                 className={cn(
                   "inline-flex shrink-0 rounded-full px-1.5 py-0.5 text-[9px] font-bold leading-none",
                   isMobileMenu ? "mt-0" : "mt-1",
                   isAdmin
                     ? "bg-primary text-primary-foreground"
-                    : profileIsPremium(profile)
+                    : isPremiumPlan
                       ? "bg-warning text-warning-foreground"
                       : "bg-sidebar-accent text-sidebar-foreground/70",
                 )}
               >
-                {isAdmin ? "Admin" : profileIsPremium(profile) ? "Premium" : "Free"}
+                {isAdmin ? "Admin" : isPremiumPlan ? "Premium" : "Free"}
               </span>
             )}
           </span>

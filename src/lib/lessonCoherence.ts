@@ -126,6 +126,16 @@ function mentions(haystackStems: ReadonlySet<string>, stem: string): boolean {
  * or — for a title made only of stopwords/short words — at least two of the
  * objective's words do. An empty summary/transcript is never coherent.
  */
+export function podcastCoherent(
+  plan: { title: string; objective: string },
+  podcast: { title: string; lines: readonly { text: string }[] },
+): boolean {
+  return lessonContentCoherent(plan, {
+    summary: podcast.title,
+    transcript: podcast.lines.map((l) => l.text).join("\n"),
+  });
+}
+
 export function lessonContentCoherent(
   plan: { title: string; objective: string },
   content: { summary?: string | null; transcript?: string | null },

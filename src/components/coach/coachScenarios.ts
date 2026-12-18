@@ -161,7 +161,17 @@ export type RolePlay = {
   goals: string[];
   role: string;
   opener: string;
+  /** Simpler opener for A1-A2; the base opener serves B1-B2 (C1-C2 have their own pool). */
+  openerBeginner?: string;
 };
+
+/** The opener at the student's level: same situation, language they can answer. */
+export function rolePlayOpener(play: RolePlay, level: string | null | undefined): string {
+  const code = (level ?? "").trim().toLowerCase();
+  return (code === "a1" || code === "a2") && play.openerBeginner
+    ? play.openerBeginner
+    : play.opener;
+}
 
 export const rolePlays: RolePlay[] = [
   {
@@ -171,6 +181,7 @@ export const rolePlays: RolePlay[] = [
     goals: ["interview", "work"],
     role: "You are a friendly hiring manager interviewing the student for a job in their field. Ask one typical interview question at a time and react to the answers.",
     opener: "Hello, thank you for coming in today. Could you tell me a little about yourself?",
+    openerBeginner: "Hello! Nice to meet you. What is your job?",
   },
   {
     id: "team-meeting",
@@ -180,6 +191,7 @@ export const rolePlays: RolePlay[] = [
     role: "You are the student's manager in a weekly team meeting. Ask about progress, deadlines, problems and next steps.",
     opener:
       "Good morning! Let's start our weekly meeting. What have you been working on this week?",
+    openerBeginner: "Hi! Let's talk about work. What did you do this week?",
   },
   {
     id: "hotel-check-in",
@@ -188,6 +200,7 @@ export const rolePlays: RolePlay[] = [
     goals: ["travel"],
     role: "You are a hotel receptionist checking the student in: reservation, room, breakfast, Wi-Fi and checkout time.",
     opener: "Good evening and welcome! Do you have a reservation with us?",
+    openerBeginner: "Hello! Welcome. What is your name, please?",
   },
   {
     id: "restaurant",
@@ -196,6 +209,7 @@ export const rolePlays: RolePlay[] = [
     goals: ["travel", "conversation"],
     role: "You are a waiter at a casual restaurant taking the student's order, suggesting dishes and bringing the bill.",
     opener: "Hi there, welcome! Can I get you something to drink while you look at the menu?",
+    openerBeginner: "Hi! Welcome. Do you want water or juice?",
   },
   {
     id: "airport",
@@ -204,6 +218,7 @@ export const rolePlays: RolePlay[] = [
     goals: ["travel"],
     role: "You are an airline check-in agent: destination, passport, luggage, seat and boarding time.",
     opener: "Good morning! Where are you flying to today?",
+    openerBeginner: "Hello! Where do you want to go today?",
   },
   {
     id: "doctor",
@@ -212,6 +227,7 @@ export const rolePlays: RolePlay[] = [
     goals: ["conversation", "certification"],
     role: "You are a doctor at a clinic and the student is the patient describing how they feel.",
     opener: "Hello, please have a seat. What brings you in today?",
+    openerBeginner: "Hello. Please sit down. How do you feel today?",
   },
 ];
 
@@ -290,5 +306,12 @@ export function rolePlaysForGoal(
 ): RolePlay[] {
   const pool = rolePlaysForLevel(level);
   const matching = pool.filter((play) => goal && play.goals.includes(goal));
-  return [...matching, ...pool.filter((play) => !matching.includes(play))];
+  // Rotate the first situation by day: every account/day opened the same
+  // scenario with the same phrase (owner test 2026-12-18).
+  const day = Math.floor(Date.now() / 86400000);
+  const rotated =
+    matching.length > 1
+      ? [...matching.slice(day % matching.length), ...matching.slice(0, day % matching.length)]
+      : matching;
+  return [...rotated, ...pool.filter((play) => !matching.includes(play))];
 }

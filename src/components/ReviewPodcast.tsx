@@ -141,7 +141,7 @@ export function LessonPodcast({
   const [heard, setHeard] = useState<Set<number>>(() => readHeardLines(lessonId));
   const heardRef = useRef(heard);
   const allHeard = lines.length > 0 && firstUnheardLine(heard, lines.length) === -1;
-  const started = heard.size > 0 || progress >= 100;
+  const started = allHeard || progress >= 100; // transcript only after every line heard
   const [playbackError, setPlaybackError] = useState<string | null>(null);
   // The line whose audio failed: its text is shown so the lesson never stops.
   const [failedLine, setFailedLine] = useState<number | null>(null);
@@ -238,8 +238,9 @@ export function LessonPodcast({
           cache: "persistent",
           rate,
           voice: PODCAST_SPEAKERS[line.speaker].voice,
-          // Only EVO's and Leo's voices: never the device's robotic one.
-          browserFallback: false,
+          // Device voice reads the line when EVO/Leo hit the TTS limit:
+          // a heard line beats a skipped one (owner test 2026-12-18, voice
+          // busy in every account). The busy notice explains the switch.
           force,
           onStart: () => {
             if (run.current === id) setWaiting(false);

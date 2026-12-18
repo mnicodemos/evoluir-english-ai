@@ -58,3 +58,28 @@ describe("lessonContentCoherent (owner test, 2026-12-18)", () => {
     ).toBe(false);
   });
 });
+
+import { podcastCoherent } from "./lessonCoherence";
+
+describe("podcastCoherent (owner test, 2026-12-18 afternoon)", () => {
+  const plan = {
+    title: "Vocabulary for Meetings at Work",
+    objective: "Use meeting vocabulary",
+  };
+  it("refuses audio about another lesson", () => {
+    expect(
+      podcastCoherent(plan, {
+        title: "Presenting Your Work",
+        lines: [{ text: "Today we present slides and charts to the audience." }],
+      }),
+    ).toBe(false);
+  });
+  it("accepts audio about the lesson", () => {
+    expect(
+      podcastCoherent(plan, {
+        title: "Meetings at Work",
+        lines: [{ text: "In a meeting, the agenda lists the topics for work." }],
+      }),
+    ).toBe(true);
+  });
+});
