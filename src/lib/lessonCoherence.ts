@@ -107,9 +107,7 @@ export function topicStems(text: string): string[] {
   for (const raw of text.toLowerCase().split(/[^a-z']+/)) {
     const word = raw.replace(/'/g, "");
     if (word.length < 4 || STOPWORDS.has(word)) continue;
-    const stem = word
-      .replace(/(ing|edly|edly|ed|es|s)$/, "")
-      .replace(/e$/, "");
+    const stem = word.replace(/(ing|edly|ed|es|s)$/, "").replace(/e$/, "");
     if (stem.length >= 3) stems.add(stem);
   }
   return [...stems];
