@@ -33,12 +33,10 @@ async function readSharedPodcast(key: string, promptHash: string, level: string)
 async function saveSharedPodcast(key: string, promptHash: string, podcast: ReviewPodcast) {
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    await supabaseAdmin
-      .from("lesson_content_templates")
-      .upsert(
-        { curriculum_key: key, prompt_hash: promptHash, content: podcast },
-        { onConflict: "curriculum_key,prompt_hash" }, // replace an incoherent shared copy
-      );
+    await supabaseAdmin.from("lesson_content_templates").upsert(
+      { curriculum_key: key, prompt_hash: promptHash, content: podcast },
+      { onConflict: "curriculum_key,prompt_hash" }, // replace an incoherent shared copy
+    );
   } catch {
     /* the student still hears this episode; the next one asks the AI again */
   }

@@ -12,4 +12,3 @@ export function useMyAccess() {
   const fetchAccess = useServerFn(getMyAccess);
   return useQuery({ queryKey: ["my-access"], queryFn: () => fetchAccess(), staleTime: 60_000 });
 }
-
