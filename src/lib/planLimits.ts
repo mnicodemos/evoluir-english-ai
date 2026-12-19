@@ -8,11 +8,11 @@ export type PlanLimit = { free: number; premium: number };
 
 export type PlanLimits = {
   /** AI Teacher messages a day. */
-  teacher: PlanLimit;
+  teacher: PlanLimit | null;
   /** EVO's replies a day in AI Speaking and the video call. */
-  talking: PlanLimit;
+  talking: PlanLimit | null;
   /** Writing corrections a day. */
-  writing: PlanLimit;
+  writing: PlanLimit | null;
 };
 
 type LimitRow = {
@@ -28,7 +28,11 @@ const OPERATION: Record<keyof PlanLimits, string> = {
   writing: "writing_correction",
 };
 
-/** Null when any of the three limits is missing or not a positive number. */
+/**
+ * Each limit on its own: one missing row hides only its own number, never
+ * the other two (owner test, 2026-12-19: no numeric limit was shown in any
+ * account). Null only when none of the three can be read.
+ */
 export function planLimitsFromRows(rows: readonly LimitRow[]): PlanLimits | null {
   const pick = (operation: string): PlanLimit | null => {
     const row = rows.find((item) => item.operation === operation);
@@ -40,5 +44,5 @@ export function planLimitsFromRows(rows: readonly LimitRow[]): PlanLimits | null
   const teacher = pick(OPERATION.teacher);
   const talking = pick(OPERATION.talking);
   const writing = pick(OPERATION.writing);
-  return teacher && talking && writing ? { teacher, talking, writing } : null;
+  return teacher || talking || writing ? { teacher, talking, writing } : null;
 }

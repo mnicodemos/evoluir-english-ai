@@ -194,16 +194,28 @@ export function AiTeacherChat({ lessonId }: { lessonId?: string }) {
       message: string;
       coach: boolean;
       history: ReturnType<typeof buildTeacherHistory>;
-    }) =>
-      teacherTurn({
-        data: {
-          message: vars.message,
-          ...(conversationId ? { conversationId } : {}),
-          ...(lessonId ? { lessonId } : {}),
-          history: vars.history,
-          ...(vars.coach ? { coach: true } : {}),
-        },
-      }),
+    }) => {
+      const attempt = () =>
+        teacherTurn({
+          data: {
+            message: vars.message,
+            ...(conversationId ? { conversationId } : {}),
+            ...(lessonId ? { lessonId } : {}),
+            history: vars.history,
+            ...(vars.coach ? { coach: true } : {}),
+          },
+        });
+      // One automatic retry on a transient failure (owner test, 2026-12-19:
+      // the C2 teacher answered a generic error twice). Quota, auth, offline
+      // and a still-running previous answer are never retried.
+      return attempt().catch((err: unknown) => {
+        const kind = teacherErrorMessage(err);
+        if (kind !== "busy" && kind !== "network" && kind !== "failed" && kind !== "unknown") {
+          throw err;
+        }
+        return attempt();
+      });
+    },
     onSuccess: (result) => {
       if (result.conversationId) setConversationId(result.conversationId);
       setMode(result.mode ?? null);
@@ -213,9 +225,12 @@ export function AiTeacherChat({ lessonId }: { lessonId?: string }) {
       setMistakeSaved(!!result.mistakeSaved);
       void queryClient.invalidateQueries({ queryKey: ["teacher-session"] });
     },
-    onError: (err) => {
+    onError: (err, vars) => {
       setError(errorCopy[teacherErrorMessage(err)] ?? errorCopy["unknown"]!);
       setMessages((prev) => (prev.at(-1)?.role === "user" ? prev.slice(0, -1) : prev));
+      // The typed question is never lost to an error: it goes back to the
+      // box so the student can send it again (owner test, 2026-12-19).
+      setInput((current) => current || vars.message);
     },
   });
 

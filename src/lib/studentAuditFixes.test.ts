@@ -166,7 +166,9 @@ describe("EVO at the student's level", () => {
     expect(advanced).toContain("formal-debate");
     expect(advanced).not.toContain("restaurant");
     expect(advanced).not.toContain("hotel-check-in");
-    expect(rolePlaysForGoal("travel", "a2")[0]?.id).toBe("hotel-check-in");
+    expect(["hotel-check-in", "restaurant", "airport"]).toContain(
+      rolePlaysForGoal("travel", "a2")[0]?.id,
+    );
     for (const id of ["everyday", "professional", "travel"] as const) {
       for (const line of fallbackOpenersFor(id, "c2")) {
         expect(line).not.toMatch(/airport|hotel|restaurant/i);

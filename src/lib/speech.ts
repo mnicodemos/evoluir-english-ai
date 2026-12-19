@@ -924,10 +924,23 @@ async function speakWithBrowser(value: string, rate = 1): Promise<void> {
     };
 
     let started = false;
+    const startedAt = Date.now();
     utterance.onstart = () => {
       started = true;
     };
-    utterance.onend = finish;
+    utterance.onend = () => {
+      // Ending almost at once without ever starting is silence (no device
+      // voice actually spoke), not success: it read as mute flashcards and
+      // vocabulary with no explanation (owner test, 2026-12-19, C2 11/11).
+      if (!started && Date.now() - startedAt < 1_200) {
+        settled = true;
+        activeUtterance = null;
+        window.clearInterval(timer);
+        reject(new Error("The audio is unavailable right now. Please try again."));
+        return;
+      }
+      finish();
+    };
     utterance.onerror = (event) => {
       if (settled) return;
       const reason = (event as SpeechSynthesisErrorEvent).error;
@@ -947,7 +960,6 @@ async function speakWithBrowser(value: string, rate = 1): Promise<void> {
     // after the time this text could plausibly take to read aloud.
     const words = value.split(/\s+/).filter(Boolean).length;
     const capMs = Math.min(45_000, Math.max(4_000, 1_500 + (words * 450) / clampRate(rate)));
-    const startedAt = Date.now();
     const timer = window.setInterval(() => {
       if (!synth.speaking && !synth.pending) {
         // Queue idle without ever starting is silence, not success.

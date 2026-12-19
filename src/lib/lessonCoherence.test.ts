@@ -74,6 +74,38 @@ describe("podcastCoherent (owner test, 2026-12-18 afternoon)", () => {
       }),
     ).toBe(false);
   });
+  it("refuses the B2 episodes from the owner test of 2026-12-19", () => {
+    // An incidental mention of the topic inside another lesson's episode
+    // must not pass: the episode title itself is about something else.
+    expect(
+      podcastCoherent(
+        { title: "Travel Vocabulary", objective: "Words for trips and hotels." },
+        {
+          title: "Writing a Persuasive Proposal",
+          lines: [
+            { text: "A strong proposal opens with the problem it solves." },
+            { text: "Mention the travel budget once, then return to the price." },
+            { text: "Close by asking for a decision this week." },
+          ],
+        },
+      ),
+    ).toBe(false);
+    expect(
+      podcastCoherent(
+        {
+          title: "Conditionals for Work Decisions",
+          objective: "Talk about hypothetical situations and regrets.",
+        },
+        {
+          title: "Reading Business Documents",
+          lines: [
+            { text: "Scan the report for dates and signatures." },
+            { text: "If a clause is unclear, ask before you sign." },
+          ],
+        },
+      ),
+    ).toBe(false);
+  });
   it("accepts audio about the lesson", () => {
     expect(
       podcastCoherent(plan, {

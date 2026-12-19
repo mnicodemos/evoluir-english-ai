@@ -17,8 +17,14 @@ describe("plan limits shown on the Premium page", () => {
     });
   });
 
-  it("shows no number when a limit is missing", () => {
-    expect(planLimitsFromRows(rows.slice(0, 2))).toBeNull();
-    expect(planLimitsFromRows([...rows.slice(0, 2), { ...rows[2]!, daily_limit: 0 }])).toBeNull();
+  it("shows the limits it can read when one is missing", () => {
+    expect(planLimitsFromRows(rows.slice(0, 2))).toEqual({
+      teacher: { free: 60, premium: 300 },
+      talking: { free: 80, premium: 400 },
+      writing: null,
+    });
+    const zeroed = planLimitsFromRows([...rows.slice(0, 2), { ...rows[2]!, daily_limit: 0 }]);
+    expect(zeroed?.writing).toBeNull();
+    expect(planLimitsFromRows([])).toBeNull();
   });
 });
