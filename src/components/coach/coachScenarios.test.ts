@@ -6,8 +6,12 @@ import { fallbackOpenersFor, rolePlays, rolePlaysForGoal, scenarios } from "./co
 
 describe("AI Speaking real situations", () => {
   it("puts the situations for the study plan goal first", () => {
-    expect(rolePlaysForGoal("interview")[0]?.id).toBe("job-interview");
-    expect(rolePlaysForGoal("travel")[0]?.id).toBe("hotel-check-in");
+    // The matching situations rotate by day (owner test, 2026-12-18), so
+    // the first is one of the goal's situations, not a fixed one.
+    expect(["job-interview", "team-meeting"]).toContain(rolePlaysForGoal("interview")[0]?.id);
+    expect(["hotel-check-in", "restaurant", "airport"]).toContain(
+      rolePlaysForGoal("travel")[0]?.id,
+    );
     expect(rolePlaysForGoal("travel")).toHaveLength(rolePlays.length);
     expect(rolePlaysForGoal(null)[0]?.id).toBe(rolePlays[0]?.id);
   });
