@@ -130,10 +130,30 @@ export function podcastCoherent(
   plan: { title: string; objective: string },
   podcast: { title: string; lines: readonly { text: string }[] },
 ): boolean {
-  return lessonContentCoherent(plan, {
-    summary: podcast.title,
-    transcript: podcast.lines.map((l) => l.text).join("\n"),
-  });
+  // Owner test, 2026-12-19 (B2): "Travel Vocabulary" played an episode titled
+  // "Writing a Persuasive Proposal" and "Conditionals for Work Decisions" one
+  // titled "Reading Business Documents". The old rule needed only half the
+  // title words mentioned once anywhere in 32 lines, so an incidental mention
+  // passed. The episode's own title must now share the lesson's topic, and
+  // the topic must recur in the dialogue, not appear once in passing.
+  const titleStems = topicStems(plan.title);
+  if (titleStems.length === 0) {
+    return lessonContentCoherent(plan, {
+      summary: podcast.title,
+      transcript: podcast.lines.map((l) => l.text).join("\n"),
+    });
+  }
+  const podcastTitleStems = new Set(topicStems(podcast.title));
+  const titleHits = titleStems.filter((stem) => mentions(podcastTitleStems, stem)).length;
+  if (titleHits === 0) return false;
+  const lineStems = podcast.lines.map((line) => new Set(topicStems(line.text)));
+  const bodyStems = new Set(lineStems.flatMap((stems) => [...stems]));
+  const bodyHits = titleStems.filter((stem) => mentions(bodyStems, stem)).length;
+  if (bodyHits < Math.max(1, Math.ceil(titleStems.length / 2))) return false;
+  const mentioningLines = lineStems.filter((stems) =>
+    titleStems.some((stem) => mentions(stems, stem)),
+  ).length;
+  return mentioningLines >= Math.min(2, podcast.lines.length);
 }
 
 export function lessonContentCoherent(

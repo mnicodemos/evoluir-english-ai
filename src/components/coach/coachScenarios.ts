@@ -315,3 +315,24 @@ export function rolePlaysForGoal(
       : matching;
   return [...rotated, ...pool.filter((play) => !matching.includes(play))];
 }
+
+/**
+ * A resumed conversation whose opening was written above the student's level
+ * (owner test, 2026-12-19: A1/A2 resumed "weekly meeting"). The checkpoint
+ * keeps no level, so an exact known non-beginner opener in the saved
+ * messages is the evidence; such a checkpoint is discarded, not resumed.
+ */
+export function checkpointAboveLevel(
+  messages: readonly { role: string; content: string }[],
+  level: string | null | undefined,
+): boolean {
+  const code = (level ?? "").trim().toLowerCase();
+  if (code !== "a1" && code !== "a2") return false;
+  const aboveLevel = new Set<string>([
+    ...scenarios.flatMap((scenario) => scenario.fallbackOpeners),
+    ...rolePlays.map((play) => play.opener),
+  ]);
+  return messages.some(
+    (message) => message.role === "assistant" && aboveLevel.has(message.content.trim()),
+  );
+}

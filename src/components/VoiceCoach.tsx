@@ -44,6 +44,7 @@ import { announceStudyInteraction } from "@/lib/focusStudyOffer";
 import { refreshAfterActivity } from "@/lib/refreshKeys";
 import { transcribeAudio } from "@/lib/transcribe";
 import {
+  checkpointAboveLevel,
   fallbackOpenersFor,
   loadUsedOpeners,
   rememberOpener,
@@ -162,11 +163,18 @@ export function VoiceCoach({
       setCheckpointReady(true);
       return;
     }
+    // The checkpoint is judged against the student's real level, so it
+    // waits for the profile instead of the B1 fallback.
+    if (!profile) return;
     void Promise.all([getCheckpoint(), getLastReport()])
       .then(([checkpoint, lastReport]) => {
         if (cancelled) return;
         if (lastReport) setReport(lastReport);
-        if (checkpoint) {
+        if (checkpoint && checkpointAboveLevel(checkpoint.messages, cefrLevel)) {
+          // Written above this level before the level rules: discard it and
+          // let a fresh, level-appropriate conversation open instead.
+          void clearCheckpoint().catch(() => undefined);
+        } else if (checkpoint) {
           talkingOperationKey.current =
             checkpoint.operationKey as typeof talkingOperationKey.current;
           setScenario(checkpoint.scenario);
@@ -188,7 +196,8 @@ export function VoiceCoach({
     return () => {
       cancelled = true;
     };
-  }, [presentation, lessonTopic, getCheckpoint, getLastReport]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [presentation, lessonTopic, getCheckpoint, getLastReport, profile?.id]);
 
   useEffect(() => {
     if (!checkpointReady || presentation === "call" || !lessonTopic || scenario) return;

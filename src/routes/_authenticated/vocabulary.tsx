@@ -224,9 +224,14 @@ function VocabularyOnline() {
     refetchOnMount: false,
     queryFn: async () => {
       try {
-        return (await vocabularySingleFlight(profile?.id ?? "", () =>
-          loadDailyWords({ data: { level: profile?.level ?? "intermediate" } }),
-        )) as Word[];
+        const generate = async () =>
+          (await vocabularySingleFlight(profile?.id ?? "", () =>
+            loadDailyWords({ data: { level: profile?.level ?? "intermediate" } }),
+          )) as Word[];
+        const first = await generate();
+        // An empty batch with no error used to sit cached until the student
+        // tapped Try again (owner test, 2026-12-19, A1): ask once more.
+        return first.length > 0 ? first : generate();
       } catch (error) {
         if (failKey) writeStorage(failKey, String(Date.now()));
         setGenBlocked(true);

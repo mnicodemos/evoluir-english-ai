@@ -219,10 +219,6 @@ export function lessonPodcastMessages(plan: CurriculumLesson) {
   const level = plan.level.toLowerCase();
   const style = LEVEL_STYLE[level] ?? LEVEL_STYLE["b1"]!;
   const length = podcastLength(level);
-  const unitOutline = getCurriculum(plan.level)
-    .filter((lesson) => lesson.unit === plan.unit && lesson.reviewUnits.length === 0)
-    .map((lesson) => `- ${lesson.title} (${lesson.skill}): ${lesson.objective}`)
-    .join("\n");
 
   return [
     {
@@ -234,6 +230,7 @@ export function lessonPodcastMessages(plan: CurriculumLesson) {
         "never invent personal lives, places or memories for them. " +
         `Level: CEFR ${plan.level.toUpperCase()}. Style: ${style} ` +
         `Target skill: ${plan.skill}. Lesson title: ${plan.title}. Objective: ${plan.objective}. ` +
+        `The episode title must be exactly "${plan.title}". ` +
         "Focus on this lesson's topic and objective. Use examples that teach the objective naturally in conversation; " +
         "do not drift into unrelated topics or teach grammar above the stated CEFR level. " +
         "Make this sound like a real, relaxed conversation, not a lesson script being read aloud. Every reply must connect to the previous line: react to what the other person just said, ask a natural follow-up, or build on an example. " +
@@ -253,9 +250,7 @@ export function lessonPodcastMessages(plan: CurriculumLesson) {
 Unit: ${plan.unitTitle}
 Level: ${plan.level.toUpperCase()}
 Skill: ${plan.skill}
-Objective: ${plan.objective}
-Other lessons in this unit for context only:
-${unitOutline}`,
+Objective: ${plan.objective}`,
     },
   ];
 }

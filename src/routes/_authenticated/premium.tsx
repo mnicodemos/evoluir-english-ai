@@ -445,37 +445,39 @@ function Premium() {
                       ))}
                       {/* The daily limits in numbers, as the server enforces them
                           (test report, 2026-12-11: "with a daily limit" named none). */}
-                      {planLimits ? (
-                        <>
-                          <li className="flex items-center gap-2">
-                            <Check className="size-4 shrink-0" />
-                            <span>
-                              <span>AI Teacher: up to</span> {planLimits.teacher.free}{" "}
-                              <span>messages a day</span>
-                            </span>
-                          </li>
-                          <li className="flex items-center gap-2">
-                            <Check className="size-4 shrink-0" />
-                            <span>
-                              <span>AI Speaking and video calls: up to</span>{" "}
-                              {planLimits.talking.free} <span>replies from EVO a day</span>
-                            </span>
-                          </li>
-                          <li className="flex items-center gap-2">
-                            <Check className="size-4 shrink-0" />
-                            <span>
-                              <span>Writing: up to</span> {planLimits.writing.free}{" "}
-                              <span>corrections a day</span>
-                            </span>
-                          </li>
-                        </>
-                      ) : (
+                      {planLimits?.teacher && (
+                        <li className="flex items-center gap-2">
+                          <Check className="size-4 shrink-0" />
+                          <span>
+                            <span>AI Teacher: up to</span> {planLimits.teacher.free}{" "}
+                            <span>messages a day</span>
+                          </span>
+                        </li>
+                      )}
+                      {planLimits?.talking && (
+                        <li className="flex items-center gap-2">
+                          <Check className="size-4 shrink-0" />
+                          <span>
+                            <span>AI Speaking and video calls: up to</span>{" "}
+                            {planLimits.talking.free} <span>replies from EVO a day</span>
+                          </span>
+                        </li>
+                      )}
+                      {planLimits?.writing && (
+                        <li className="flex items-center gap-2">
+                          <Check className="size-4 shrink-0" />
+                          <span>
+                            <span>Writing: up to</span> {planLimits.writing.free}{" "}
+                            <span>corrections a day</span>
+                          </span>
+                        </li>
+                      )}
+                      {!planLimits &&
                         freeLimitFallback.map((f) => (
                           <li key={f} className="flex items-center gap-2">
                             <Check className="size-4 shrink-0" /> {f}
                           </li>
-                        ))
-                      )}
+                        ))}
                     </ul>
                   </div>
                   <div>
@@ -486,14 +488,30 @@ function Premium() {
                           <Check className="size-4 text-[oklch(0.6_0.14_158)]" /> {f}
                         </li>
                       ))}
-                      {planLimits && (
+                      {planLimits?.teacher && (
                         <li className="flex items-center gap-2">
                           <Check className="size-4 shrink-0 text-[oklch(0.6_0.14_158)]" />
                           <span>
-                            <span>Each day, up to</span> {planLimits.teacher.premium}{" "}
-                            <span>AI Teacher messages,</span> {planLimits.talking.premium}{" "}
-                            <span>replies from EVO and</span> {planLimits.writing.premium}{" "}
-                            <span>Writing corrections</span>
+                            <span>AI Teacher: up to</span> {planLimits.teacher.premium}{" "}
+                            <span>messages a day</span>
+                          </span>
+                        </li>
+                      )}
+                      {planLimits?.talking && (
+                        <li className="flex items-center gap-2">
+                          <Check className="size-4 shrink-0 text-[oklch(0.6_0.14_158)]" />
+                          <span>
+                            <span>AI Speaking and video calls: up to</span>{" "}
+                            {planLimits.talking.premium} <span>replies from EVO a day</span>
+                          </span>
+                        </li>
+                      )}
+                      {planLimits?.writing && (
+                        <li className="flex items-center gap-2">
+                          <Check className="size-4 shrink-0 text-[oklch(0.6_0.14_158)]" />
+                          <span>
+                            <span>Writing: up to</span> {planLimits.writing.premium}{" "}
+                            <span>corrections a day</span>
                           </span>
                         </li>
                       )}
