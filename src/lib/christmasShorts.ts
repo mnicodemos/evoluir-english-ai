@@ -54,6 +54,11 @@ export const CHRISTMAS_SHORTS: readonly {
     title: "Natal com a EVO · Merry Christmas to you!",
     date: "2026-12-20",
   },
+  {
+    file: "natal-2026-12-21.mp4",
+    title: "Natal com a EVO · Let's have a Christmas party!",
+    date: "2026-12-21",
+  },
 ] as const;
 
 export function isChristmasShortId(id: string): boolean {
