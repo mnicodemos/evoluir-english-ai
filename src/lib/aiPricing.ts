@@ -27,10 +27,10 @@ export const AI_MODEL_PRICING: Record<
   // list price read 2026-12-15, text in / audio out per 1M tokens. Both rates
   // double on 2027-01-01 (Flash $1.00/$18.00, Lite $1.00/$12.00) — update
   // this table then; the Admin re-prices from tokens, so past calls follow.
-  "gemini-3.8-flash-tts": { inputPricePerMillionTokens: 0.5, outputPricePerMillionTokens: 9.0 },
+  "gemini-3.8-flash-tts": { inputPricePerMillionTokens: 1.0, outputPricePerMillionTokens: 18.0 },
   "gemini-3.8-flash-lite-tts": {
-    inputPricePerMillionTokens: 0.5,
-    outputPricePerMillionTokens: 6.0,
+    inputPricePerMillionTokens: 1.0,
+    outputPricePerMillionTokens: 12.0,
   },
 };
 
