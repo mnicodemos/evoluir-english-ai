@@ -479,8 +479,12 @@ async function requestSpeech(
     throw speechBusyError();
   }
 
-  const existing = pendingAudio.get(cacheKey);
-  if (existing) return joinPendingAudio(cacheKey, existing, signal);
+  // A cache-only lookup can finish with 204 even while the voice is healthy.
+  // Never let playback inherit that miss (or its wait): a tap must be able
+  // to generate. Both modes still share successful audio through audioCache.
+  const pendingKey = opts.cacheOnly ? `cache-only::${cacheKey}` : cacheKey;
+  const existing = pendingAudio.get(pendingKey);
+  if (existing) return joinPendingAudio(pendingKey, existing, signal);
   if (signal?.aborted) throw abortError();
 
   // The request belongs to the audio, not to whoever asked first: it goes on
@@ -822,13 +826,13 @@ async function requestSpeech(
   });
 
   const entry: PendingAudio = { promise: request, controller: requestController, listeners: 0 };
-  pendingAudio.set(cacheKey, entry);
+  pendingAudio.set(pendingKey, entry);
   // Removed once it settles, whoever is still listening.
   void request.then(
-    () => pendingAudio.delete(cacheKey),
-    () => pendingAudio.delete(cacheKey),
+    () => pendingAudio.delete(pendingKey),
+    () => pendingAudio.delete(pendingKey),
   );
-  return joinPendingAudio(cacheKey, entry, signal);
+  return joinPendingAudio(pendingKey, entry, signal);
 }
 
 /** Extra time allowed after the expected end before the voice is treated as finished. */
