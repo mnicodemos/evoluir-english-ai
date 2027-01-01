@@ -1152,20 +1152,17 @@ export type Database = {
           count: number
           day: string
           event: string
-          source: string
         }
         ComputedFields: never
         Insert: {
           count?: number
           day: string
           event: string
-          source?: string
         }
         Update: {
           count?: number
           day?: string
           event?: string
-          source?: string
         }
         Relationships: []
       }
@@ -3057,6 +3054,31 @@ export type Database = {
         }
         Relationships: []
       }
+      user_session_heartbeats: {
+        Row: {
+          accumulated_seconds: number
+          last_seen_at: string
+          session_id: string
+          started_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          accumulated_seconds?: number
+          last_seen_at?: string
+          session_id: string
+          started_at?: string
+          user_id: string
+        }
+        Update: {
+          accumulated_seconds?: number
+          last_seen_at?: string
+          session_id?: string
+          started_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_vocabulary: {
         Row: {
           created_at: string
@@ -3423,10 +3445,9 @@ export type Database = {
         Args: { p_level: string; p_user_id: string }
         Returns: boolean
       }
-      bump_landing_stat: {
-        Args: { p_event: string; p_source?: string }
-        Returns: undefined
-      }
+      bump_landing_stat:
+        | { Args: { p_event: string }; Returns: undefined }
+        | { Args: { p_event: string; p_source?: string }; Returns: undefined }
       cefr_rank: { Args: { p_level: string }; Returns: number }
       claim_pedagogical_retries: {
         Args: { p_limit?: number; p_stale_seconds?: number; p_user_id: string }
